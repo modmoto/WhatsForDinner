@@ -1,0 +1,29 @@
+@page "/authentication/{action}"
+@inject Session Session
+
+@* The identity provider returns here after sign-in and sign-out (also inside the hidden iframe of a silent sign-in). *@
+
+<RemoteAuthenticatorView Action="@Action" OnLogInSucceeded="_ => Session.RememberAsync()"
+                         OnLogOutSucceeded="_ => Session.ForgetAsync()">
+    <LoggingIn><p>Signing in …</p></LoggingIn>
+    <CompletingLoggingIn><p>Signing in …</p></CompletingLoggingIn>
+    <LogInFailed>
+        <h1>Sign-in failed</h1>
+        <p class="error">@context</p>
+        <a href="">Back to the start page</a>
+    </LogInFailed>
+    <LogOut><p>Signing out …</p></LogOut>
+    <CompletingLogOut><p>Signing out …</p></CompletingLogOut>
+    <LogOutFailed>
+        <p class="error">@context</p>
+        <a href="">Back to the start page</a>
+    </LogOutFailed>
+    <LogOutSucceeded>
+        <p>You are signed out.</p>
+        <a href="">Back to the start page</a>
+    </LogOutSucceeded>
+</RemoteAuthenticatorView>
+
+@code {
+    [Parameter] public string Action { get; set; } = "";
+}

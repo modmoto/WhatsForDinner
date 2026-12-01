@@ -1,0 +1,72 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject Session Session
+@inject Api Api
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+
+@* Top bar: "Sign in", or who is signed in and the way out. *@
+
+@if (_signedIn)
+{
+    @if (_admin)
+    {
+        <a href="admin">Admin</a>
+    }
+    <span class="who">@_name</span>
+    <button type="button" @onclick="SignOutAsync">Sign out</button>
+}
+else
+{
+    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+}
+
+@code {
+    private bool _signedIn;
+    private bool _admin;
+    private string? _name;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // the layout stays while signing in returns to a page, so it has to follow the change
+        AuthState.AuthenticationStateChanged += OnChanged;
+        Session.SignedOut += OnSignedOut;
+        _signedIn = await Session.WasSignedInAsync(); // no flicker while the provider is asked
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var user = await Session.UserAsync();
+        _name = user?.Identity?.Name;
+        _admin = user?.IsInRole(Roles.Admin) == true;
+        _signedIn = user is not null || await Session.WasSignedInAsync();
+    }
+
+    private async Task SignOutAsync()
+    {
+        try { await Api.CloseDashboardSessionAsync(); }
+        catch (HttpRequestException) { /* expires on its own */ }
+        await Session.ForgetAsync();
+        Nav.NavigateToLogout("authentication/logout", Nav.BaseUri);
+    }
+
+    private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
+    {
+        await state;
+        await RefreshAsync();
+        StateHasChanged();
+    });
+
+    private void OnSignedOut() => _ = InvokeAsync(() =>
+    {
+        (_signedIn, _admin, _name) = (false, false, null);
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        AuthState.AuthenticationStateChanged -= OnChanged;
+        Session.SignedOut -= OnSignedOut;
+    }
+}

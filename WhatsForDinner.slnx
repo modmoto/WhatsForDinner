@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/Solution Files/">
+    <File Path=".dockerignore" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="azure-pipelines.yml" />
+    <File Path="CLAUDE.md" />
+    <File Path="docker-compose.token.yml" />
+    <File Path="docker-entrypoint.sh" />
+    <File Path="Dockerfile" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Solution Files/Docs/">
+    <File Path="docs/design.md" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WhatsForDinner.Application.Tests/WhatsForDinner.Application.Tests.csproj" />
+    <Project Path="tests/WhatsForDinner.Domain.Tests/WhatsForDinner.Domain.Tests.csproj" />
+  </Folder>
+  <Project Path="src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj" />
+  <Project Path="src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj" />
+  <Project Path="src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj" />
+  <Project Path="src/WhatsForDinner.Application/WhatsForDinner.Application.csproj" />
+  <Project Path="src/WhatsForDinner.Contracts/WhatsForDinner.Contracts.csproj" />
+  <Project Path="src/WhatsForDinner.Domain/WhatsForDinner.Domain.csproj" />
+  <Project Path="src/WhatsForDinner.Web/WhatsForDinner.Web.csproj" />
+</Solution>

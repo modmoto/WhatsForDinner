@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhatsForDinner.Application\WhatsForDinner.Application.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.Mongo\WhatsForDinner.Adapters.Mongo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>whatsfordinner</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

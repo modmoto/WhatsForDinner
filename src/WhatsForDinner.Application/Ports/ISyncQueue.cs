@@ -1,0 +1,7 @@
+namespace WhatsForDinner.Application.Ports;
+
+/// <summary>Hands work to the separate sync process (Hangfire). The API only enqueues, it never syncs itself.</summary>
+public interface ISyncQueue
+{
+    void RequestGreetingSync();
+}

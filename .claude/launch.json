@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "whats-for-dinner",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/WhatsForDinner.Adapters.Rest", "--launch-profile", "http"],
+      "port": 5180
+    },
+    {
+      "name": "whats-for-dinner-sync",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/WhatsForDinner.Adapters.Sync", "--launch-profile", "http"],
+      "port": 5181
+    }
+  ]
+}

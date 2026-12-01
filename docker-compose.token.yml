@@ -1,0 +1,42 @@
+services:
+  whats-for-dinner:
+    image: modmoto/whats-for-dinner:${TAG}
+    container_name: whats-for-dinner-${CONTAINER_SUFFIX}
+    restart: unless-stopped
+    expose:
+      - 80
+    environment:
+      - Mongo__ConnectionString=mongodb://admin:${DB_SECRET}@mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}:27017/?authSource=admin
+      # host of this stage's identity provider (no "https://"); unset or empty = production
+      - Auth__Authority=https://${IDENTITY_BASE_URI:-identity.modmoto.dev}
+    depends_on:
+      - mongo-db
+    networks:
+      - default
+      - db
+
+  mongo-db:
+    image: mongo:latest
+    container_name: mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}
+    restart: unless-stopped
+    ports:
+      - ${DB_PORT}:27017
+    command: --wiredTigerCacheSizeGB=1
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      # only used on the very first start (empty volume); changing it later does not change the password
+      - MONGO_INITDB_ROOT_PASSWORD=${DB_SECRET}
+    volumes:
+      - mongo-db-whats-for-dinner:/data/db
+    networks:
+      - db
+
+networks:
+  default:
+    name: caddy
+    external: true
+  db:
+
+volumes:
+  mongo-db-whats-for-dinner:
+    name: mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}
