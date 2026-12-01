@@ -15,10 +15,12 @@ internal static class Endpoints
         api.MapGet("/auth-config", (AuthOptions auth) => new AuthConfigDto(auth.Authority, auth.ClientId,
             ["openid", "profile", "email", "roles", auth.Audience, "offline_access"])); // a refresh token
 
-        api.MapGet("/greetings", async (ListGreetings list, CancellationToken ct) =>
+        var premium = api.MapGroup("").RequireAuthorization(Auth.Premium);
+
+        premium.MapGet("/greetings", async (ListGreetings list, CancellationToken ct) =>
             (await list.ExecuteAsync(ct)).Select(ToDto));
 
-        api.MapPost("/greetings", async (SayHelloDto body, SayHello sayHello, CancellationToken ct) =>
+        premium.MapPost("/greetings", async (SayHelloDto body, SayHello sayHello, CancellationToken ct) =>
             ToDto(await sayHello.ExecuteAsync(body.Name, ct)));
 
         api.MapGet("/me", (ClaimsPrincipal user) => new MeDto(user.Identity?.Name, user.IsInRole(Roles.Admin)))

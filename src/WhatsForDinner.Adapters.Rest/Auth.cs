@@ -21,6 +21,9 @@ public static class Auth
     /// <summary>Policy: requires the admin role in the access token (API calls).</summary>
     public const string Admin = "admin";
 
+    /// <summary>Policy: the app is only for premium users (and admins).</summary>
+    public const string Premium = "premium";
+
     /// <summary>
     /// Requires the admin role in the dashboard cookie: a page like /hangfire is opened by the browser itself,
     /// which sends no access token. The cookie is only given to a signed-in admin.
@@ -58,6 +61,7 @@ public static class Auth
             });
         services.AddAuthorizationBuilder()
             .AddPolicy(Admin, p => p.RequireRole(Roles.Admin))
+            .AddPolicy(Premium, p => p.RequireRole(Roles.Premium, Roles.Admin))
             .AddPolicy(Dashboard, p => p.AddAuthenticationSchemes(Dashboard).RequireRole(Roles.Admin));
         return services;
 

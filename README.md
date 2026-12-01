@@ -31,7 +31,8 @@ In Rider: use the shared run configs from `.run/`.
 ## Sign-in
 
 OpenID Connect with `modmoto/IdentityServer`; the app is a public client (`whats-for-dinner`, code flow with PKCE), no secret
-anywhere.
+anywhere. The API (except `/api/auth-config`, `/api/me`) needs role `premium-whats-for-dinner` or
+`admin-whats-for-dinner`; the app shows everyone else a notice instead of the page.
 
 | Setting (env: `Auth__…`) | Default |
 |---|---|

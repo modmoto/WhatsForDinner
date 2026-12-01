@@ -6,4 +6,8 @@ namespace WhatsForDinner.Contracts;
 public static class Roles
 {
     public const string Admin = "admin-whats-for-dinner";
+    public const string Premium = "premium-whats-for-dinner";
+
+    /// <summary>Who may use the app at all: premium users and admins.</summary>
+    public static bool MayUse(Func<string, bool> isInRole) => isInRole(Premium) || isInRole(Admin);
 }

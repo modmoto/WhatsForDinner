@@ -1,0 +1,77 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject Session Session
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+
+@* Everything except sign-in and the admin page is for premium users (and admins) only. *@
+
+@if (!_loaded)
+{
+    <p class="muted">Loading …</p>
+}
+else if (IsOpenPage || _mayUse)
+{
+    @ChildContent
+}
+else if (!_signedIn)
+{
+    <h1>Welcome</h1>
+    <p>Please sign in to continue.</p>
+    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+}
+else
+{
+    <h1>No access yet</h1>
+    <p role="alert">You are not a premium user yet. Please contact Moto.</p>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _loaded;
+    private bool _signedIn;
+    private bool _mayUse;
+
+    private bool IsOpenPage => Nav.ToBaseRelativePath(Nav.Uri) is var path
+        && (path.StartsWith("authentication/") || path.StartsWith("admin"));
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthState.AuthenticationStateChanged += OnChanged;
+        Nav.LocationChanged += OnLocationChanged;
+        Session.SignedOut += OnSignedOut;
+        await RefreshAsync();
+        _loaded = true;
+    }
+
+    private async Task RefreshAsync()
+    {
+        var user = await Session.UserAsync();
+        _signedIn = user is not null;
+        _mayUse = user is not null && Roles.MayUse(user.IsInRole);
+    }
+
+    private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
+    {
+        await state;
+        await RefreshAsync();
+        StateHasChanged();
+    });
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        _ = InvokeAsync(StateHasChanged);
+
+    private void OnSignedOut() => _ = InvokeAsync(() =>
+    {
+        (_signedIn, _mayUse) = (false, false);
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        AuthState.AuthenticationStateChanged -= OnChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+        Session.SignedOut -= OnSignedOut;
+    }
+}
