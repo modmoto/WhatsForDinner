@@ -27,7 +27,8 @@ Design, decisions and open points: [docs/design.md](docs/design.md). Running and
 ## Configuration and secrets
 
 - Settings in `appsettings.json`, overridden by env vars (`Section__Key`). Every new variable also goes into
-  `docker-compose.token.yml`.
+  `docker-compose.yml`, with its value in `deploy/test.env` and `deploy/prod.env` or, if secret, in the
+  variable groups `whats-for-dinner-test` and `whats-for-dinner-prod` plus an export in `deploy/deploy-stage.yml`.
 - Local secrets in user secrets, on servers env vars. Never print, log or commit them.
 
 ## Pitfalls
