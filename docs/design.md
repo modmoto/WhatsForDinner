@@ -35,7 +35,21 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 - `robots.txt` does not block recipe pages. A keyword search of the terms (`/about/agb`) found no scraping clause.
   Texts and photos are protected by copyright; showing them to other users is a legal risk.
 
+## REWE basket (checked 2026-12-23, as a guest, one recipe)
+
+- REWE's recipe pages send a form `POST https://www.rewe.de/api/recipes/mapping?servings=<n>` with the field `data` =
+  the schema.org `Recipe` as JSON. It also worked when sent from hellofresh.de with HelloFresh's `Recipe`.
+- The result is `https://www.rewe.de/shop/recipes/mapping/<hash>`: a product per ingredient, amounts and products can
+  be changed, one button puts all into the basket. Pantry items (oil, butter, salt, pepper, water) are left out.
+- Test (Korma curry, 2 servings): 12 products, 36.19 EUR. Wrong matches: curry paste -> vanilla paste, naan -> rye
+  bread. Delivery needs at least 50 EUR.
+- After the cross-site POST the shop asked for the postcode again; a reload of the result page showed the products.
+- It has to run in the user's browser: a plain server request to the shop got 403. Undocumented, can change at any
+  time; REWE's terms of use are not checked. Not tested with a signed-in account or on a phone.
+
 ## Open points
+
+- REWE basket button on the recipe page (not decided, not built).
 
 - HelloFresh sync (not built yet): adapter `Adapters.HelloFresh`, at most one request per second (first run about
   4 hours), later runs only load changed recipes.
