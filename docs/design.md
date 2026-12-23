@@ -19,6 +19,7 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 | 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees "You are not a premium user yet. Please contact Moto." | Closed beta, access is granted per user at the identity provider |
 | 6 | Recipes come from hellofresh.de: the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
 | 7 | Recipe data and file paths in MongoDB, images and PDF cards as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
+| 8 | The HelloFresh sync downloads everything, including all PDF cards and images; the app never links to HelloFresh | Everything is available locally |
 
 ## HelloFresh source (checked 2026-12-23, small sample)
 
@@ -40,7 +41,7 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
   4 hours), later runs only load changed recipes.
 - Recipe files: port `IRecipeFiles`, volume path configurable (also in `docker-compose.yml`), layout
   `<volume>/recipes/<recipeId>/`. An `<img>` sends no token, so the API hands out short-lived signed links.
-- Undecided: load PDF cards on first open (proposed, up to 30 GB) or all during the sync.
+- The volume needs room for all PDF cards (up to about 30 GB) plus images.
 
 
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`).
