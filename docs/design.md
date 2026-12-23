@@ -17,8 +17,31 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 | 3 | Separate sync process, same container | Slow or failing syncs do not affect the API |
 | 4 | Sign-in with the shared identity provider, role `admin-whats-for-dinner` | One account for all apps, no passwords stored here |
 | 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees "You are not a premium user yet. Please contact Moto." | Closed beta, access is granted per user at the identity provider |
+| 6 | Recipes come from hellofresh.de: the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
+| 7 | Recipe data and file paths in MongoDB, images and PDF cards as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
+
+## HelloFresh source (checked 2026-12-23, small sample)
+
+- List: `https://www.hellofresh.de/sitemap_recipe_pages.xml`, about 13,200 URLs with `lastmod`. `/recipes/market/`
+  pages in the sample had no recipe data.
+- Recipe page: JSON in `<script id="__NEXT_DATA__">` (the object with `ingredients` and `cardLink`), also
+  `application/ld+json` of type `Recipe`. Unofficial, the format can change at any time.
+- Content: name, headline, description, main image, ingredients with amounts per yield (mostly 2, 3 and 4 persons),
+  ingredient images, allergens, steps (mostly with images), nutrition, times, difficulty, cuisine, tags, utensils,
+  rating. In the embedded JSON `prepTime` was longer than `totalTime`.
+- PDF card: `cardLink`, `https://www.hellofresh.de/recipecards/card/<id>-de-DE.pdf`, 2.4 MB in the one checked.
+- Images: `https://img.hellofresh.com/f_auto,q_auto,w_<width>/hellofresh_s3<imagePath>`, about 215 KB at width 1200.
+- `robots.txt` does not block recipe pages. A keyword search of the terms (`/about/agb`) found no scraping clause.
+  Texts and photos are protected by copyright; showing them to other users is a legal risk.
 
 ## Open points
+
+- HelloFresh sync (not built yet): adapter `Adapters.HelloFresh`, at most one request per second (first run about
+  4 hours), later runs only load changed recipes.
+- Recipe files: port `IRecipeFiles`, volume path configurable (also in `docker-compose.token.yml`), layout
+  `<volume>/recipes/<recipeId>/`. An `<img>` sends no token, so the API hands out short-lived signed links.
+- Undecided: load PDF cards on first open (proposed, up to 30 GB) or all during the sync.
+
 
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`).
 - Remove the Hello World example (greetings, `FakeGreetingSource`) with the first real feature.
