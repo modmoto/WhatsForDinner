@@ -47,7 +47,17 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 - It has to run in the user's browser: a plain server request to the shop got 403. Undocumented, can change at any
   time; REWE's terms of use are not checked. Not tested with a signed-in account or on a phone.
 
+## Other online shops (web search 2026-12-23, not tested)
+
+- Picnic: delivers in parts of Germany, only unofficial app API (needs the user's Picnic account).
+- Knuspr: Munich, Frankfurt, Berlin; only community clients on a reverse engineered API.
+- Edeka: no nationwide fresh delivery, each market decides; app "EDEKA Abhol- & Lieferservice".
+- Aldi: only Aldi Süd ("meinALDI"), a test around the western Ruhr area and Lower Rhine; none from Aldi Nord.
+
 ## Open points
+
+- Compare basket prices across shops (idea): one port per shop, own table ingredient -> shop product. Which shops
+  depends on the household's location.
 
 - REWE basket button on the recipe page (not decided, not built).
 
