@@ -4,6 +4,13 @@
 
 Helps a household decide what to cook for dinner.
 
+## Target workflow
+
+1. The app suggests dishes.
+2. The user picks 2-3 dishes.
+3. The app compares what their ingredients cost at REWE, Aldi Süd and Edeka.
+4. "Order at REWE" leads to a filled REWE basket.
+
 ## Architecture
 
 Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
