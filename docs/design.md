@@ -38,7 +38,7 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 
 - HelloFresh sync (not built yet): adapter `Adapters.HelloFresh`, at most one request per second (first run about
   4 hours), later runs only load changed recipes.
-- Recipe files: port `IRecipeFiles`, volume path configurable (also in `docker-compose.token.yml`), layout
+- Recipe files: port `IRecipeFiles`, volume path configurable (also in `docker-compose.yml`), layout
   `<volume>/recipes/<recipeId>/`. An `<img>` sends no token, so the API hands out short-lived signed links.
 - Undecided: load PDF cards on first open (proposed, up to 30 GB) or all during the sync.
 
