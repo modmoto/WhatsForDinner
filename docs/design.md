@@ -54,7 +54,24 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 - Edeka: no nationwide fresh delivery, each market decides; app "EDEKA Abhol- & Lieferservice".
 - Aldi: only Aldi Süd ("meinALDI"), a test around the western Ruhr area and Lower Rhine; none from Aldi Nord.
 
+## Price sources in the household's area (checked 2026-12-24)
+
+Goal: a shopping list with the prices at REWE (online and in store), Edeka and Aldi Süd, and what an online order at
+REWE would cost.
+
+- REWE: delivery and pickup offered. Online prices per market; a plain server request gets 403. Whether shelf prices
+  in the store are the same is not checked.
+- Aldi Süd: prices per store on aldi-sued.de (search `/suchergebnisse?q=`), store chosen in the browser; a plain
+  server request gets 403. No delivery here.
+- Edeka: the merchant Piston delivers here (Tue, Thu, Sat 9-14) and has an online shop with prices
+  (`piston-karlsbad-langensteinbach.edeka.shop`, search `index.php?cl=search&searchparam=`). Readable with a plain
+  request, `robots.txt` asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the
+  same is not checked.
+
 ## Open points
+
+- How to get REWE and Aldi prices (not decided): in the user's browser, for example with an extension. Blocks against
+  server requests are not circumvented.
 
 - Compare basket prices across shops (idea): one port per shop, own table ingredient -> shop product. Which shops
   depends on the household's location.
