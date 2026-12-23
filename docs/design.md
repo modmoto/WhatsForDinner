@@ -44,7 +44,9 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 - Test (Korma curry, 2 servings): 12 products, 36.19 EUR. Wrong matches: curry paste -> vanilla paste, naan -> rye
   bread. Delivery needs at least 50 EUR.
 - After the cross-site POST the shop asked for the postcode again; a reload of the result page showed the products.
-- It has to run in the user's browser: a plain server request to the shop got 403. Undocumented, can change at any
+- A plain server `POST` to the mapping worked (302 to the result page), a plain request to the product search got 403.
+  The result page fetched without a chosen market holds no prices; choosing a market from the server is not tested.
+- Filling the user's basket has to happen in the user's browser. Undocumented, can change at any
   time; REWE's terms of use are not checked. Not tested with a signed-in account or on a phone.
 
 ## Other online shops (web search 2026-12-23, not tested)
