@@ -16,14 +16,22 @@ else if (IsOpenPage || _mayUse)
 }
 else if (!_signedIn)
 {
-    <h1>Willkommen</h1>
-    <p>Bitte melde dich an, um fortzufahren.</p>
-    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
+    <EmptyState>
+        <ChildContent>
+            <h1>Willkommen</h1>
+            <p>Bitte melde dich an, um fortzufahren.</p>
+        </ChildContent>
+        <Action>
+            <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
+        </Action>
+    </EmptyState>
 }
 else
 {
-    <h1>Noch kein Zugang</h1>
-    <p role="alert">Du bist noch kein Premium-Nutzer. Bitte wende dich an Moto.</p>
+    <EmptyState Icon="lock">
+        <h1>Noch kein Zugang</h1>
+        <p role="alert">Du bist noch kein Premium-Nutzer. Bitte wende dich an Moto.</p>
+    </EmptyState>
 }
 
 @code {

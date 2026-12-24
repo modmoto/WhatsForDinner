@@ -4,8 +4,8 @@
 
 <PageTitle>WhatsForDinner – Tauschen</PageTitle>
 
-<a class="back" href="@WeekUrl">‹ Zur Woche</a>
-<h1>Gericht tauschen</h1>
+<a class="back" href="@WeekUrl"><Icon Name="back" />Zur Woche</a>
+<h1 class="wide">Gericht tauschen</h1>
 
 @if (_error is not null)
 {
@@ -16,11 +16,11 @@
 {
     @if (plan.Dishes.FirstOrDefault(d => d.Recipe.Id == DishId) is not { } dish)
     {
-        <p>@ErrorTexts.For(nameof(WhatsForDinner.Domain.Common.DomainError.DishNotPlanned))</p>
+        <EmptyState>@ErrorTexts.For(nameof(WhatsForDinner.Domain.Common.DomainError.DishNotPlanned))</EmptyState>
     }
     else if (plan.Alternatives.Count == 0)
     {
-        <p class="muted">Gerade gibt es nichts anderes zur Auswahl.</p>
+        <EmptyState>Gerade gibt es nichts anderes zur Auswahl.</EmptyState>
     }
     else
     {
@@ -41,7 +41,7 @@
         </div>
         @if (shown.Count == 0)
         {
-            <p class="muted">Kein Gericht passt zu diesem Filter.</p>
+            <EmptyState>Kein Gericht passt zu diesem Filter.</EmptyState>
         }
         <ul class="cards">
             @foreach (var recipe in shown.Select(a => a.Recipe))
@@ -67,7 +67,7 @@ else if (!_failed)
 
 @if (_failed)
 {
-    <p role="alert">Die Gerichte konnten nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</p>
+    <p class="error" role="alert">Die Gerichte konnten nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</p>
     <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
 }
 

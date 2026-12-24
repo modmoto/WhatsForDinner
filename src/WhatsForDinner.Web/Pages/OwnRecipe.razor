@@ -7,110 +7,135 @@
 
 <PageTitle>WhatsForDinner – Eigenes Rezept</PageTitle>
 
-<a class="back" href="recipes?show=own">‹ Eigene Rezepte</a>
+<a class="back" href="recipes?show=own"><Icon Name="back" />Eigene Rezepte</a>
 <h1>@(Id is null ? "Neues Rezept" : "Rezept bearbeiten")</h1>
 
 @if (_form is { } form)
 {
     <form @onsubmit="SaveAsync">
-        <label class="field">Name
-            <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Name" @bind:event="oninput" />
-        </label>
-        <label class="field">Untertitel (optional)
-            <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Headline" />
-        </label>
+        <section class="panel">
+            <label class="field">Name
+                <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Name" @bind:event="oninput" />
+            </label>
+            <label class="field">Untertitel (optional)
+                <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Headline" />
+            </label>
 
-        @if (_preview is { } preview)
-        {
-            <img class="picture hero" src="@preview" alt="Foto des Gerichts" />
-        }
-        <label class="field">Foto
-            <InputFile OnChange="PickPhotoAsync" accept="image/jpeg,image/png,image/webp" />
-        </label>
-
-        <label class="field">Mengen für
-            <select @bind="form.Servings">
-                @for (var i = 1; i <= OwnRecipeDraft.MaxServings; i++)
-                {
-                    <option value="@i">@i @(i == 1 ? "Portion" : "Portionen")</option>
-                }
-            </select>
-        </label>
-        <label class="field">Zubereitungszeit in Minuten (optional)
-            <input inputmode="numeric" @bind="form.Minutes" />
-        </label>
-        <label class="field">kcal pro Portion (optional)
-            <input inputmode="numeric" @bind="form.Calories" />
-        </label>
-        <label class="field">Ernährung
-            <select @bind="form.Diet">
-                <option value="">Nach den Zutaten</option>
-                <option value="Vegetarian">Vegetarisch</option>
-                <option value="Vegan">Vegan</option>
-            </select>
-        </label>
-
-        <h2>Zutaten</h2>
-        <datalist id="ingredient-names">
-            @foreach (var choice in _choices)
+            @if (_preview is { } preview)
             {
-                <option value="@choice.Name"></option>
+                <img class="picture hero" src="@preview" alt="Foto des Gerichts" />
             }
-        </datalist>
-        @foreach (var ingredient in form.Ingredients)
-        {
-            <div class="entry" @key="ingredient">
-                <input list="ingredient-names" placeholder="Zutat" aria-label="Zutat"
-                       maxlength="@OwnRecipeDraft.MaxIngredientLength" @bind="ingredient.Name" />
-                <div class="row">
-                    <input inputmode="decimal" placeholder="Menge" aria-label="Menge (leer: nach Geschmack)" @bind="ingredient.Amount" />
-                    <select aria-label="Einheit" @bind="ingredient.Unit">
-                        @foreach (var unit in Units)
-                        {
-                            <option value="@unit">@AmountTexts.Unit(unit)</option>
-                        }
-                    </select>
-                    <button type="button" class="secondary" aria-label="Zutat entfernen"
-                            @onclick="@(() => form.Ingredients.Remove(ingredient))">✕</button>
-                </div>
+            <div class="field">
+                <span>Foto</span>
+                <label class="button secondary file">
+                    <Icon Name="camera" />@(_preview is null ? "Foto wählen" : "Foto ändern")
+                    <InputFile OnChange="PickPhotoAsync" accept="image/jpeg,image/png,image/webp" />
+                </label>
             </div>
-        }
-        <button type="button" class="secondary wide-button" @onclick="@(() => form.Ingredients.Add(new()))">
-            Zutat hinzufügen
-        </button>
-        <p class="muted">Ohne Menge gilt „nach Geschmack“. Namen aus den Vorschlägen kommen richtig auf die Einkaufsliste.</p>
 
-        <h2>Zubereitung</h2>
-        @for (var i = 0; i < form.Steps.Count; i++)
-        {
-            var step = form.Steps[i];
-            <div class="entry" @key="step">
-                <textarea rows="3" aria-label="Schritt @(i + 1)" placeholder="Schritt @(i + 1)"
-                          maxlength="@OwnRecipeDraft.MaxStepLength" @bind="step.Text"></textarea>
-                <button type="button" class="secondary" @onclick="@(() => form.Steps.Remove(step))">Schritt entfernen</button>
-            </div>
-        }
-        <button type="button" class="secondary wide-button" @onclick="@(() => form.Steps.Add(new()))">
-            Schritt hinzufügen
-        </button>
+            <label class="field">Mengen für
+                <select @bind="form.Servings">
+                    @for (var i = 1; i <= OwnRecipeDraft.MaxServings; i++)
+                    {
+                        <option value="@i">@i @(i == 1 ? "Portion" : "Portionen")</option>
+                    }
+                </select>
+            </label>
+            <label class="field">Zubereitungszeit in Minuten (optional)
+                <input inputmode="numeric" @bind="form.Minutes" />
+            </label>
+            <label class="field">kcal pro Portion (optional)
+                <input inputmode="numeric" @bind="form.Calories" />
+            </label>
+            <label class="field">Ernährung
+                <select @bind="form.Diet">
+                    <option value="">Nach den Zutaten</option>
+                    <option value="Vegetarian">Vegetarisch</option>
+                    <option value="Vegan">Vegan</option>
+                </select>
+            </label>
 
-        <h2>Allergene</h2>
-        <label class="check"><input type="checkbox" @bind="form.StatesAllergens" /> Allergene angeben</label>
-        @if (form.StatesAllergens)
-        {
-            <fieldset>
-                <legend>Enthält</legend>
-                @foreach (var allergen in Enum.GetNames<Allergen>())
+        </section>
+
+        <section class="panel">
+            <h2>Zutaten</h2>
+            <datalist id="ingredient-names">
+                @foreach (var choice in _choices)
                 {
-                    <label class="check">
-                        <input type="checkbox" checked="@form.Allergens.Contains(allergen)"
-                               @onchange="@(() => { if (!form.Allergens.Remove(allergen)) form.Allergens.Add(allergen); })" />
-                        @RecipeTexts.Allergen(allergen)
-                    </label>
+                    <option value="@choice.Name"></option>
                 }
-            </fieldset>
-        }
-        <p class="muted">Ohne Angabe wird das Rezept ausgeblendet, sobald der Haushalt eine Allergie einträgt.</p>
+            </datalist>
+            @foreach (var ingredient in form.Ingredients)
+            {
+                <div class="entry" @key="ingredient">
+                    <input list="ingredient-names" placeholder="Zutat" aria-label="Zutat"
+                           maxlength="@OwnRecipeDraft.MaxIngredientLength" @bind="ingredient.Name" />
+                    <div class="row">
+                        <input inputmode="decimal" placeholder="Menge" aria-label="Menge (leer: nach Geschmack)" @bind="ingredient.Amount" />
+                        <select aria-label="Einheit" @bind="ingredient.Unit">
+                            @foreach (var unit in Units)
+                            {
+                                <option value="@unit">@AmountTexts.Unit(unit)</option>
+                            }
+                        </select>
+                        <button type="button" class="secondary" aria-label="Zutat entfernen"
+                                @onclick="@(() => form.Ingredients.Remove(ingredient))"><Icon Name="close" /></button>
+                    </div>
+                </div>
+            }
+            <button type="button" class="secondary wide-button" @onclick="@(() => form.Ingredients.Add(new()))">
+                Zutat hinzufügen
+            </button>
+            <p class="muted">Ohne Menge gilt „nach Geschmack“. Namen aus den Vorschlägen kommen richtig auf die Einkaufsliste.</p>
+
+        </section>
+
+        <section class="panel">
+            <h2>Zubereitung</h2>
+            @for (var i = 0; i < form.Steps.Count; i++)
+            {
+                var step = form.Steps[i];
+                <div class="entry" @key="step">
+                    <textarea rows="3" aria-label="Schritt @(i + 1)" placeholder="Schritt @(i + 1)"
+                              maxlength="@OwnRecipeDraft.MaxStepLength" @bind="step.Text"></textarea>
+                    <button type="button" class="secondary" @onclick="@(() => form.Steps.Remove(step))">Schritt entfernen</button>
+                </div>
+            }
+            <button type="button" class="secondary wide-button" @onclick="@(() => form.Steps.Add(new()))">
+                Schritt hinzufügen
+            </button>
+
+        </section>
+
+        <section class="panel">
+            <h2>Allergene</h2>
+            <div class="switch">
+                <span>Allergene angeben</span>
+                <button type="button" class="toggle" aria-pressed="@(form.StatesAllergens ? "true" : "false")"
+                        aria-label="Allergene angeben" @onclick="@(() => form.StatesAllergens = !form.StatesAllergens)">
+                    @(form.StatesAllergens ? "An" : "Aus")
+                </button>
+            </div>
+            @if (form.StatesAllergens)
+            {
+                <p class="label" id="contains">Enthält</p>
+                <div class="toggles" role="group" aria-labelledby="contains">
+                    @foreach (var allergen in Enum.GetNames<Allergen>())
+                    {
+                        var on = form.Allergens.Contains(allergen);
+                        <button type="button" class="toggle" aria-pressed="@(on ? "true" : "false")"
+                                @onclick="@(() => { if (!form.Allergens.Remove(allergen)) form.Allergens.Add(allergen); })">
+                            @if (on)
+                            {
+                                <Icon Name="check" />
+                            }
+                            @RecipeTexts.Allergen(allergen)
+                        </button>
+                    }
+                </div>
+            }
+            <p class="muted">Ohne Angabe wird das Rezept ausgeblendet, sobald der Haushalt eine Allergie einträgt.</p>
+        </section>
 
         @if (_message is not null)
         {
@@ -127,11 +152,11 @@
 }
 else if (_missing)
 {
-    <p>Dieses Rezept gibt es nicht.</p>
+    <EmptyState>Dieses Rezept gibt es nicht.</EmptyState>
 }
 else if (_message is not null)
 {
-    <p role="alert">@_message</p>
+    <p class="error" role="alert">@_message</p>
 }
 else
 {

@@ -5,26 +5,36 @@
 
 <RemoteAuthenticatorView Action="@Action" OnLogInSucceeded="_ => Session.RememberAsync()"
                          OnLogOutSucceeded="_ => Session.ForgetAsync()">
-    <LoggingIn><p>Anmeldung läuft …</p></LoggingIn>
-    <CompletingLoggingIn><p>Anmeldung läuft …</p></CompletingLoggingIn>
+    <LoggingIn><EmptyState Icon="profile">Anmeldung läuft …</EmptyState></LoggingIn>
+    <CompletingLoggingIn><EmptyState Icon="profile">Anmeldung läuft …</EmptyState></CompletingLoggingIn>
     <LogInFailed>
-        <h1>Anmeldung fehlgeschlagen</h1>
-        <p class="error">Details: @context</p>
-        <a href="">Zur Startseite</a>
+        <EmptyState Icon="lock">
+            <ChildContent>
+                <h1>Anmeldung fehlgeschlagen</h1>
+                <p class="error">Details: @context</p>
+            </ChildContent>
+            <Action><a class="button" href="">Zur Startseite</a></Action>
+        </EmptyState>
     </LogInFailed>
-    <LogOut><p>Abmeldung läuft …</p></LogOut>
-    <CompletingLogOut><p>Abmeldung läuft …</p></CompletingLogOut>
+    <LogOut><EmptyState Icon="profile">Abmeldung läuft …</EmptyState></LogOut>
+    <CompletingLogOut><EmptyState Icon="profile">Abmeldung läuft …</EmptyState></CompletingLogOut>
     <LogOutFailed>
-        <h1>Abmeldung fehlgeschlagen</h1>
-        <p class="error">Details: @context</p>
-        <a href="">Zur Startseite</a>
+        <EmptyState Icon="lock">
+            <ChildContent>
+                <h1>Abmeldung fehlgeschlagen</h1>
+                <p class="error">Details: @context</p>
+            </ChildContent>
+            <Action><a class="button" href="">Zur Startseite</a></Action>
+        </EmptyState>
     </LogOutFailed>
     <LogOutSucceeded>
-        <p>Du bist abgemeldet.</p>
-        <a href="">Zur Startseite</a>
+        <EmptyState Icon="check">
+            <ChildContent>Du bist abgemeldet.</ChildContent>
+            <Action><a class="button" href="">Zur Startseite</a></Action>
+        </EmptyState>
     </LogOutSucceeded>
-    <Registering><p>Eine Registrierung ist hier nicht möglich.</p></Registering>
-    <UserProfile><p>Ein Profil ist hier nicht verfügbar.</p></UserProfile>
+    <Registering><EmptyState Icon="lock">Eine Registrierung ist hier nicht möglich.</EmptyState></Registering>
+    <UserProfile><EmptyState Icon="profile">Ein Profil ist hier nicht verfügbar.</EmptyState></UserProfile>
 </RemoteAuthenticatorView>
 
 @code {

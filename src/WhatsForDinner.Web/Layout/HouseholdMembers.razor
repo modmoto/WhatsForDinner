@@ -3,7 +3,7 @@
 
 @* Who belongs to the household, with inviting and removing. *@
 
-<section>
+<section class="panel">
     <h2>Haushalt</h2>
     @if (_members is { } members)
     {
@@ -21,7 +21,7 @@
                     @if (_removing == member.Id)
                     {
                         <span class="wide">@NameOf(member) sieht dann eure Daten nicht mehr.</span>
-                        <div class="row wide">
+                        <div class="row wide actions">
                             <button type="button" disabled="@_busy" @onclick="@(() => RemoveAsync(member.Id))">
                                 Wirklich entfernen
                             </button>
@@ -48,7 +48,7 @@
         }
         else
         {
-            <button type="button" disabled="@_busy" @onclick="InviteAsync">Person einladen</button>
+            <button type="button" class="wide-button" disabled="@_busy" @onclick="InviteAsync">Person einladen</button>
         }
     }
     else if (!_failed)
@@ -62,7 +62,7 @@
     }
     @if (_failed)
     {
-        <p role="alert">Der Haushalt konnte nicht geladen oder geändert werden. Prüfe deine Verbindung.</p>
+        <p class="error" role="alert">Der Haushalt konnte nicht geladen oder geändert werden. Prüfe deine Verbindung.</p>
         <button type="button" class="secondary" @onclick="LoadAsync">Erneut versuchen</button>
     }
 </section>

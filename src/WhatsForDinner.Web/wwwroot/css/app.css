@@ -81,14 +81,14 @@ h1:focus { outline: none; }
 .bottom-nav a.active .icon { fill: var(--radish-soft); }
 
 /* Buttons */
-button, a.button {
+button, a.button, label.button {
     display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
     min-height: var(--tap); padding: 0 1.125rem; border: 0; border-radius: var(--r-s);
     background: var(--radish); color: #fff; font: inherit; font-weight: 650; text-align: center; text-decoration: none;
     cursor: pointer; transition: background-color .15s, transform .1s;
 }
-button:active, a.button:active { transform: scale(.98); }
-button.secondary, a.button.secondary { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button:active, a.button:active, label.button:active { transform: scale(.98); }
+button.secondary, a.button.secondary, label.button.secondary { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button.quiet { background: none; color: var(--radish); }
 /* late, so a change that is saved quickly does not flicker */
 button:disabled { opacity: .5; cursor: default; transition: opacity .2s .3s; }
@@ -97,7 +97,7 @@ button:disabled { opacity: .5; cursor: default; transition: opacity .2s .3s; }
 .wide-button { width: 100%; margin-bottom: .5rem; }
 .back { display: inline-flex; align-items: center; gap: .25rem; min-height: var(--tap); color: var(--ink); font-weight: 600; text-decoration: none; }
 
-/* A yes or no that is saved at once: leaf green when set */
+/* A yes or no: leaf green when set */
 button.toggle { padding: 0 .75rem; border: solid transparent; border-width: .25rem 0; border-radius: 2rem; background: var(--track) padding-box; color: var(--ink); font-size: .875rem; font-weight: 600; white-space: nowrap; box-shadow: none; }
 button.toggle[aria-pressed=true] { background: var(--leaf-soft) padding-box; color: var(--leaf); }
 button.tick { width: var(--tap); padding: 0; background: none; }
@@ -128,7 +128,9 @@ input, select, textarea { min-height: var(--tap); border: 1px solid var(--line);
 input { flex: 1; min-width: 0; padding: 0 .875rem; }
 input::placeholder, textarea::placeholder { color: var(--muted); }
 input[type=search] { width: 100%; -webkit-appearance: none; appearance: none; }
-input[type=file] { padding: .5rem 0; border: 0; background: none; }
+/* the input is out of sight, its label is the button */
+.file input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
+.file:focus-within { outline: 3px solid var(--radish); outline-offset: 2px; }
 textarea { width: 100%; padding: .625rem .875rem; }
 select {
     padding: 0 2.125rem 0 .875rem; -webkit-appearance: none; appearance: none;
@@ -144,19 +146,26 @@ legend { padding: 0 .35rem; font-weight: 600; }
 .counter span:first-child { margin-right: auto; }
 .counter output { min-width: 2rem; font-variant-numeric: tabular-nums; font-weight: 700; text-align: center; }
 .counter button { width: var(--tap); padding: 0; border-radius: 50%; font-size: 1.25rem; }
+.label { margin-bottom: .25rem; font-weight: 600; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: var(--tap); margin-bottom: .5rem; font-weight: 600; }
+.switch button { flex: none; min-width: 4rem; }
+.toggles { display: flex; flex-wrap: wrap; column-gap: .4rem; margin-bottom: .75rem; }
+.panel > .counter + :is(button, .hint, .error) { margin-top: .75rem; }
 .entry { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .entry .row > * { flex: 1; min-width: 0; }
-.entry .row > button { flex: none; }
+.entry .row > button { flex: none; width: var(--tap); padding: 0; }
 .entry > input { width: 100%; margin-bottom: .5rem; }
 
 /* Rows and lists */
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.buttons > * { flex: 1 1 auto; }
 .row { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .row.wide > * { flex: 1; min-width: 0; }
 .actions > * { flex: 1; min-width: 0; padding: 0 .5rem; }
 .list { margin: 0 0 1rem; padding: 0; list-style: none; }
 .list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; min-height: 3.25rem; padding: .375rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .list li:last-child { border-bottom: 0; }
-.list > li > .wide { flex-basis: 100%; }
+.list > li > .wide { flex-basis: 100%; min-width: 0; }
 .amount { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .steps { padding-left: 1.4rem; }
 .steps li { margin-bottom: .75rem; }
@@ -170,6 +179,7 @@ progress { width: 100%; }
 .panel > :last-child { margin-bottom: 0; }
 .panel h2 { font-size: 1.0625rem; }
 .panel .list li:last-child { padding-bottom: 0; }
+.panel details { margin-bottom: 0; padding: 0; box-shadow: none; }
 details { margin-bottom: 1rem; padding: 0 var(--pad); }
 details[open] { padding-bottom: var(--pad); }
 summary { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .5rem 0; font-weight: 600; list-style: none; cursor: pointer; }
@@ -186,7 +196,10 @@ details[open] > summary::after { margin-top: .25rem; transform: rotate(225deg); 
 [data-action-status]:empty { padding: 0; }
 .panel > .row:nth-last-child(2) { margin-bottom: 0; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 2.5rem auto; padding: 0 1rem; max-width: 24rem; color: var(--muted); text-align: center; }
-.empty .icon { box-sizing: content-box; width: 2.25rem; height: 2.25rem; padding: 1.125rem; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); stroke-width: 1.6; }
+.empty h1 { margin: 0 0 .5rem; color: var(--ink); }
+.empty p:last-child { margin-bottom: 0; }
+.empty > div { overflow-wrap: anywhere; }
+.empty > .icon { box-sizing: content-box; width: 2.25rem; height: 2.25rem; padding: 1.125rem; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); stroke-width: 1.6; }
 
 /* Recipe pictures */
 .picture { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--track); }
@@ -209,7 +222,6 @@ span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 .tile-actions > select { flex-basis: 7.5rem; padding-right: 1.5rem; background-position: right .375rem center; font-size: 1rem; }
 .tile.skipped .picture { filter: grayscale(1); opacity: .5; }
 .tile.skipped .card-text { color: var(--muted); }
-.tile.form { margin-top: .5rem; padding: var(--pad); overflow: visible; }
 
 /* Recipes to look through: one large picture, then two pairs */
 .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
@@ -272,6 +284,9 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
 .no-share [data-share-text] { display: none; }
 
 /* Pantry */
+.added { margin-top: 1rem; }
+.added > strong { display: block; margin-bottom: .5rem; }
+.content > input[type=search] { margin-bottom: 1rem; }
 .pantry-actions { margin: .3rem 0 .25rem; }
 .pantry-actions button { flex: 1; min-width: 0; padding: 0 .4rem; font-size: .9375rem; }
 
@@ -301,7 +316,7 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
     .cards a .picture { transition: filter .2s; }
     .cards a:hover .picture { filter: brightness(1.06); }
     button:not(.toggle):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
-    button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, .topbar button:hover:not(:disabled):not(.toggle) { background: var(--track); }
+    button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .topbar button:hover:not(:disabled):not(.toggle) { background: var(--track); }
     button.toggle[aria-pressed=false]:hover:not(:disabled) { background: var(--line) padding-box; }
     .segmented button:hover:not(:disabled):not(.toggle), .chips button:hover:not(:disabled):not(.toggle) { background: none; }
     .segmented button[aria-pressed=true]:hover:not(:disabled):not(.toggle) { background: var(--card); }

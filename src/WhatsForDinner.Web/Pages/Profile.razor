@@ -11,8 +11,10 @@
 {
     if (_failed)
     {
-        <p role="alert">Das Profil konnte nicht geladen werden. Prüfe deine Verbindung.</p>
-        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+        <EmptyState Icon="profile">
+            <ChildContent><p role="alert">Das Profil konnte nicht geladen werden. Prüfe deine Verbindung.</p></ChildContent>
+            <Action><button type="button" @onclick="LoadAsync">Erneut versuchen</button></Action>
+        </EmptyState>
     }
     else
     {
@@ -21,7 +23,7 @@
 }
 else
 {
-    <section>
+    <section class="panel">
         <h2>Wochenplan</h2>
         <label class="field">
             <span>Gerichte pro Woche</span>
@@ -41,10 +43,13 @@ else
                 }
             </select>
         </label>
-        <label class="check">
-            <input type="checkbox" @bind="_allProposals" disabled="@_busy" />
-            Alle Gerichte der Woche als Vorschlag
-        </label>
+        <div class="switch">
+            <span>Alle Gerichte der Woche als Vorschlag</span>
+            <button type="button" class="toggle" aria-pressed="@(_allProposals ? "true" : "false")" disabled="@_busy"
+                    aria-label="Alle Gerichte der Woche als Vorschlag" @onclick="@(() => _allProposals = !_allProposals)">
+                @(_allProposals ? "An" : "Aus")
+            </button>
+        </div>
         @if (!_allProposals)
         {
             <label class="field">
@@ -66,10 +71,10 @@ else
             </div>
         }
         @Feedback(Form.Settings)
-        <button type="button" disabled="@_busy" @onclick="SaveSettingsAsync">Wochenplan speichern</button>
+        <button type="button" class="wide-button" disabled="@_busy" @onclick="SaveSettingsAsync">Wochenplan speichern</button>
     </section>
 
-    <section>
+    <section class="panel">
         <h2>Ernährung</h2>
         <label class="field">
             <span>Ernährung</span>
@@ -80,22 +85,29 @@ else
             </select>
         </label>
 
-        <fieldset>
-            <legend>Allergien und Unverträglichkeiten</legend>
+        <p class="label" id="allergies">Allergien und Unverträglichkeiten</p>
+        <div class="toggles" role="group" aria-labelledby="allergies">
             @foreach (var allergen in Allergens)
             {
                 var code = allergen;
-                <label class="check">
-                    <input type="checkbox" checked="@_allergies.Contains(code)" disabled="@_busy"
-                           @onchange="e => SetAllergy(code, (bool)e.Value!)" />
+                var on = _allergies.Contains(code);
+                <button type="button" class="toggle" aria-pressed="@(on ? "true" : "false")" disabled="@_busy"
+                        @onclick="@(() => SetAllergy(code, !on))">
+                    @if (on)
+                    {
+                        <Icon Name="check" />
+                    }
                     @RecipeTexts.Allergen(code)
-                </label>
+                </button>
             }
-        </fieldset>
-        <label class="check">
-            <input type="checkbox" role="switch" @bind="_avoidTraces" disabled="@_busy" />
-            Auch Spuren meiden
-        </label>
+        </div>
+        <div class="switch">
+            <span>Auch Spuren meiden</span>
+            <button type="button" class="toggle" aria-pressed="@(_avoidTraces ? "true" : "false")" disabled="@_busy"
+                    aria-label="Auch Spuren meiden" @onclick="@(() => _avoidTraces = !_avoidTraces)">
+                @(_avoidTraces ? "An" : "Aus")
+            </button>
+        </div>
         <p class="hint">Fertige Produkte aus dem Laden können andere Allergene enthalten. Prüfe die Zutatenliste.</p>
 
         <h2>Nie essen</h2>
@@ -127,7 +139,7 @@ else
             }
         </ul>
         @Feedback(Form.Diet)
-        <button type="button" disabled="@_busy" @onclick="SaveDietAsync">Ernährung speichern</button>
+        <button type="button" class="wide-button" disabled="@_busy" @onclick="SaveDietAsync">Ernährung speichern</button>
     </section>
 }
 

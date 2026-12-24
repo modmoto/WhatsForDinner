@@ -11,8 +11,10 @@
 {
     if (_failed)
     {
-        <p role="alert">Der Vorrat konnte nicht geladen werden. Prüfe deine Verbindung.</p>
-        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+        <EmptyState Icon="pantry">
+            <ChildContent><p role="alert">Der Vorrat konnte nicht geladen werden. Prüfe deine Verbindung.</p></ChildContent>
+            <Action><button type="button" @onclick="LoadAsync">Erneut versuchen</button></Action>
+        </EmptyState>
     }
     else
     {
@@ -23,19 +25,25 @@ else
 {
     <input type="search" placeholder="Was ist zu Hause?" aria-label="Zutat für den Vorrat suchen"
            @bind="_search" @bind:event="oninput" />
-    <ul class="list">
-        @foreach (var ingredient in Matches)
-        {
-            <li @key="ingredient.Id">
-                <span>@ingredient.Name</span>
-                <button type="button" class="secondary" disabled="@_busy" aria-label="@ingredient.Name hinzufügen"
-                        @onclick="@(() => Edit(ingredient.Id, ingredient.Pack))">Hinzufügen</button>
-            </li>
-        }
-    </ul>
+    var matches = Matches;
+    @if (matches.Count > 0)
+    {
+        <div class="panel">
+            <ul class="list">
+                @foreach (var ingredient in matches)
+                {
+                    <li @key="ingredient.Id">
+                        <span>@ingredient.Name</span>
+                        <button type="button" class="secondary" disabled="@_busy" aria-label="@ingredient.Name hinzufügen"
+                                @onclick="@(() => Edit(ingredient.Id, ingredient.Pack))">Hinzufügen</button>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
     @if (_editing is { } added && _items.All(i => i.IngredientId != added))
     {
-        <section class="tile form">
+        <section class="panel added">
             <strong>@(_ingredients.FirstOrDefault(i => i.Id == added)?.Name)</strong>
             @AmountForm
         </section>
@@ -47,7 +55,7 @@ else
 
     if (_items.Count == 0)
     {
-        <p class="muted">Der Vorrat ist leer. Suche oben eine Zutat, die du zu Hause hast.</p>
+        <EmptyState Icon="pantry">Der Vorrat ist leer. Suche oben eine Zutat, die du zu Hause hast.</EmptyState>
     }
     @Section("Low", "Noch genug da?", "Geschätzt ist fast nichts mehr da, oder es reicht nicht für die geplanten Gerichte.")
     @Section("Enough", "Zu Hause", null)
@@ -116,17 +124,19 @@ else
     private RenderFragment Section(string state, string heading, string? hint) => @<text>
         @if (_items!.Any(i => i.State == state))
         {
-            <h2>@heading</h2>
-            @if (hint is not null)
-            {
-                <p class="muted">@hint</p>
-            }
-            <ul class="list">
-                @foreach (var item in _items!.Where(i => i.State == state))
+            <section class="panel">
+                <h2>@heading</h2>
+                @if (hint is not null)
                 {
-                    @Row(item)
+                    <p class="muted">@hint</p>
                 }
-            </ul>
+                <ul class="list">
+                    @foreach (var item in _items!.Where(i => i.State == state))
+                    {
+                        @Row(item)
+                    }
+                </ul>
+            </section>
         }
     </text>;
 

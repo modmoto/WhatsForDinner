@@ -13,98 +13,114 @@
 }
 else if (!_signedIn)
 {
-    <p>Melde dich mit einem Admin-Konto an.</p>
-    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
+    <EmptyState Icon="lock">
+        <ChildContent>Melde dich mit einem Admin-Konto an.</ChildContent>
+        <Action>
+            <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
+        </Action>
+    </EmptyState>
 }
 else if (!_admin)
 {
-    <p>Diese Seite ist nur für Admins.</p>
+    <EmptyState Icon="lock">Diese Seite ist nur für Admins.</EmptyState>
 }
 else
 {
-    <h2>Synchronisation</h2>
-    <p class="muted">Die Wochenmenüs werden täglich geholt. Hier startest du die Synchronisation zusätzlich.</p>
-    <button type="button" disabled="@_busy" @onclick="SyncAsync">Jetzt synchronisieren</button>
-    <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
+    <section class="panel">
+        <h2>Synchronisation</h2>
+        <p class="muted">Die Wochenmenüs werden täglich geholt. Hier startest du die Synchronisation zusätzlich.</p>
+        <div class="buttons">
+            <button type="button" disabled="@_busy" @onclick="SyncAsync">Jetzt synchronisieren</button>
+            <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
+        </div>
 
-    @if (_status is not null)
-    {
-        @if (_status.Latest is not { } run)
+        @if (_status is not null)
         {
-            <p class="muted">Noch nie gelaufen.</p>
-        }
-        else
-        {
-            <p>@StateText(run)</p>
-            <p class="muted">
-                Wochen: @run.Weeks · Gerichte: @run.Dishes · gelesene Seiten: @run.PagesRead<br />
-                Neue Rezepte: @run.NewRecipes · geänderte: @run.ChangedRecipes · Fehler: @run.Failures
-            </p>
-            @if (run.Failed.Count > 0)
+            @if (_status.Latest is not { } run)
             {
-                <p class="muted">Fehlgeschlagen, zum Beispiel: @string.Join(", ", run.Failed)</p>
+                <p class="muted">Noch nie gelaufen.</p>
+            }
+            else
+            {
+                <p>@StateText(run)</p>
+                <p class="muted">
+                    Wochen: @run.Weeks · Gerichte: @run.Dishes · gelesene Seiten: @run.PagesRead<br />
+                    Neue Rezepte: @run.NewRecipes · geänderte: @run.ChangedRecipes · Fehler: @run.Failures
+                </p>
+                @if (run.Failed.Count > 0)
+                {
+                    <p class="muted">Fehlgeschlagen, zum Beispiel: @string.Join(", ", run.Failed)</p>
+                }
             }
         }
-    }
+    </section>
 
-    <h2>Rezeptarchiv</h2>
-    <p class="muted">
-        Holt alle Rezepte von HelloFresh mit Bildern und PDF-Karten. Das braucht etwa 40 GB und dauert mehrere Tage.
-        Es startet nur hier und macht nach dem Stoppen dort weiter, wo es war.
-    </p>
-    @if (_archive is { } archive)
-    {
-        <p>@ArchiveText(archive)</p>
-        @if (archive.Total > 0)
-        {
-            <progress max="@archive.Total" value="@(archive.Done + archive.Gone + archive.Failed)"></progress>
-            <p class="muted">
-                @(archive.Done + archive.Gone + archive.Failed) von @archive.Total ·
-                gespeichert: @archive.Done · ohne Rezept: @archive.Gone · Fehler: @archive.Failed
-            </p>
-        }
+    <section class="panel">
+        <h2>Rezeptarchiv</h2>
         <p class="muted">
-            Frei auf dem Server: @Gigabytes(archive.FreeBytes). Das Archiv stoppt unter @Gigabytes(archive.KeepFreeBytes).
+            Holt alle Rezepte von HelloFresh mit Bildern und PDF-Karten. Das braucht etwa 40 GB und dauert mehrere Tage.
+            Es startet nur hier und macht nach dem Stoppen dort weiter, wo es war.
         </p>
-        <button type="button" disabled="@(_busy || !archive.CanStart)" @onclick="StartArchiveAsync">Archiv starten</button>
-        <button type="button" class="secondary" disabled="@(_busy || !archive.CanStop)" @onclick="StopArchiveAsync">Stoppen</button>
-        <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
-    }
-
-    <h2>Unbekannte Zutaten</h2>
-    <p class="muted">Diese Namen aus den Rezepten fehlen im Zutatenkatalog.</p>
-    @if (_ingredients is { } ingredients)
-    {
-        <p>@ingredients.Unknown.Count von @ingredients.Names Namen sind unbekannt.</p>
-        @if (ingredients.Unknown.Count > 0)
+        @if (_archive is { } archive)
         {
-            <details>
-                <summary>Namen anzeigen</summary>
-                <ul class="list">
-                    @foreach (var unknown in ingredients.Unknown)
-                    {
-                        <li>
-                            <span>@unknown.Name</span>
-                            <span class="muted">@unknown.Recipes @(unknown.Recipes == 1 ? "Rezept" : "Rezepte")</span>
-                            @if (unknown.MissingParts is not [var only] || only != unknown.Name)
-                            {
-                                <span class="muted wide">Es fehlt: @string.Join(", ", unknown.MissingParts)</span>
-                            }
-                        </li>
-                    }
-                </ul>
-            </details>
+            <p>@ArchiveText(archive)</p>
+            @if (archive.Total > 0)
+            {
+                <progress max="@archive.Total" value="@(archive.Done + archive.Gone + archive.Failed)"></progress>
+                <p class="muted">
+                    @(archive.Done + archive.Gone + archive.Failed) von @archive.Total ·
+                    gespeichert: @archive.Done · ohne Rezept: @archive.Gone · Fehler: @archive.Failed
+                </p>
+            }
+            <p class="muted">
+                Frei auf dem Server: @Gigabytes(archive.FreeBytes). Das Archiv stoppt unter @Gigabytes(archive.KeepFreeBytes).
+            </p>
+            <div class="buttons">
+                <button type="button" disabled="@(_busy || !archive.CanStart)" @onclick="StartArchiveAsync">Archiv starten</button>
+                <button type="button" class="secondary" disabled="@(_busy || !archive.CanStop)" @onclick="StopArchiveAsync">Stoppen</button>
+                <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
+            </div>
         }
-    }
+    </section>
 
-    <h2>Aufträge</h2>
-    <p class="muted">Das Hangfire-Dashboard ist eine Stunde lang offen.</p>
-    <button type="button" class="secondary" disabled="@_busy" @onclick="DashboardAsync">Auftragsübersicht öffnen</button>
+    <section class="panel">
+        <h2>Unbekannte Zutaten</h2>
+        <p class="muted">Diese Namen aus den Rezepten fehlen im Zutatenkatalog.</p>
+        @if (_ingredients is { } ingredients)
+        {
+            <p>@ingredients.Unknown.Count von @ingredients.Names Namen sind unbekannt.</p>
+            @if (ingredients.Unknown.Count > 0)
+            {
+                <details>
+                    <summary>Namen anzeigen</summary>
+                    <ul class="list">
+                        @foreach (var unknown in ingredients.Unknown)
+                        {
+                            <li>
+                                <span>@unknown.Name</span>
+                                <span class="muted">@unknown.Recipes @(unknown.Recipes == 1 ? "Rezept" : "Rezepte")</span>
+                                @if (unknown.MissingParts is not [var only] || only != unknown.Name)
+                                {
+                                    <span class="muted wide">Es fehlt: @string.Join(", ", unknown.MissingParts)</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </details>
+            }
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Aufträge</h2>
+        <p class="muted">Das Hangfire-Dashboard ist eine Stunde lang offen.</p>
+        <button type="button" class="secondary wide-button" disabled="@_busy" @onclick="DashboardAsync">Auftragsübersicht öffnen</button>
+    </section>
 }
 
 @if (_message is not null)
 {
-    <p role="status">@_message</p>
+    <p class="hint" role="status">@_message</p>
 }
 
 @code {
