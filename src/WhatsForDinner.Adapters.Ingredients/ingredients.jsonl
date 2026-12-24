@@ -35,7 +35,7 @@
 {"id":"mayonnaise-vegan","name":"Vegane Mayonnaise","aliases":["vegane Mayo"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Mustard"],"staple":true,"pack":"250 ml"}
 {"id":"ketchup","name":"Ketchup","aliases":["Tomatenketchup"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Celery"],"staple":true,"pack":"500 ml"}
 {"id":"tomatenmark","name":"Tomatenmark","kind":"Plant","aisle":"CansAndJars","allergens":[],"staple":true,"pack":"200 g"}
-{"id":"worcestersauce","name":"Worcestersauce","aliases":["Worcester Sauce","Worcestershiresauce"],"kind":"Fish","aisle":"SaucesAndOils","allergens":["Gluten","Fish"],"staple":true,"pack":"140 ml"}
+{"id":"worcestersauce","name":"Worcestersauce","aliases":["Worcester Sauce","Worcestershiresauce"],"kind":"Fish","aisle":"SaucesAndOils","allergens":["Gluten","Fish","Soy"],"staple":true,"pack":"140 ml"}
 {"id":"balsamicoessig","name":"Balsamicoessig","aliases":["Balsamico","Aceto Balsamico"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"500 ml"}
 {"id":"essig","name":"Essig","aliases":["Rotweinessig","Apfelessig"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"750 ml"}
 {"id":"sesamoel","name":"Sesamöl","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sesame"],"staple":true,"pack":"250 ml"}
@@ -89,7 +89,7 @@
 {"id":"austernpilze","name":"Austernpilze","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"portobello-pilze","name":"Portobello-Pilze","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"kraeuterseitling","name":"Kräuterseitling","kind":"Plant","aisle":"Produce","allergens":[]}
-{"id":"maronen","name":"Maronen, gegart","kind":"Plant","aisle":"Chilled","allergens":[]}
+{"id":"maronen","name":"Maronen, gegart","kind":"Plant","aisle":"Chilled","allergens":["Nuts"]}
 {"id":"mango","name":"Mango","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"avocado","name":"Avocado","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"apfel","name":"Apfel","kind":"Plant","aisle":"Produce","allergens":[]}
@@ -127,8 +127,8 @@
 {"id":"knoblauch-zwiebel-oel","name":"Knoblauch-Zwiebel in Öl","aliases":["gehackter Knoblauch & Zwiebel in Rapsöl"],"kind":"Plant","aisle":"Chilled","allergens":[]}
 {"id":"schwarze-knoblauchpaste","name":"Schwarze Knoblauchpaste","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"basilikumpaste","name":"Basilikumpaste","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Nuts"]}
-{"id":"tomatenpesto","name":"Tomatenpesto","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Nuts"]}
-{"id":"hummus","name":"Hummus","kind":"Plant","aisle":"Chilled","allergens":["Sesame"]}
+{"id":"tomatenpesto","name":"Tomatenpesto","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Nuts","Sulphites"]}
+{"id":"hummus","name":"Hummus","kind":"Plant","aisle":"Chilled","allergens":["Sesame","Mustard"]}
 {"id":"paprikapulver","name":"Paprikapulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g"}
 {"id":"paprikapulver-geraeuchert","name":"Paprikapulver, geräuchert","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g"}
 {"id":"muskatnuss","name":"Muskatnuss, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g"}
@@ -137,7 +137,7 @@
 {"id":"schwarzkuemmel","name":"Schwarzkümmel","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g"}
 {"id":"kampot-pfeffer","name":"Kampot-Pfeffer","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g"}
 {"id":"currypulver","name":"Currypulver","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g"}
-{"id":"madras-curry","name":"Madras Curry","aliases":["Madras-Curry-Pulver"],"kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"]}
+{"id":"madras-curry","name":"Madras Curry","aliases":["Madras-Curry-Pulver"],"kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g"}
 {"id":"baharat","name":"Baharat","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g"}
 {"id":"zaatar","name":"Zaatar","kind":"Plant","aisle":"Spices","allergens":["Sesame"],"staple":true,"pack":"50 g"}
 {"id":"dukkah","name":"Dukkah","kind":"Plant","aisle":"Spices","allergens":["Nuts","Sesame"],"staple":true,"pack":"100 g"}
@@ -154,53 +154,53 @@
 {"id":"oregano-gerebelt","name":"Oregano, gerebelt","aliases":["gerebelter Oregano"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g"}
 {"id":"thymian-gerebelt","name":"Thymian, gerebelt","aliases":["gerebelter Thymian"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g"}
 {"id":"rosmarin-getrocknet","name":"Rosmarin, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g"}
-{"id":"chilisauce-suess","name":"Sweet-Chili-Soße","aliases":["Sweet Chili Soße"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"]}
-{"id":"sriracha","name":"Sriracha Sauce","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"]}
-{"id":"teriyakisosse","name":"Teriyakisoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites"]}
-{"id":"hoisinsosse","name":"Hoisinsoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites"]}
-{"id":"bulgogisosse","name":"Bulgogisoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sesame","Sulphites"]}
+{"id":"chilisauce-suess","name":"Sweet-Chili-Soße","aliases":["Sweet Chili Soße"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"250 ml"}
+{"id":"sriracha","name":"Sriracha Sauce","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"250 ml"}
+{"id":"teriyakisosse","name":"Teriyakisoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites","Sesame"]}
+{"id":"hoisinsosse","name":"Hoisinsoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites","Sesame"]}
+{"id":"bulgogisosse","name":"Bulgogisoße","kind":"Fish","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sesame","Sulphites","Fish"]}
 {"id":"ketjap-manis","name":"Ketjap Manis","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten"]}
 {"id":"suesse-sosse-asiatisch","name":"Süße Soße, Asiatische Art","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites"]}
 {"id":"gochujang","name":"Gochujang","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten"]}
 {"id":"bbq-sosse","name":"BBQ-Soße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Celery","Mustard","Sulphites"]}
 {"id":"paprikasosse-pikant","name":"pikante Paprikasoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Celery","Mustard","Sulphites"]}
-{"id":"senfsosse","name":"Senfsoße mit Frühlingszwiebeln","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Mustard"]}
+{"id":"senfsosse","name":"Senfsoße mit Frühlingszwiebeln","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Mustard","Sulphites"]}
 {"id":"ravigote","name":"Ravigote Sauce","kind":"OtherAnimal","aisle":"Chilled","allergens":["Eggs","Mustard","Celery","Sulphites"]}
 {"id":"hollandaise","name":"Hollandaise Sauce","kind":"OtherAnimal","aisle":"Chilled","allergens":["Eggs","Milk","Sulphites"]}
 {"id":"aioli","name":"Aioli","kind":"OtherAnimal","aisle":"Chilled","allergens":["Eggs","Mustard"]}
-{"id":"sahnemeerrettich","name":"Sahnemeerrettich","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Mustard"]}
+{"id":"sahnemeerrettich","name":"Sahnemeerrettich","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Mustard","Sulphites"]}
 {"id":"buttermilch-zitronen-dressing","name":"Buttermilch-Zitronen-Dressing","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Mustard","Eggs","Celery"]}
 {"id":"honig-senf-dressing","name":"Honig-Senf-Dressing","kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Mustard","Celery","Sulphites"]}
 {"id":"zitrus-dressing","name":"Pikantes Zitrus-Dressing","kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Mustard","Celery","Sulphites"]}
 {"id":"pfirsich-ajvar-dressing","name":"Pfirsich-Ajvar-Dressing","kind":"Plant","aisle":"SaucesAndOils","allergens":["Mustard","Celery","Sulphites"]}
 {"id":"western-dressing-vegan","name":"Veganes Western Dressing","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Mustard","Celery","Sulphites"]}
 {"id":"knoblauch-dressing-vegan","name":"Veganes Knoblauch Dressing","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Mustard","Sulphites"]}
-{"id":"balsamico-creme","name":"Balsamico Creme","aliases":["Balsamicocreme"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"]}
+{"id":"balsamico-creme","name":"Balsamico Creme","aliases":["Balsamicocreme"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"250 ml"}
 {"id":"granatapfelmelasse","name":"Granatapfelmelasse","kind":"Plant","aisle":"SaucesAndOils","allergens":[]}
-{"id":"trueffelol","name":"Trüffelöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[]}
-{"id":"kuerbiskernoel","name":"Kürbiskernöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[]}
+{"id":"trueffelol","name":"Trüffelöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"100 ml"}
+{"id":"kuerbiskernoel","name":"Kürbiskernöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"250 ml"}
 {"id":"koerniger-senf","name":"Körniger Senf","kind":"Plant","aisle":"SaucesAndOils","allergens":["Mustard"],"staple":true,"pack":"250 ml"}
 {"id":"kraeftige-rotweinpaste","name":"Kräftige Rotweinpaste","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"chipotle-paste","name":"Chipotle Paste","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
-{"id":"harissa","name":"Harissa-Paste","aliases":["Harissa"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
+{"id":"harissa","name":"Harissa-Paste","aliases":["Harissa"],"kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"salsa-verde","name":"Salsa Verde","kind":"Fish","aisle":"SaucesAndOils","allergens":["Fish","Mustard","Sulphites"]}
-{"id":"ajvar","name":"Ajvar","kind":"Plant","aisle":"CansAndJars","allergens":[]}
-{"id":"tikka-masala-paste","name":"Tikka-Masala-Paste","kind":"OtherAnimal","aisle":"CansAndJars","allergens":["Milk","Celery","Mustard"]}
-{"id":"korma-paste","name":"Korma-Paste","kind":"OtherAnimal","aisle":"CansAndJars","allergens":["Milk","Nuts","Celery","Mustard"]}
-{"id":"rote-currypaste","name":"Rote Currypaste","kind":"Fish","aisle":"SaucesAndOils","allergens":["Crustaceans","Celery"]}
+{"id":"ajvar","name":"Ajvar","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
+{"id":"tikka-masala-paste","name":"Tikka-Masala-Paste","kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Milk","Celery","Mustard"]}
+{"id":"korma-paste","name":"Korma-Paste","kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Milk","Nuts","Celery","Mustard","Soy"]}
+{"id":"rote-currypaste","name":"Rote Currypaste","kind":"Fish","aisle":"SaucesAndOils","allergens":["Crustaceans","Celery","Fish"]}
 {"id":"sambal-badjak","name":"Sambal Badjak","kind":"Fish","aisle":"SaucesAndOils","allergens":["Crustaceans"]}
 {"id":"birria-paste","name":"Birria-Paste","kind":"Plant","aisle":"SaucesAndOils","allergens":["Celery","Mustard","Sulphites"]}
 {"id":"mango-mojo-paste","name":"Mango-Mojo-Paste","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"chimichurri","name":"Chimichurri","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"]}
-{"id":"chana-masala-sosse","name":"Chana Masala Sauce","kind":"Plant","aisle":"CansAndJars","allergens":["Celery","Mustard"]}
+{"id":"chana-masala-sosse","name":"Chana Masala Sauce","kind":"OtherAnimal","aisle":"CansAndJars","allergens":["Celery","Mustard","Milk"]}
 {"id":"dal-sosse","name":"würzige Dalsoße","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard"]}
-{"id":"tomatensugo","name":"Tomatensugo","kind":"Plant","aisle":"CansAndJars","allergens":[]}
+{"id":"tomatensugo","name":"Tomatensugo","kind":"Plant","aisle":"CansAndJars","allergens":["Celery"]}
 {"id":"demi-glace","name":"Demi-glace","kind":"Meat","aisle":"SaucesAndOils","allergens":["Celery","Gluten","Sulphites"]}
 {"id":"kokosmilch","name":"Kokosmilch","aliases":["Kokosnussmilch"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"oatly-cuisine","name":"Oatly Cuisine","aliases":["Oatly Bio Cuisine"],"kind":"Plant","aisle":"Chilled","allergens":["Gluten"]}
 {"id":"pflanzliche-milchalternative","name":"Pflanzliche Milchalternative","kind":"Plant","aisle":"Chilled","allergens":["Soy","Gluten","Nuts"]}
 {"id":"cremiges-sojaprodukt","name":"Cremiges Sojaprodukt","aliases":["veganes cremiges Sojaprodukt"],"kind":"Plant","aisle":"Chilled","allergens":["Soy"]}
-{"id":"agavendicksaft","name":"Agavendicksaft","kind":"Plant","aisle":"Spreads","allergens":[]}
+{"id":"agavendicksaft","name":"Agavendicksaft","kind":"Plant","aisle":"Spreads","allergens":[],"staple":true,"pack":"250 ml"}
 {"id":"preiselbeermarmelade","name":"Preiselbeermarmelade","aliases":["Wildpreiselbeermarmelade","Wildpreiselbeerenmarmelade"],"kind":"Plant","aisle":"Spreads","allergens":[]}
 {"id":"aprikosenkonfituere","name":"Aprikosenkonfitüre","kind":"Plant","aisle":"Spreads","allergens":[]}
 {"id":"pflaumenkonfituere","name":"Pflaumenkonfitüre","kind":"Plant","aisle":"Spreads","allergens":[]}
@@ -208,21 +208,21 @@
 {"id":"feigenrelish","name":"Feigenrelish","kind":"Plant","aisle":"Spreads","allergens":["Sulphites"]}
 {"id":"aprikosenchutney","name":"Aprikosenchutney","kind":"Plant","aisle":"Spreads","allergens":["Sulphites"]}
 {"id":"mango-chutney","name":"Mango Chutney","kind":"Plant","aisle":"Spreads","allergens":["Sulphites","Mustard"]}
-{"id":"zwiebel-chutney","name":"Zwiebel-Chutney","kind":"Plant","aisle":"Spreads","allergens":["Sulphites"]}
+{"id":"zwiebel-chutney","name":"Zwiebel-Chutney","aliases":["Würziges Zwiebel-Chutney"],"kind":"Plant","aisle":"Spreads","allergens":["Sulphites"]}
 {"id":"erdnussbutter","name":"Erdnussbutter","kind":"Plant","aisle":"Spreads","allergens":["Peanuts"]}
-{"id":"kapern","name":"Kapern","kind":"Plant","aisle":"CansAndJars","allergens":[]}
+{"id":"kapern","name":"Kapern","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"gruene-oliven","name":"Grüne Oliven","aliases":["grüne Oliven (ohne Stein)","grüne Oliven ohne Stein"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"schwarze-oliven","name":"Schwarze Oliven","aliases":["schwarze Oliven ohne Stein"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"kalamata-oliven","name":"Kalamata-Oliven","aliases":["Kalamata-Oliven ohne Stein"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
-{"id":"eingelegter-pfeffer","name":"Eingelegter grüner Pfeffer","kind":"Plant","aisle":"CansAndJars","allergens":[]}
-{"id":"sauerkraut","name":"Sauerkraut","aliases":["Mildes Sauerkraut"],"kind":"Plant","aisle":"CansAndJars","allergens":[]}
+{"id":"eingelegter-pfeffer","name":"Eingelegter grüner Pfeffer","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
+{"id":"sauerkraut","name":"Sauerkraut","aliases":["Mildes Sauerkraut"],"kind":"Plant","aisle":"CansAndJars","allergens":["Celery"]}
 {"id":"eingelegter-rotkohl","name":"Eingelegter Rotkohl","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"ananas","name":"Ananas in Stücken","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"kirschtomaten-dose","name":"Kirschtomaten (Dose)","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"kirschtomatenpolpa","name":"Kirschtomatenpolpa","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"stueckige-tomaten","name":"Stückige Tomaten","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"gehackte-tomaten-knoblauch-zwiebel","name":"Gehackte Tomaten mit Knoblauch und Zwiebeln","kind":"Plant","aisle":"CansAndJars","allergens":[]}
-{"id":"getrocknete-tomaten-kraeuter","name":"Getrocknete Tomaten mit Kräutern","kind":"Plant","aisle":"CansAndJars","allergens":[]}
+{"id":"getrocknete-tomaten-kraeuter","name":"Getrocknete Tomaten mit Kräutern","kind":"Plant","aisle":"CansAndJars","allergens":["Sulphites"]}
 {"id":"bohnen-mix","name":"Bohnen-Mix","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"kichererbsen","name":"Kichererbsen","kind":"Plant","aisle":"CansAndJars","allergens":[]}
 {"id":"kidneybohnen","name":"Kidneybohnen","kind":"Plant","aisle":"CansAndJars","allergens":[]}
@@ -266,9 +266,9 @@
 {"id":"fiorelli-pilz","name":"Fiorelli mit Pilzfüllung","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs","Milk"]}
 {"id":"tortellini-spinat-ricotta","name":"Tortellini Spinat und Ricotta","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs","Milk"]}
 {"id":"girasoli-tomate-mozzarella","name":"Girasoli mit Tomate Mozzarella","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs","Milk"]}
-{"id":"frischer-kartoffelteig","name":"Frischer Kartoffelteig","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs"]}
+{"id":"frischer-kartoffelteig","name":"Frischer Kartoffelteig","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs","Sulphites"]}
 {"id":"schupfnudeln","name":"Schupfnudeln","kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Eggs"]}
-{"id":"mini-kloesse","name":"Mini-Klöße","kind":"OtherAnimal","aisle":"Frozen","allergens":["Gluten","Eggs"]}
+{"id":"mini-kloesse","name":"Mini-Klöße","kind":"OtherAnimal","aisle":"Frozen","allergens":["Gluten","Eggs","Sulphites"]}
 {"id":"flammkuchenteig","name":"Flammkuchenteig","aliases":["frischer Flammkuchenteig"],"kind":"Plant","aisle":"Chilled","allergens":["Gluten"]}
 {"id":"butter-blaetterteig","name":"Butter-Blätterteig","aliases":["Frischer Butter-Blätterteig"],"kind":"OtherAnimal","aisle":"Chilled","allergens":["Gluten","Milk"]}
 {"id":"pommes-frites","name":"Pommes Frites","kind":"Plant","aisle":"Frozen","allergens":[]}
@@ -282,8 +282,8 @@
 {"id":"frischecreme","name":"Frischecreme","aliases":["Frischecreme 13%"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"kochsahne","name":"Kochsahne","aliases":["Kochsahne leicht","Fettarme Kochsahne"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"kraeuterbutter","name":"Kräuterbutter","kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
-{"id":"hartkaese-italienisch","name":"Hartkäse, italienische Art","aliases":["Hartkäse ital. Art, gerieben","Hartkäse ital. Art, geraspelt","geriebener Hartkäse","Hartkäse geraspelt"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
-{"id":"grana-padano","name":"Grana Padano","aliases":["Grana Padano, gehobelt"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
+{"id":"hartkaese-italienisch","name":"Hartkäse, italienische Art","aliases":["Hartkäse ital. Art, gerieben","Hartkäse ital. Art, geraspelt","geriebener Hartkäse","Hartkäse geraspelt"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk","Eggs"]}
+{"id":"grana-padano","name":"Grana Padano","aliases":["Grana Padano, gehobelt"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk","Eggs"]}
 {"id":"gouda","name":"Gouda","aliases":["junger Gouda, gerieben","gereifter Gouda, geraspelt","würziger Gouda, gerieben","geriebener würziger Gouda"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"cheddar","name":"Cheddar","aliases":["geriebener Cheddar"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"reibekaese","name":"Reibekäse","aliases":["würziger Reibekäse"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
@@ -298,11 +298,11 @@
 {"id":"bueffelmozzarella","name":"Büffelmozzarella","aliases":["Büffelmozzarella (vegetarisch)"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"burrata","name":"Burrata","kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"paneer","name":"Paneer","kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
-{"id":"hackfleisch-gemischt","name":"Hackfleisch, gemischt","aliases":["gemischtes Hackfleisch","gemischte Hackfleischzubereitung"],"kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
-{"id":"rinderhackfleisch","name":"Rinderhackfleisch","aliases":["Bio Rinderhackfleischzubereitung","Hackfleischzubereitung vom Weiderind"],"kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
+{"id":"hackfleisch-gemischt","name":"Hackfleisch, gemischt","aliases":["gemischtes Hackfleisch","gemischte Hackfleischzubereitung"],"kind":"Meat","aisle":"Meat","allergens":[]}
+{"id":"rinderhackfleisch","name":"Rinderhackfleisch","aliases":["Bio Rinderhackfleischzubereitung","Hackfleischzubereitung vom Weiderind"],"kind":"Meat","aisle":"Meat","allergens":[]}
 {"id":"rinder-shiitake-hack","name":"Rinderhack & Shiitake-Pilz","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
-{"id":"haehnchenhack","name":"Hähnchenhack","aliases":["Hackfleischzubereitung aus Hähnchen"],"kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
-{"id":"haehnchenbrustfilet","name":"Hähnchenbrustfilet","aliases":["Hähncheninnenbrustfilet","Bio Hähnchenbrustfilet"],"kind":"Meat","aisle":"Meat","allergens":[]}
+{"id":"haehnchenhack","name":"Hähnchenhack","aliases":["Hackfleischzubereitung aus Hähnchen"],"kind":"Meat","aisle":"Meat","allergens":[]}
+{"id":"haehnchenbrustfilet","name":"Hähnchenbrustfilet","aliases":["Hähncheninnenbrustfilet","Bio Hähnchenbrustfilet","Hähnchenbrust"],"kind":"Meat","aisle":"Meat","allergens":[]}
 {"id":"haehnchenbrustfilet-lake","name":"Hähnchenbrustfilet in Lake","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
 {"id":"haehnchenkeule-kraeuter","name":"Hähnchenkeule in Kräutermarinade","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
 {"id":"gyros-haehnchen","name":"Gyros aus Hähnchenschenkeln","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
@@ -317,7 +317,7 @@
 {"id":"schweinefleischstreifen","name":"Bio-Schweinefleischstreifen mariniert","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
 {"id":"thueringer-rostbratwurst","name":"Thüringer Rostbratwurst","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
 {"id":"nuernberger-bratwuerstchen","name":"Nürnberger Bratwürstchen","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
-{"id":"chorizo","name":"Chorizo","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
+{"id":"chorizo","name":"Chorizo","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard","Milk"]}
 {"id":"guanciale","name":"Guanciale","kind":"Meat","aisle":"Meat","allergens":[]}
 {"id":"krustenschinken","name":"Krustenschinken","kind":"Meat","aisle":"Meat","allergens":[]}
 {"id":"pulled-pork","name":"Pulled Pork","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard","Sulphites"]}
@@ -334,8 +334,8 @@
 {"id":"pangasius","name":"Pangasius","kind":"Fish","aisle":"Fish","allergens":["Fish"]}
 {"id":"tilapiafilet","name":"Tilapiafilet","aliases":["Buntbarsch / Tilapia Filet"],"kind":"Fish","aisle":"Fish","allergens":["Fish"]}
 {"id":"miesmuscheln","name":"Miesmuscheln","aliases":["Miesmuscheln, vorgegart"],"kind":"Fish","aisle":"Fish","allergens":["Molluscs"]}
-{"id":"planted-hack","name":"Planted Hack","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard"]}
-{"id":"planted-pulled-bbq","name":"Planted veganes Pulled in BBQ-Marinade","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard","Sulphites"]}
+{"id":"planted-hack","name":"Planted Hack","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard","Soy"]}
+{"id":"planted-pulled-bbq","name":"Planted veganes Pulled in BBQ-Marinade","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard","Sulphites","Soy"]}
 {"id":"beyond-burger-patty","name":"Beyond Meat Vegan Burger Patty","kind":"Plant","aisle":"Chilled","allergens":["Celery","Mustard"]}
 {"id":"veganes-hack","name":"veganes Hack","kind":"Plant","aisle":"Chilled","allergens":["Soy","Gluten","Celery","Mustard"]}
 {"id":"veganes-schawarma","name":"veganes Schawarma","kind":"Plant","aisle":"Chilled","allergens":["Soy","Gluten","Celery","Mustard"]}
@@ -345,18 +345,18 @@
 {"id":"vegane-falafel","name":"vegane Kichererbsen-Falafel","kind":"Plant","aisle":"Chilled","allergens":["Gluten","Sesame"]}
 {"id":"tofu","name":"Tofu","aliases":["Tofu Natur"],"kind":"Plant","aisle":"Chilled","allergens":["Soy"]}
 {"id":"raeuchertofu","name":"geräucherter Tofu","kind":"Plant","aisle":"Chilled","allergens":["Soy"]}
-{"id":"chili-grill-tofu","name":"süßer Chili-Grill-Tofu","kind":"Plant","aisle":"Chilled","allergens":["Soy"]}
-{"id":"vegane-suppenmaultaschen","name":"vegane Mini-Suppenmaultaschen","kind":"Plant","aisle":"Chilled","allergens":["Gluten","Soy"]}
-{"id":"vegane-misopaste","name":"vegane weiße Misopaste","kind":"Plant","aisle":"CansAndJars","allergens":["Soy"]}
+{"id":"chili-grill-tofu","name":"süßer Chili-Grill-Tofu","kind":"Plant","aisle":"Chilled","allergens":["Soy","Gluten"]}
+{"id":"vegane-suppenmaultaschen","name":"vegane Mini-Suppenmaultaschen","kind":"Plant","aisle":"Chilled","allergens":["Gluten","Soy","Celery"]}
+{"id":"vegane-misopaste","name":"vegane weiße Misopaste","kind":"Plant","aisle":"CansAndJars","allergens":["Soy","Gluten"]}
 {"id":"vegane-spaetzle","name":"vegane Spätzle","kind":"Plant","aisle":"Chilled","allergens":["Gluten"]}
-{"id":"mayonnaise-vegan-sesam","name":"Vegane Mayonnaise mit schwarzem Sesam","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Mustard","Sesame"]}
+{"id":"mayonnaise-vegan-sesam","name":"Vegane Mayonnaise mit schwarzem Sesam","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Mustard","Sesame","Gluten"]}
 {"id":"ciabatta-brot","name":"Ciabatta-Brot","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
 {"id":"ciabattabroetchen","name":"Ciabattabrötchen","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
 {"id":"rustikale-brotscheiben","name":"Rustikale Brotscheiben","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
-{"id":"fladenbrot","name":"Libanesisches Fladenbrot","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
-{"id":"mini-fladenbrot","name":"Mini-Fladenbrot","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
-{"id":"naan","name":"Naan","aliases":["Naan-Brot"],"kind":"OtherAnimal","aisle":"Bakery","allergens":["Gluten","Milk"]}
-{"id":"hot-dog-broetchen","name":"Hot-Dog-Brötchen","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
+{"id":"fladenbrot","name":"Libanesisches Fladenbrot","kind":"Plant","aisle":"Bakery","allergens":["Gluten","Sesame"]}
+{"id":"mini-fladenbrot","name":"Mini-Fladenbrot","kind":"Plant","aisle":"Bakery","allergens":["Gluten","Sesame"]}
+{"id":"naan","name":"Naan","aliases":["Naan-Brot"],"kind":"OtherAnimal","aisle":"Bakery","allergens":["Gluten","Milk","Eggs"]}
+{"id":"hot-dog-broetchen","name":"Hot-Dog-Brötchen","kind":"OtherAnimal","aisle":"Bakery","allergens":["Gluten","Eggs","Milk","Soy"]}
 {"id":"bao-buns","name":"Bao Buns","kind":"Plant","aisle":"Bakery","allergens":["Gluten"]}
 {"id":"brioche-bun","name":"Brioche Bun, natur","kind":"OtherAnimal","aisle":"Bakery","allergens":["Gluten","Eggs","Milk"]}
 {"id":"vegane-brioche-buns","name":"vegane Brioche Burger Buns","kind":"Plant","aisle":"Bakery","allergens":["Gluten","Soy"]}
@@ -365,11 +365,12 @@
 {"id":"tortilla-chips","name":"Tortilla-Chips","kind":"Plant","aisle":"Snacks","allergens":["Gluten"]}
 {"id":"heineken-null","name":"Heineken 0.0 alkoholfrei","kind":"Plant","aisle":"Drinks","allergens":["Gluten"]}
 {"id":"holzspiesse","name":"Holzspieße","kind":"Plant","aisle":"Baking","allergens":[]}
-{"id":"sesamsamen","name":"Sesamsamen","aliases":["Sesam"],"kind":"Plant","aisle":"Baking","allergens":["Sesame"]}
+{"id":"sesamsamen","name":"Sesamsamen","aliases":["Sesam"],"kind":"Plant","aisle":"Baking","allergens":["Sesame"],"staple":true,"pack":"50 g"}
 {"id":"sonnenblumenkerne","name":"Sonnenblumenkerne","kind":"Plant","aisle":"Baking","allergens":[]}
 {"id":"kuerbiskerne","name":"Kürbiskerne","aliases":["Kürbiskerne, geröstet"],"kind":"Plant","aisle":"Baking","allergens":[]}
 {"id":"pinienkerne","name":"Pinienkerne","kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
-{"id":"mandeln","name":"Mandeln","aliases":["Mandelblättchen","Mandeln blanchiert, gehobelt","Mandeln, geröstet"],"kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
+{"id":"mandeln","name":"Mandeln","aliases":["Mandelblättchen","Mandeln blanchiert, gehobelt"],"kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
+{"id":"mandeln-geroestet","name":"Mandeln, geröstet","kind":"Plant","aisle":"Baking","allergens":["Nuts","Peanuts"]}
 {"id":"haselnuesse","name":"Haselnüsse","aliases":["Haselnusskerne","Haselnusskerne, geröstet, ganz"],"kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
 {"id":"walnuesse","name":"Walnüsse","kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
 {"id":"cashewkerne","name":"Cashewkerne","aliases":["Cashewkerne, geröstet"],"kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
@@ -377,8 +378,8 @@
 {"id":"pekannuesse","name":"Pekannüsse","aliases":["Pekanusskerne"],"kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
 {"id":"erdnuesse","name":"Erdnüsse","aliases":["Erdnüsse, geröstet, gesalzen"],"kind":"Plant","aisle":"Baking","allergens":["Peanuts"]}
 {"id":"cranberrys","name":"Cranberrys, getrocknet","aliases":["Cranberries, getrocknet","getrocknete Cranberrys"],"kind":"Plant","aisle":"Baking","allergens":["Sulphites"]}
-{"id":"backpulver","name":"Backpulver","kind":"Plant","aisle":"Baking","allergens":[]}
-{"id":"hefeflocken","name":"Hefeflocken","kind":"Plant","aisle":"Baking","allergens":[]}
+{"id":"backpulver","name":"Backpulver","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"50 g"}
+{"id":"hefeflocken","name":"Hefeflocken","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"100 g"}
 {"id":"hello-paprika","name":"Gewürzmischung „Hello Paprika“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver"}
 {"id":"hello-muskat","name":"Gewürzmischung „Hello Muskat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"muskatnuss"}
 {"id":"hello-buon-appetito","name":"Gewürzmischung „Hello Buon Appetito“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-italienisch"}
@@ -393,7 +394,7 @@
 {"id":"hello-dukkah","name":"Gewürzmischung „Hello Dukkah“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Nuts","Sesame"],"substitute":"dukkah"}
 {"id":"hello-umami","name":"Hello Umami","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten","Soy"],"substitute":"umami-gewuerz"}
 {"id":"hello-fiesta","name":"Gewürzmischung „Hello Fiesta“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"fajita-gewuerz"}
-{"id":"hello-aloha","name":"Gewürzmischung „Hello Aloha“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"bbq-gewuerz"}
+{"id":"hello-aloha","name":"Gewürzmischung „Hello Aloha“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten"],"substitute":"bbq-gewuerz"}
 {"id":"hello-baharat","name":"Gewürzmischung „Hello Baharat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"baharat"}
 {"id":"hello-gruenzeug","name":"Gewürzmischung „Hello Grünzeug“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
 {"id":"hello-kokos-curry","name":"Gewürzmischung „Hello Kokos Curry“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"currypulver"}
@@ -409,3 +410,5 @@
 {"id":"sultaninen","name":"Sultaninen","kind":"Plant","aisle":"Baking","allergens":["Sulphites"]}
 {"id":"veganes-filet-lachs-art","name":"Veganes Filet nach Lachs-Art von Vivera","kind":"Plant","aisle":"Chilled","allergens":["Soy","Gluten","Celery","Mustard"]}
 {"id":"wiener-wuerstchen","name":"Wiener Würstchen","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
+{"id":"tahini-paste","name":"Tahini-Paste","aliases":["Tahini"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sesame"],"staple":true,"pack":"200 g"}
+{"id":"stir-fry-sosse-asiatisch","name":"Asian Stir Fry Sauce","kind":"Plant","aisle":"SaucesAndOils","allergens":["Gluten","Soy","Sesame","Sulphites"]}

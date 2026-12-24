@@ -234,7 +234,7 @@ can be merged. M0 to M3 are the MVP.
 | 1.3 | `Adapters.HelloFresh`: parse weekly menu and recipe page | Sonnet |
 | 1.4 | Sync job for weekly menus: throttled, resumable, only changes; replaces the Hello World example | Sonnet |
 | 1.5 | `Ingredient` catalogue: aliases, splitting, unknown names in the admin page | Opus |
-| 1.6 | Classify the synced ingredient names into the seed file, with allergens as in the README; spot check by Sonnet | Haiku |
+| 1.6 | Classify the synced ingredient names into the seed file, with allergens as in the README; spot check by Sonnet (done) | Haiku |
 | 1.7 | Recipe list and recipe page | Sonnet |
 
 Done when the current menu is browsable on a phone.
@@ -348,22 +348,25 @@ Technical:
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
 - For 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
   density or a weight per spoon.
-- Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb (1.6).
+- Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb.
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
-- Until task 1.6 is done, a household with an allergy gets hardly any proposals (tried with nuts: none from the menus
-  of 2026-W52 and W53). Later every new name hides its dishes until it is in the catalogue.
-- Meat and fish wishes and the main ingredient also need task 1.6. Different cuts (chicken breast, sliced chicken) count
-  as different main ingredients; the catalogue has no group for them.
+- Every new ingredient name hides its dishes from households with an allergy or diet until it is in the catalogue.
+- Meat and fish wishes and the main ingredient: different cuts (chicken breast, sliced chicken) count as different
+  main ingredients; the catalogue has no group for them.
 - Until something is ticked as bought, the dishes that were not chosen can change while the menu is still syncing or
   after a change of the ingredient catalogue, and the shopping list with them.
-- Names in `ReweWording` are those of HelloFresh and of the catalogue so far. When 1.6 renames an ingredient, check its
+- Names in `ReweWording` are those of HelloFresh and of the catalogue so far. When the catalogue renames an ingredient, check its
   entry there. Plain words of the shop work best as names in the catalogue ("Rinderhackfleisch", "Rosmarin").
-- HelloFresh's spice mixes without a substitute in the catalogue get a wrong product at REWE (1.6).
+- HelloFresh's spice mixes without a substitute in the catalogue get a wrong product at REWE.
 - Own recipes are not yet among what a week can propose (7.3).
 - The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
   does it yet.
-- The catalogue's allergens are judged by product type, not checked against products; to be spot checked in 1.6.
+- The catalogue's allergens are judged by product type and HelloFresh's declarations per ingredient, not checked against
+  shop products.
+- `SourceAllergens` lacks HelloFresh's types `cashew_nuts`, `pecan_nuts`, `sulfur-dioxide-or-sulfite` and
+  `crustaceans-non-is`: such a recipe is stored without any declared allergens. Add them and sync those recipes again.
+- Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 
 ## Findings
