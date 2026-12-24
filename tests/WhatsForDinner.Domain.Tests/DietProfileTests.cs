@@ -12,6 +12,14 @@ public class DietProfileTests
         Ingredient("cheese", IngredientKind.OtherAnimal),
         Ingredient("ham", IngredientKind.Meat),
         new Ingredient("moon-mix", "moon mix") { Kind = IngredientKind.Plant, Aisle = Aisle.Spices, SubstituteId = "mint" },
+        new Ingredient("butter", "butter")
+            { Kind = IngredientKind.OtherAnimal, Aisle = Aisle.Dairy, Allergens = [Allergen.Milk] },
+        new Ingredient("star-stock", "star stock")
+            { Kind = IngredientKind.Plant, Aisle = Aisle.Spices, Allergens = [Allergen.Celery] },
+        new Ingredient("star-cube", "star cube")
+        {
+            Kind = IngredientKind.Plant, Aisle = Aisle.Spices, Allergens = [Allergen.Gluten], SubstituteId = "star-stock",
+        },
     ]);
 
     [Fact]
@@ -52,6 +60,37 @@ public class DietProfileTests
         Assert.False(profile.Allows(Dish(null, new([Allergen.Nuts, Allergen.Soy], [], false)), Catalogue));
         Assert.False(profile.Allows(Dish(null, null), Catalogue));
         Assert.True(profile.Allows(Dish(null, new([Allergen.Soy], [], false)), Catalogue));
+    }
+
+    [Theory]
+    [InlineData(Allergen.Milk, "butter")]
+    [InlineData(Allergen.Milk, "rice/butter")]
+    [InlineData(Allergen.Milk, "butter/comet dust")]
+    [InlineData(Allergen.Gluten, "star cube")]
+    [InlineData(Allergen.Celery, "star cube")]
+    public void An_allergy_also_counts_what_the_catalogue_knows_of_an_ingredient_and_its_substitute(
+        Allergen allergy, string name) =>
+        Assert.False(new DietProfile(null, [allergy], false, []).Allows(Dish(null, new([], [], false), name), Catalogue));
+
+    [Fact]
+    public void The_catalogue_adds_to_the_sources_allergens_and_removes_none()
+    {
+        var known = Catalogue.AllergensOf(Dish(null, new([Allergen.Soy], [Allergen.Milk, Allergen.Nuts], true),
+            "butter", "rice"))!;
+
+        Assert.Equal([Allergen.Soy, Allergen.Milk], known.Contained.Order());
+        Assert.Equal([Allergen.Nuts], known.TracesOnly);
+        Assert.True(known.HasUnspecifiedTraces);
+    }
+
+    [Fact]
+    public void Without_data_of_the_source_a_recipe_stays_out_whatever_the_catalogue_knows()
+    {
+        var recipe = Dish(null, null, "butter");
+
+        Assert.False(new DietProfile(null, [Allergen.Nuts], false, []).Allows(recipe, Catalogue));
+        Assert.Equal([Allergen.Milk], Catalogue.AllergensOf(recipe)!.Contained);
+        Assert.Null(Catalogue.AllergensOf(Dish(null, null, "rice", "comet dust")));
     }
 
     [Theory]

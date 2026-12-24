@@ -61,9 +61,10 @@ The admin page lists the names from recipes that are missing. `dotnet test` chec
 app does not start with a broken one. A change needs a new build and applies to all recipes at once.
 
 ```json
-{"id":"zwiebel-rot","name":"Rote Zwiebel","aliases":["rote Zwiebeln"],"kind":"Plant","aisle":"Produce"}
-{"id":"olivenoel","name":"Olivenöl","kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"500 ml"}
-{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","substitute":"cajun-gewuerz"}
+{"id":"zwiebel-rot","name":"Rote Zwiebel","aliases":["rote Zwiebeln"],"kind":"Plant","aisle":"Produce","allergens":[]}
+{"id":"olivenoel","name":"Olivenöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"500 ml"}
+{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"cajun-gewuerz"}
+{"id":"mayonnaise","name":"Mayonnaise","aliases":["Mayo"],"kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Eggs","Mustard"],"staple":true,"pack":"250 ml"}
 ```
 
 | Field | Rule |
@@ -73,12 +74,32 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `aliases` | Other names in recipes. Case, punctuation and spacing make no difference. A name belongs to one ingredient only |
 | `kind` | `Plant` (also salt, water), `OtherAnimal` (milk, egg, honey), `Fish` (also seafood), `Meat` (also broth, gelatine). In doubt the stricter one |
 | `aisle` | One of `Aisle` (`src/WhatsForDinner.Domain/Recipes/Ingredient.cs`). `NotBought` never gets on a list |
+| `allergens` | Required, `[]` if none. See below |
 | `staple` | `true` if a pack lasts for several dishes; needs `pack`. Leave it out otherwise |
 | `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
 | `substitute` | `id` of what to buy instead of a HelloFresh product, such as its spice mixes. It must suit the same diets |
 
 - Same product in the shopping trolley = same ingredient. Cut, size, "geröstet", "gewachst" or "Bio" make no new one.
 - "A/B" is split by itself, so add A and B. Only if it is one product, add the whole name as an alias.
+
+### Allergens
+
+The allergy filter and the recipe page add them to what HelloFresh declares, which often lacks what it expects at home.
+A missing allergen can harm someone, a surplus one only hides a dish.
+
+- List every allergen a usual shop product contains. In doubt, also if only some brands contain it, list it. "May contain
+  traces" does not count.
+- Only these 14 values: `Gluten` (wheat, spelt, rye, barley, oats), `Crustaceans`, `Eggs`, `Fish`, `Peanuts`, `Soy`,
+  `Milk` (also lactose), `Nuts` (almonds, hazelnuts, cashews, ...; not peanuts, coconut or nutmeg), `Celery`, `Mustard`,
+  `Sesame`, `Sulphites`, `Lupin`, `Molluscs`.
+- Check what is made of several things: broth, stock, spice mixes and ketchup (`Celery`, spice mixes and dressings also
+  `Mustard`), vinegar, wine, dried fruit and prawns (`Sulphites`), soy sauce (`Soy`, `Gluten`), pesto (`Milk`, `Nuts`),
+  mayonnaise (`Eggs`, `Mustard`), fresh pasta and dough (`Gluten`, often `Eggs`), bread (`Gluten`, often `Sesame`,
+  `Milk`), breaded or marinated products, sausages (`Celery`, `Mustard`), Worcester sauce (`Fish`, `Gluten`).
+- A HelloFresh mix has at least the allergens of its substitute added.
+- `dotnet test` compares names with allergens ("sahne" needs `Milk`). If it names a product that really lacks the
+  allergen, add an exception to `ObviousAllergens` in `tests/WhatsForDinner.Adapters.Tests/IngredientAllergenTests.cs`;
+  never drop the rule. The test only sees what the name says, it does not replace the check.
 
 ## PWA
 

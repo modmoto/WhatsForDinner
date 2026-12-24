@@ -31,11 +31,16 @@ public sealed class GetWeekRecipes(IWeekMenuRepository menus, IRecipeRepository 
 /// <summary>One amount per serving choice; null: to taste.</summary>
 public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts);
 
-/// <summary>Servings: what the household cooks for by default, always one of the choices.</summary>
+/// <summary>
+/// Servings: what the household cooks for by default, always one of the choices. Allergens include those of the
+/// catalogue.
+/// </summary>
 public sealed record RecipeView(
-    Recipe Recipe, int Servings, IReadOnlyList<int> ServingChoices, IReadOnlyList<IngredientAmounts> Ingredients);
+    Recipe Recipe, RecipeAllergens? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
+    IReadOnlyList<IngredientAmounts> Ingredients);
 
-public sealed class GetRecipe(IRecipeRepository recipes, GetHousehold households)
+public sealed class GetRecipe(IRecipeRepository recipes, IIngredientRepository ingredients,
+    GetHousehold households)
 {
     private static readonly int[] UsualServings = [2, 3, 4];
 
@@ -48,7 +53,8 @@ public sealed class GetRecipe(IRecipeRepository recipes, GetHousehold households
         var servings = (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
         int[] choices = [.. UsualServings.Append(servings).Distinct().Order()];
         var scaled = choices.Select(recipe.IngredientsFor).ToArray();
-        return new RecipeView(recipe, servings, choices,
+        var allergens = (await ingredients.LoadAsync(ct)).AllergensOf(recipe.Content);
+        return new RecipeView(recipe, allergens, servings, choices,
         [
             .. recipe.Content.Ingredients.Select((ingredient, i) =>
                 new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i].Amount)])),

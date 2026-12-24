@@ -89,6 +89,9 @@ public sealed class Ingredient
     public required IngredientKind Kind { get; init; }
     public required Aisle Aisle { get; init; }
 
+    /// <summary>What it usually contains; in doubt an allergen is listed.</summary>
+    public IReadOnlyList<Allergen> Allergens { get; init; } = [];
+
     /// <summary>Bought in a pack that lasts for several dishes.</summary>
     public bool IsStaple { get; init; }
 

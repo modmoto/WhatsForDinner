@@ -54,7 +54,7 @@ public class BrowseRecipesTests
         await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, Ct);
         var soup = await StoredAsync("Moon soup");
 
-        var view = await new GetRecipe(_recipes, get).ExecuteAsync(household.Id, soup.Id, Ct);
+        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), get).ExecuteAsync(household.Id, soup.Id, Ct);
 
         Assert.Equal(6, view!.Servings);
         Assert.Equal([2, 3, 4, 6], view.ServingChoices);
@@ -66,7 +66,8 @@ public class BrowseRecipesTests
     {
         var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
         var secret = await StoredAsync("Secret stew", new HouseholdSource(Guid.NewGuid()));
-        var get = new GetRecipe(_recipes, new GetHousehold(_households));
+        var get = new GetRecipe(_recipes, new InMemoryIngredientRepository(),
+            new GetHousehold(_households));
 
         Assert.Null(await get.ExecuteAsync(household.Id, secret.Id, Ct));
         Assert.Null(await get.ExecuteAsync(household.Id, Guid.NewGuid(), Ct));

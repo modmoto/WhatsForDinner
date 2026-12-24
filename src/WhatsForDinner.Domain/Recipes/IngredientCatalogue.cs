@@ -55,6 +55,22 @@ public sealed class IngredientCatalogue
     public Ingredient ToBuy(Ingredient ingredient) =>
         ingredient.SubstituteId is { } id ? _byId[id] : ingredient;
 
+    /// <summary>
+    /// What the source declares and what the ingredients, and what is bought for them, are known to contain, because
+    /// the source leaves out what it expects at home. Null: neither says anything.
+    /// </summary>
+    public RecipeAllergens? AllergensOf(RecipeContent recipe)
+    {
+        var declared = recipe.Allergens;
+        List<Allergen> known =
+        [
+            .. recipe.Ingredients.SelectMany(i => Match(i.Name).Ingredients)
+                .SelectMany(i => i.Allergens.Concat(ToBuy(i).Allergens)),
+        ];
+        if (declared is null) return known.Count == 0 ? null : new(known, [], false);
+        return new(declared.Contained.Concat(known), declared.Traces, declared.HasUnspecifiedTraces);
+    }
+
     /// <summary>The whole name comes first, so a product with a slash in its name can be one ingredient.</summary>
     public IngredientMatch Match(string name)
     {

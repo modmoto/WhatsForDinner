@@ -28,32 +28,38 @@ public class IngredientFileTests
     public void Reads_all_fields()
     {
         var catalogue = IngredientFile.Read("""
-            {"id":"moon-salt","name":"Moon salt","aliases":["Salt of the moon"],"kind":"Plant","aisle":"Spices","staple":true,"pack":"500 g"}
+            {"id":"moon-salt","name":"Moon salt","aliases":["Salt of the moon"],"kind":"Plant","aisle":"Spices","allergens":["Milk","Nuts"],"staple":true,"pack":"500 g"}
 
-            {"id":"star-mix","name":"Star mix","kind":"OtherAnimal","aisle":"Spices","substitute":"moon-salt"}
+            {"id":"star-mix","name":"Star mix","kind":"OtherAnimal","aisle":"Spices","allergens":[],"substitute":"moon-salt"}
             """);
 
         var salt = catalogue.Find("moon-salt")!;
         Assert.Equal(("Moon salt", IngredientKind.Plant, Aisle.Spices, true, new Amount(500, Unit.Gram)),
             (salt.Name, salt.Kind, salt.Aisle, salt.IsStaple, salt.Pack));
         Assert.Equal(["Salt of the moon"], salt.Aliases);
+        Assert.Equal([Allergen.Milk, Allergen.Nuts], salt.Allergens);
         Assert.Equal(salt, catalogue.ToBuy(catalogue.Find("star-mix")!));
     }
 
     [Theory]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Moon"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":3,"aisle":"Meat"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","colour":"red"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","aliases":null}""")]
-    [InlineData("""{"id":"a","name":" ","kind":"Plant","aisle":"Meat"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","pack":"1,5 kg"}""")]
-    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","pack":"0 g"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","allergens":[]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Moon","allergens":[]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":3,"aisle":"Meat","allergens":[]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":[],"colour":"red"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":[],"aliases":null}""")]
+    [InlineData("""{"id":"a","name":" ","kind":"Plant","aisle":"Meat","allergens":[]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":[],"pack":"1,5 kg"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":[],"pack":"0 g"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":null}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":["Moon"]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":[1]}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","allergens":["Milk, Eggs"]}""")]
     [InlineData("null")]
     [InlineData("no json")]
     public void Names_every_line_it_cannot_read(string line)
     {
-        const string good = """{"id":"b","name":"B","kind":"Plant","aisle":"Meat"}""";
+        const string good = """{"id":"b","name":"B","kind":"Plant","aisle":"Meat","allergens":[]}""";
 
         var problems = Assert.Throws<InvalidCatalogueException>(
             () => IngredientFile.Read(string.Join('\n', good, line, good, line))).Problems;

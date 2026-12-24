@@ -35,10 +35,10 @@ internal static class RecipeEndpoints
         var (id, c) = (view.Recipe.Id, view.Recipe.Content);
         return new RecipeDto(id, c.Name, c.Headline, Url(links, id, c.Picture), Url(links, id, c.Card), Minutes(c),
             c.CaloriesPerServing,
-            c.Allergens is not { } a
+            view.Allergens is not { } a
                 ? null
                 : new AllergensDto([.. a.Contained.Order().Select(x => x.ToString())],
-                    [.. a.TracesOnly.Order().Select(x => x.ToString())], a.HasUnspecifiedTraces),
+                    [.. a.TracesOnly.Order().Select(x => x.ToString())], a.HasUnspecifiedTraces, c.Allergens is not null),
             view.Servings, view.ServingChoices,
             [
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,

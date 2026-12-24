@@ -25,7 +25,7 @@ public sealed class DietProfile(
     {
         List<IngredientMatch> matches = [.. recipe.Ingredients.Select(i => catalogue.Match(i.Name))];
         return SuitsDiet(recipe.Diet, matches)
-            && SuitsAllergies(recipe.Allergens)
+            && SuitsAllergies(recipe, catalogue)
             && !matches.SelectMany(m => m.Ingredients)
                 .Any(i => NeverEat.Contains(i.Id) || NeverEat.Contains(catalogue.ToBuy(i).Id));
     }
@@ -36,10 +36,13 @@ public sealed class DietProfile(
         return matches.Count > 0 && matches.All(m => m.IsComplete && m.Ingredients.All(i => i.Suits(diet)));
     }
 
-    private bool SuitsAllergies(RecipeAllergens? allergens)
+    private bool SuitsAllergies(RecipeContent recipe, IngredientCatalogue catalogue)
     {
         if (Allergies.Count == 0) return true;
-        if (allergens is null || Allergies.Overlaps(allergens.Contained)) return false;
+        // the catalogue only adds: without data of the source the recipe stays out
+        if (recipe.Allergens is null) return false;
+        var allergens = catalogue.AllergensOf(recipe)!;
+        if (Allergies.Overlaps(allergens.Contained)) return false;
         return !AvoidTraces || !(allergens.HasUnspecifiedTraces || Allergies.Overlaps(allergens.Traces));
     }
 }

@@ -38,14 +38,17 @@ public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCard
 public sealed record RecipeCardDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories);
 
-/// <summary>Calories are per serving. Allergens null: the source gives no data.</summary>
+/// <summary>Calories are per serving. Allergens null: neither the source nor the ingredients say anything.</summary>
 public sealed record RecipeDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, string? CardUrl, int? Minutes, int? Calories,
     AllergensDto? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
     IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps);
 
+/// <summary>
+/// Contained also holds the allergens known of the ingredients. FromSource false: the source gives no data.
+/// </summary>
 public sealed record AllergensDto(
-    IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces);
+    IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces, bool FromSource);
 
 /// <summary>One amount per serving choice; null: to taste.</summary>
 public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts);

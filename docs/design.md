@@ -57,7 +57,8 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - A filtered recipe is never proposed; browsing hides it.
 - Vegetarian/vegan: from the recipe's tag, otherwise from the kinds of all its ingredients. Unknown ingredient = not
   suitable.
-- Allergens come from the source. No allergen data = filtered as soon as the household has set an allergy. "May contain
+- Allergens come from the source, plus those the catalogue knows of the ingredients and their substitutes; the recipe
+  page shows both. No allergen data of the source = filtered as soon as the household has set an allergy. "May contain
   traces" only filters if switched on.
 - Never eat: filtered if the ingredient, or the substitute bought for it, is on the list. Unknown names do not filter.
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
@@ -159,6 +160,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 47 | A tag "vegetarian" does not decide for a vegan household, the ingredients do. A recipe without ingredients and tag suits no diet | The tag says nothing about vegan; nothing known is not the same as suitable |
 | 48 | "Traces" without naming any allergen counts for every allergy, if traces are switched on | Errs on the safe side |
 | 49 | The list endpoint also gives the number of dishes the diet profile hides (UI: task 2.2); the page of a hidden recipe still opens | An empty list needs an explanation; a week planned before a change keeps working |
+| 50 | The catalogue also holds the allergens of an ingredient, listed in doubt. The filter and the recipe page add them to the source's, never remove any; without source data a recipe stays filtered | HelloFresh does not declare what it expects at home, e.g. milk for butter |
 
 ## Plan
 
@@ -187,7 +189,7 @@ can be merged. M0 to M3 are the MVP.
 | 1.3 | `Adapters.HelloFresh`: parse weekly menu and recipe page | Sonnet |
 | 1.4 | Sync job for weekly menus: throttled, resumable, only changes; replaces the Hello World example | Sonnet |
 | 1.5 | `Ingredient` catalogue: aliases, splitting, unknown names in the admin page | Opus |
-| 1.6 | Classify the synced ingredient names into the seed file; spot check by Sonnet | Haiku |
+| 1.6 | Classify the synced ingredient names into the seed file, with allergens as in the README; spot check by Sonnet | Haiku |
 | 1.7 | Recipe list and recipe page | Sonnet |
 
 Done when the current menu is browsable on a phone.
@@ -284,9 +286,10 @@ Technical:
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
 - The household settings and the diet profile have API endpoints but no page yet (task 2.2).
-- **Safety gap in the allergy filter, to decide before anybody relies on it:** HelloFresh does not declare the allergens
-  of ingredients it expects at home (see Findings), so a dish with butter passes with a milk allergy. Proposal: the
-  catalogue also holds the allergens of an ingredient, and the filter adds them to the source's.
+- The allergy filter only adds allergens of ingredients the catalogue knows. Until task 1.6 is done, and for every new
+  name, an ingredient HelloFresh expects at home can still be missed. Alternative to decide: unknown ingredient =
+  filtered for households with an allergy.
+- The catalogue's allergens are judged by product type, not checked against products; to be spot checked in 1.6.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 
 ## Findings

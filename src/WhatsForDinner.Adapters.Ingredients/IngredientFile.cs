@@ -22,6 +22,7 @@ internal static class IngredientFile
         public required string Name { get; init; }
         public required IngredientKind Kind { get; init; }
         public required Aisle Aisle { get; init; }
+        public required string[] Allergens { get; init; }
         public string[] Aliases { get; init; } = [];
         public bool Staple { get; init; }
         public string? Pack { get; init; }
@@ -58,10 +59,17 @@ internal static class IngredientFile
         Aliases = line.Aliases,
         Kind = line.Kind,
         Aisle = line.Aisle,
+        Allergens = [.. line.Allergens.Select(ToAllergen)],
         IsStaple = line.Staple,
         Pack = line.Pack is null ? null : ToAmount(line.Pack),
         SubstituteId = line.Substitute,
     };
+
+    // the JSON converter reads "Milk, Eggs" as a single other allergen
+    private static Allergen ToAllergen(string name) =>
+        Enum.GetNames<Allergen>().Contains(name)
+            ? Enum.Parse<Allergen>(name)
+            : throw new FormatException($"'{name}' is not an allergen");
 
     private static Amount ToAmount(string pack) =>
         pack.Split(' ') is [var value, var unit]

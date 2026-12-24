@@ -25,6 +25,10 @@
     }
     else
     {
+        @if (!allergens.FromSource)
+        {
+            <p>Keine Angaben von HelloFresh. Aus den Zutaten bekannt:</p>
+        }
         <p>@(allergens.Contained.Count > 0 ? Names(allergens.Contained) : "Keine angegeben.")</p>
         @if (allergens.Traces.Count > 0)
         {
@@ -35,7 +39,7 @@
             <p>Kann Spuren von Allergenen enthalten.</p>
         }
     }
-    <p class="muted">Angaben von HelloFresh. Produkte aus dem Laden können andere Allergene enthalten.</p>
+    <p class="muted">Angaben von HelloFresh, ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
 
     @if (recipe.Ingredients.Count > 0)
     {
