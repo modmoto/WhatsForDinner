@@ -17,6 +17,7 @@ public sealed class SyncWeekMenus(
     RecipeImport import,
     ISyncRunRepository runs,
     IClock clock,
+    IJobProgress progress,
     ILogger<SyncWeekMenus> log)
 {
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromDays(7);
@@ -34,6 +35,7 @@ public sealed class SyncWeekMenus(
         _inARow = 0;
         _asked.Clear();
         await runs.SaveAsync(_run, ct);
+        log.LogInformation("Sync started");
         try
         {
             await ReadWeeksAsync(ct);
@@ -53,6 +55,8 @@ public sealed class SyncWeekMenus(
 
         _run = _run with { FinishedAt = clock.Now };
         await runs.SaveAsync(_run, ct);
+        log.LogInformation("Sync ended: {State}, {Weeks} weeks, {Dishes} dishes, {Pages} pages read, {Failures} failures",
+            _run.State, _run.Weeks, _run.Dishes, _run.PagesRead, _run.Failures);
         return _run;
     }
 
@@ -72,6 +76,7 @@ public sealed class SyncWeekMenus(
             // an empty answer never replaces a stored menu
             if (dishes.Count == 0) break;
 
+            log.LogInformation("Menu {Week}: {Dishes} dishes", week, dishes.Count);
             var entries = dishes.Select(dish => EntryFor(dish, known)).ToArray();
             await menus.SaveAsync(new WeekMenu(week, entries), ct);
             _run = _run with { Weeks = _run.Weeks + 1, Dishes = _run.Dishes + entries.Length };
@@ -85,6 +90,7 @@ public sealed class SyncWeekMenus(
                     entry = read with { IsNew = entry.IsNew };
                 if (await IsDueAsync(entry, ct))
                     await TryAsync(entry.DishName, async () => entry = await ReadRecipeAsync(entry, ct), ct);
+                progress.Report($"Menu {week}", dish + 1, entries.Length);
                 if (entry == entries[dish]) continue;
 
                 entries[dish] = known[entry.DishId] = entry;

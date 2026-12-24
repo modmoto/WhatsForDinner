@@ -16,6 +16,7 @@ public sealed class SyncArchive(
     ISyncQueue queue,
     ArchiveOptions options,
     IClock clock,
+    IJobProgress progress,
     ILogger<SyncArchive> log)
 {
     public static readonly TimeSpan Slice = TimeSpan.FromMinutes(5);
@@ -28,7 +29,10 @@ public sealed class SyncArchive(
         if (!IsCurrent(sync, run)) return;
         try
         {
+            log.LogInformation("Archive sync started");
             if (await ReadAsync(sync, ct)) queue.RequestArchiveSync(run);
+            var end = await archive.LoadAsync(ct);
+            log.LogInformation("Archive sync part ended: {State}", end.State);
         }
         catch (SourceRefusedException e)
         {
@@ -46,6 +50,7 @@ public sealed class SyncArchive(
     private async Task<bool> ReadAsync(ArchiveSync sync, CancellationToken ct)
     {
         var until = clock.Now + Slice;
+        var read = 0;
         if (sync.ListedAt is null)
         {
             if (IsDiskFull()) return await EndAsync(sync.Run, ArchiveState.DiskFull, ct);
@@ -53,6 +58,10 @@ public sealed class SyncArchive(
             sync = sync with { ListedAt = clock.Now, UpdatedAt = clock.Now };
             if (!await archive.UpdateAsync(sync, ct)) return false;
         }
+
+        var counts = await archive.CountAsync(ct);
+        var handled = counts.Done + counts.Failed + counts.Gone;
+        progress.Report("Archive", handled, counts.Total);
 
         while (true)
         {
@@ -73,7 +82,13 @@ public sealed class SyncArchive(
                 };
                 if (!await archive.UpdateAsync(sync, ct)) return false;
                 if (sync.FailuresInARow >= FailuresInARow) return await EndAsync(sync.Run, ArchiveState.Failed, ct);
-                if (clock.Now >= until) return true;
+                read++;
+                progress.Report("Archive", ++handled, counts.Total);
+                if (clock.Now >= until)
+                {
+                    log.LogInformation("{Count} recipe pages handled, more to do", read);
+                    return true;
+                }
             }
         }
     }
@@ -90,6 +105,7 @@ public sealed class SyncArchive(
                 .OfType<ArchivePage>(),
         ];
         await archive.SavePagesAsync(changed, ct);
+        log.LogInformation("Sitemap: {Listed} recipes, {Changed} new or changed", listed.Count, changed.Count);
     }
 
     private async Task<ArchivePageState> TryReadAsync(ArchivePage page, CancellationToken ct)

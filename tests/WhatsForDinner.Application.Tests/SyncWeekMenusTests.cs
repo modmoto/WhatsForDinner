@@ -17,7 +17,7 @@ public class SyncWeekMenusTests
     private readonly FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 30, 4, 0, 0, TimeSpan.Zero) };
 
     private Task<SyncRun> SyncAsync() =>
-        new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files), _runs, _clock, NullLogger<SyncWeekMenus>.Instance)
+        new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files), _runs, _clock, new NoProgress(), NullLogger<SyncWeekMenus>.Instance)
             .ExecuteAsync(Ct);
 
     [Fact]
@@ -218,6 +218,11 @@ public class SyncWeekMenusTests
         await new RequestWeekMenuSync(queue, _runs, _clock).ExecuteIfDueAsync(Ct);
 
         Assert.Equal(asks ? 1 : 0, queue.Requests);
+    }
+
+    internal sealed class NoProgress : IJobProgress
+    {
+        public void Report(string what, int done, int total) { }
     }
 
     internal sealed class FakeClock : IClock

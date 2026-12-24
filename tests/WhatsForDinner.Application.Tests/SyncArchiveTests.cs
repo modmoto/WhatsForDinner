@@ -23,7 +23,7 @@ public class SyncArchiveTests
 
     private Task RunAsync(Guid run) =>
         new SyncArchive(_source, _recipes, _files, new RecipeImport(_source, _recipes, _files), _archive, _queue,
-            _options, _clock, NullLogger<SyncArchive>.Instance).ExecuteAsync(run, Ct);
+            _options, _clock, new SyncWeekMenusTests.NoProgress(), NullLogger<SyncArchive>.Instance).ExecuteAsync(run, Ct);
 
     private async Task RunAllAsync()
     {

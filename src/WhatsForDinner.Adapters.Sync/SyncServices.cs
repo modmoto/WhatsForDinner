@@ -1,10 +1,12 @@
 using Hangfire;
+using Hangfire.Console;
 using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.HelloFresh;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Application;
+using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 
 namespace WhatsForDinner.Adapters.Sync;
@@ -23,7 +25,12 @@ public static class SyncServices
             .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
             .AddMongoSyncQueue(mongo);
 
-        builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
+        var console = new JobConsole();
+        builder.Logging.AddProvider(console);
+        builder.Services.AddSingleton<IJobProgress>(console);
+        builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>())
+            .UseConsole()
+            .UseFilter(console));
         // one worker: requests to external systems stay sequential
         builder.Services.AddHangfireServer(o => o.WorkerCount = 1);
     }
