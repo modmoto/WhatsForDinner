@@ -396,8 +396,7 @@ Technical:
 
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
   phone sent meanwhile.
-- How to get REWE and Aldi prices: in the user's browser, for example with an extension. Blocks against server requests
-  are not circumvented.
+- How to get REWE and Aldi prices: in the user's browser, for example with an extension.
 - The archive sync (7.1) has only read a few recipes. Check the server's free disk space, then start it on the admin
   page; duration and size are estimates.
 - Many recipes carry no collections; browsing by category misses them, search finds them. Deriving categories from
@@ -564,10 +563,11 @@ alone. The terms of the pickup service and of the app were not read.
 Goal: a shopping list with the prices at REWE (online and in store), Edeka and Aldi Süd, and what an online order at
 REWE would cost. One port, one adapter per shop, own table ingredient -> shop product.
 
-- REWE: delivery and pickup offered. Online prices per market; a plain server request gets 403. Whether shelf prices
+- REWE: delivery and pickup offered. Online prices per market; a plain server request gets 403. Through NordVPN, a plain
+  request still gets 403 with a Cloudflare challenge (2026-12-24). Whether shelf prices
   in the store are the same is not checked.
 - Aldi Süd: prices per store on aldi-sued.de (search `/suchergebnisse?q=`), store chosen in the browser; a plain
-  server request gets 403. No delivery here.
+  server request gets 403, also through NordVPN (Akamai, 2026-12-24). No delivery here.
 - Edeka: a local merchant delivers here and has an online shop with prices, readable with a plain request; `robots.txt`
   asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the same is not checked.
   Name and address are not written here because the repo is public.
