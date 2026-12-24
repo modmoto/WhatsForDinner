@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IRecipeRecordRepository, RecipeRecordRepository>();
         services.AddScoped<IPantryRepository, PantryRepository>();
         services.AddScoped<IArchiveRepository, ArchiveRepository>();
+        services.AddScoped<IReminderRepository, ReminderRepository>();
         return services;
     }
 

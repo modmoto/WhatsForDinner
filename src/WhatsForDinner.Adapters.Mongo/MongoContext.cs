@@ -28,6 +28,8 @@ internal sealed class MongoContext
         PantryItems = db.GetCollection<PantryItemDoc>("pantryItems");
         ArchiveSyncs = db.GetCollection<ArchiveSyncDoc>("archiveSync");
         ArchivePages = db.GetCollection<ArchivePageDoc>("archivePages");
+        PushSubscriptions = db.GetCollection<PushSubscriptionDoc>("pushSubscriptions");
+        SeenWeeks = db.GetCollection<SeenWeekDoc>("seenWeeks");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -50,6 +52,10 @@ internal sealed class MongoContext
     public IMongoCollection<ArchiveSyncDoc> ArchiveSyncs { get; }
 
     public IMongoCollection<ArchivePageDoc> ArchivePages { get; }
+
+    public IMongoCollection<PushSubscriptionDoc> PushSubscriptions { get; }
+
+    public IMongoCollection<SeenWeekDoc> SeenWeeks { get; }
 
     public async Task EnsureIndexesAsync()
     {

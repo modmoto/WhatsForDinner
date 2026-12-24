@@ -170,6 +170,22 @@ public sealed class Api(HttpClient http)
         return new Saved<PantryDto>(await response.Content.ReadFromJsonAsync<PantryDto>(), null);
     }
 
+    public Task<PushKeyDto> PushKeyAsync() => http.GetFromJsonAsync<PushKeyDto>("api/push")!;
+
+    public async Task SubscribeAsync(PushSubscriptionDto subscription) =>
+        (await http.PutAsJsonAsync("api/push/subscription", subscription)).EnsureSuccessStatusCode();
+
+    public async Task UnsubscribeAsync(string endpoint) =>
+        (await http.PostAsJsonAsync("api/push/subscription/remove", new PushEndpointDto(endpoint)))
+        .EnsureSuccessStatusCode();
+
+    /// <summary>The household looked at this week, so it is not reminded of it. Never fails: it only costs a reminder.</summary>
+    public async Task SeenAsync(WeekDto week)
+    {
+        try { using var response = await http.PutAsync($"{Url(week)}/seen", null); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { }
+    }
+
     private readonly Dictionary<WeekDto, WeekPlanDto> _plans = [];
 
     /// <summary>Kept like the recipe list, to show the week at once when going back to it.</summary>

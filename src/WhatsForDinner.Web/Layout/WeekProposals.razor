@@ -1,5 +1,6 @@
 @* What to choose from for one of the open weeks. *@
 @inject NavigationManager Nav
+@inject Api Api
 
 @if (Week is { } week)
 {
@@ -74,6 +75,15 @@ else if (Week is null || Planner.PlanOf(Week) is null)
     [Parameter] public string? Filter { get; set; }
 
     private WeekDto? Week => Planner.Weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? Planner.Weeks.FirstOrDefault();
+
+    private WeekDto? _seen;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Week is not { } week || week == _seen || Planner.PlanOf(week) is null) return;
+        _seen = week;
+        await Api.SeenAsync(week);
+    }
 
     private string Back => Uri.EscapeDataString("./" + Nav.ToBaseRelativePath(Nav.Uri));
 

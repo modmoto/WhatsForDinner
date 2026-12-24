@@ -205,7 +205,9 @@ else if (!_failed)
             if (_week is not { } week) return;
             var plan = await Api.WeekPlanAsync(week);
             // the other week may have been chosen meanwhile
-            if (week == _week) _plan = plan;
+            if (week != _week) return;
+            _plan = plan;
+            await Api.SeenAsync(week);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }

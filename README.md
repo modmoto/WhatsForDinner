@@ -46,6 +46,18 @@ The provider needs the client with the redirect URIs `{app}/authentication/login
 `{app}/authentication/logout-callback` (local: `http://localhost:5180`). Admins carry the role `admin-whats-for-dinner` and
 get `/admin` (sync, job dashboard).
 
+## Reminders
+
+Web Push to the devices that switched them on in the profile (iPhone: only the app on the Home Screen). The sync process
+sends them daily at 17:00 Europe/Berlin (job `send-week-reminders`). It needs one VAPID key pair per stage; without it
+there are none. Create a pair with `npx web-push generate-vapid-keys`.
+
+| Setting (env: `WebPush__…`) | Default |
+|---|---|
+| `WebPush:PublicKey` | empty; app and sync |
+| `WebPush:PrivateKey` (secret) | empty; sync only |
+| `WebPush:Subject` | `https://whatsfordinner.modmoto.dev` |
+
 ## Recipe files
 
 Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them with signed links that expire.
@@ -156,6 +168,7 @@ docker build -t whats-for-dinner .
 | `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
 | `NORDVPN_USER`, `NORDVPN_PASSWORD` (secret) | NordVPN's service credentials (Nord Account, "Set up NordVPN manually") | same |
 | `VPN_COUNTRY` | `Germany` | same |
+| `WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY` (secret) | VAPID key pair (see "Reminders") | own pair |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.
 4. Sign-in: client `whats-for-dinner` in the repo `modmoto/IdentityServer`; give admins the role `admin-whats-for-dinner` in the

@@ -146,6 +146,13 @@ public sealed record StepDto(string Text, string? PictureUrl);
 
 public sealed record WeekDto(int Year, int Week);
 
+/// <summary>Null: the server sends no reminders.</summary>
+public sealed record PushKeyDto(string? PublicKey);
+
+public sealed record PushSubscriptionDto(string Endpoint, string P256dh, string Auth);
+
+public sealed record PushEndpointDto(string Endpoint);
+
 /// <summary>A signed link to the PDF of the recipes of these ISO weeks.</summary>
 public sealed record BookletDto(IReadOnlyList<int> Weeks, string Url);
 

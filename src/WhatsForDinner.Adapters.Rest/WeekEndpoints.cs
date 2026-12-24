@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
@@ -22,6 +23,13 @@ internal static class WeekEndpoints
                 GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
             Result(await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct), links,
                 await badges.ExecuteAsync(current.Id, ct)));
+
+        week.MapPut("/seen", async (int year, int number, CurrentHousehold current, MarkWeekSeen seen,
+            CancellationToken ct) =>
+        {
+            await seen.ExecuteAsync(current.Id, new IsoWeek(year, number), ct);
+            return Results.NoContent();
+        });
 
         week.MapPut("/mix", async (int year, int number, WeekMixDto body, CurrentHousehold current,
                 ChangeMixOfWeek change, GetRecipeBadges badges, RecipeFileLinks links,

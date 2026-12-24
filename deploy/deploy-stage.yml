@@ -58,6 +58,8 @@ stages:
                       export FILES_UPLOAD_KEY='$(FILES_UPLOAD_KEY)'
                       export NORDVPN_USER='$(NORDVPN_USER)'
                       export NORDVPN_PASSWORD='$(NORDVPN_PASSWORD)'
+                      export WEBPUSH_PUBLIC_KEY='$(WEBPUSH_PUBLIC_KEY)'
+                      export WEBPUSH_PRIVATE_KEY='$(WEBPUSH_PRIVATE_KEY)'
                       docker-compose pull
                       docker-compose run --rm -T whats-for-dinner-vpn update -enduser -providers nordvpn \
                         || echo "VPN server list not updated"

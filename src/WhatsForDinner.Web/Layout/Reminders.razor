@@ -1,0 +1,84 @@
+@* Turns the reminders for this device on and off. *@
+@inject Api Api
+@inject IJSRuntime Js
+
+@if (_key is not null)
+{
+    <section class="panel">
+        <h2>Erinnerungen</h2>
+        @if (!_supported)
+        {
+            <p class="hint">
+                Auf diesem Gerät gehen keine Erinnerungen. Am iPhone: Installiere die App zuerst mit
+                „Add to Home Screen“ und öffne sie von dort.
+            </p>
+        }
+        else
+        {
+            <div class="switch">
+                <span>Neue Woche ankündigen</span>
+                <button type="button" class="toggle" aria-pressed="@(_on ? "true" : "false")" disabled="@_busy"
+                        aria-label="Neue Woche ankündigen" @onclick="ToggleAsync">
+                    @(_on ? "An" : "Aus")
+                </button>
+            </div>
+            <p class="muted">
+                Ab Donnerstag, jeden Tag am Abend, bis jemand vom Haushalt in die Woche geschaut hat. Gilt nur für
+                dieses Gerät.
+            </p>
+            @if (_error is not null)
+            {
+                <p class="error" role="alert">@_error</p>
+            }
+        }
+    </section>
+}
+
+@code {
+    private string? _key;
+    private bool _supported;
+    private bool _on;
+    private bool _busy;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _key = (await Api.PushKeyAsync()).PublicKey;
+            if (_key is null) return;
+            _supported = await Js.InvokeAsync<bool>("app.push.supported");
+            if (!_supported || await Js.InvokeAsync<PushSubscriptionDto?>("app.push.current") is not { } current) return;
+            // again: the server may not know this device any more
+            await Api.SubscribeAsync(current);
+            _on = true;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JSException) { /* stays off */ }
+    }
+
+    private async Task ToggleAsync()
+    {
+        (_busy, _error) = (true, null);
+        try
+        {
+            if (_on)
+            {
+                // nothing before this call: it has to happen within the tap
+                if (await Js.InvokeAsync<string?>("app.push.unsubscribe") is { } endpoint)
+                    await Api.UnsubscribeAsync(endpoint);
+                _on = false;
+            }
+            else if (await Js.InvokeAsync<PushSubscriptionDto?>("app.push.subscribe", _key) is { } subscription)
+            {
+                await Api.SubscribeAsync(subscription);
+                _on = true;
+            }
+            else _error = "Mitteilungen sind gesperrt. Erlaube sie in den Einstellungen unter „Notifications“.";
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JSException)
+        {
+            _error = "Die Erinnerung konnte nicht geändert werden. Prüfe deine Verbindung.";
+        }
+        finally { _busy = false; }
+    }
+}

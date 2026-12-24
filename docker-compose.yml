@@ -15,6 +15,8 @@ services:
       - Upload__Key=${FILES_UPLOAD_KEY:-}
       # the archive sync stops when less than this is free on the disk of the files
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
+      # lets the app subscribe devices to reminders; unset = no reminders
+      - WebPush__PublicKey=${WEBPUSH_PUBLIC_KEY:-}
     volumes:
       - files-whats-for-dinner:${FILES_PATH:-/data/files}
     depends_on:
@@ -63,6 +65,10 @@ services:
       - Upload__Key=${FILES_UPLOAD_KEY:-}
       # the archive sync stops when less than this is free on the disk of the files
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
+      # key pair that signs the reminders; unset = none are sent
+      - WebPush__PublicKey=${WEBPUSH_PUBLIC_KEY:-}
+      - WebPush__PrivateKey=${WEBPUSH_PRIVATE_KEY:-}
+      - WebPush__Subject=${WEBPUSH_SUBJECT:-https://whatsfordinner.modmoto.dev}
     # shares the network of the VPN container, so it has no networks of its own
     network_mode: "service:whats-for-dinner-vpn"
     depends_on:

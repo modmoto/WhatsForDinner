@@ -14,6 +14,7 @@ using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Adapters.Rest;
 using WhatsForDinner.Adapters.Rewe;
+using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Contracts;
@@ -52,6 +53,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         builder.Logging.ClearProviders();
         var mongo = new MongoOptions { ConnectionString = "mongodb://127.0.0.1:1" }; // never asked
         builder.Services.AddApplication().AddBasket().AddBooklet().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
+            .AddSingleton(new WebPushOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddSingleton<IWeekPlanRepository, Plans>()
             .AddSingleton<IWeekMenuRepository, OneMenu>()

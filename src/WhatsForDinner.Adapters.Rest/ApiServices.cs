@@ -5,6 +5,7 @@ using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Adapters.Rewe;
+using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Recipes;
 
@@ -15,6 +16,9 @@ public static class ApiServices
     public static void AddApiServices(this WebApplicationBuilder builder)
     {
         var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new MongoOptions();
+        // the API only tells the app the public key, the sync process sends
+        builder.Services.AddSingleton(
+            builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions());
         builder.Services
             .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddBasket()

@@ -4,6 +4,7 @@
 @inject Api Api
 @inject AuthenticationStateProvider AuthState
 @inject NavigationManager Nav
+@inject IJSRuntime Js
 
 @* Top bar: "Anmelden", or who is signed in and the way out. *@
 
@@ -47,6 +48,16 @@ else
     {
         try { await Api.CloseDashboardSessionAsync(); }
         catch (HttpRequestException) { /* expires on its own */ }
+        try
+        {
+            // no reminders for a household on a signed-out device
+            if (await Js.InvokeAsync<string?>("app.push.unsubscribe") is { } endpoint)
+                await Api.UnsubscribeAsync(endpoint);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JSException)
+        {
+            // the server drops the device when the push service says it is gone
+        }
         await Session.ForgetAsync();
         Nav.NavigateToLogout("authentication/logout", Nav.BaseUri);
     }

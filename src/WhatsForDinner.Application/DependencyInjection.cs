@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
@@ -50,6 +51,9 @@ public static class DependencyInjection
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();
         services.AddScoped<TickShoppingItem>();
+        services.AddScoped<SubscribeToReminders>();
+        services.AddScoped<UnsubscribeFromReminders>();
+        services.AddScoped<MarkWeekSeen>();
         return services;
     }
 
@@ -64,6 +68,13 @@ public static class DependencyInjection
     public static IServiceCollection AddBooklet(this IServiceCollection services)
     {
         services.AddScoped<PrintBooklet>();
+        return services;
+    }
+
+    /// <summary>Only for the sync process, which has the push sender.</summary>
+    public static IServiceCollection AddReminders(this IServiceCollection services)
+    {
+        services.AddScoped<SendWeekReminders>();
         return services;
     }
 

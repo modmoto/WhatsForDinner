@@ -2,6 +2,7 @@ using Hangfire;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Adapters.Sync;
+using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application.Recipes;
 
 // Separate process: pulls external data into our database with Hangfire. The API only enqueues.
@@ -16,6 +17,13 @@ await app.Services.EnsureMongoIndexesAsync();
 var jobs = app.Services.GetRequiredService<IRecurringJobManager>();
 jobs.RemoveIfExists("sync-greetings"); // of the removed example, still in existing databases
 jobs.AddOrUpdate<WeekMenuSyncJob>(WeekMenuSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(4));
+
+// each day in the evening, when the household can think about dinner
+if (app.Services.GetRequiredService<WebPushOptions>().IsConfigured)
+    jobs.AddOrUpdate<WeekReminderJob>(WeekReminderJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(17),
+        new RecurringJobOptions { TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin") });
+else
+    jobs.RemoveIfExists(WeekReminderJob.Id);
 
 // and at a start if the last run is old, unfinished or missing, so a new or wiped database has data at once
 if (!app.Environment.IsDevelopment())

@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
+using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Contracts;
@@ -34,6 +35,7 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
         builder.Logging.ClearProviders();
         var mongo = new MongoOptions { ConnectionString = "mongodb://127.0.0.1:1" }; // never asked
         builder.Services.AddApplication().AddBasket().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
+            .AddSingleton(new WebPushOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);

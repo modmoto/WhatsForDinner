@@ -41,6 +41,7 @@ public enum DomainError
     TooManyRecipes,
     PhotoTooLarge,
     PhotoTypeNotAllowed,
+    PushSubscriptionInvalid,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

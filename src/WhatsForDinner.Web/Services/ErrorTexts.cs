@@ -52,6 +52,7 @@ public static class ErrorTexts
             DomainError.TooManyRecipes => "Mehr eigene Rezepte sind nicht möglich.",
             DomainError.PhotoTooLarge => $"Das Foto darf höchstens {Photo.MaxBytes / 1024 / 1024} MB groß sein.",
             DomainError.PhotoTypeNotAllowed => "Nimm ein Foto als JPEG, PNG oder WebP.",
+            DomainError.PushSubscriptionInvalid => "Dieses Gerät kann keine Erinnerungen bekommen.",
             _ => Unknown,
         }
         : Unknown;

@@ -16,6 +16,9 @@
   <Folder Name="/Solution Files/Docs/">
     <File Path="docs/design.md" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/WhatsForDinner.Adapters.WebPush/WhatsForDinner.Adapters.WebPush.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WhatsForDinner.Adapters.Tests/WhatsForDinner.Adapters.Tests.csproj" />
     <Project Path="tests/WhatsForDinner.Application.Tests/WhatsForDinner.Application.Tests.csproj" />

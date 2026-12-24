@@ -15,6 +15,10 @@ picks, the app turns the picks into a shopping list.
 - On each card: the stars of a rated recipe, else a badge "new" or "never cooked".
 - One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
+**Reminders**
+- Push message to a device that switched them on (profile): from Thursday, every evening, until someone of the household
+  has looked at the next week.
+
 **Recipes**
 - Browse all recipes by category (pasta, pumpkin, Chinese, ...), search, favorites.
 - Rating of 1-5 stars, one per recipe and household.
@@ -91,6 +95,10 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
   long as they may be proposed; the others are picked again.
 - When a week is over, its dishes count as cooked unless marked as skipped.
 
+**Reminders**
+- Due at 17:00 Europe/Berlin. The week is the next one from Thursday, the running one from Monday to Wednesday.
+- "Looked at" = the week page or its proposals in the recipes were shown for that week.
+
 **Shopping list**
 - Amounts are merged per `Ingredient`, not per source name. g and ml are summed, 1 tbsp = 15 ml, 1 tsp = 5 ml. Units
   that do not convert stay side by side ("carrots: 2 pcs + 200 g"), nothing is guessed. The sum is rounded up.
@@ -127,6 +135,8 @@ household id.
 | `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
 | `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
 | `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
+| `IReminderRepository` | `Adapters.Mongo` | Subscribed devices, weeks looked at |
+| `IPushSender` | `Adapters.WebPush` | Web Push with the VAPID keys |
 | `IBasketHandover` | `Adapters.Rewe` | Words the list for REWE and builds the form that the browser sends |
 | `IPriceSource` (later) | one adapter per shop | Prices |
 
@@ -284,6 +294,10 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 140 | Apple Notes is removed: button, shortcut guide, stored sent lines. The list is copied or shared by hand. Replaces 17, 71 to 75 and 138 | The user finds the shortcut way too clumsy |
 | 147 | The menu sync reads only the next two weeks, not the current one. A recipe page that does not exist yet (404) is no failure and does not count to the limit of 39 | More is not needed; menus name dishes before their pages are published |
+| 148 | **Assumption, user to confirm:** "the next week starts" means the day it can be planned (Thursday, 24); the reminder comes daily at 17:00 until it is looked at | In time to pick dishes before the weekend shopping |
+| 149 | A week counts as looked at for the whole household, per device no difference | One person picking the dishes is enough |
+| 150 | Reminders are Web Push with our own VAPID keys, sent by the sync process; the message carries codes, the service worker holds the German texts | No third service; texts stay in the UI (10) |
+| 151 | Only addresses of the push services of Apple, Google, Mozilla and Microsoft are accepted | The server posts to what the client sends |
 
 ## Plan
 
@@ -407,6 +421,8 @@ Test of the REWE button (task 4.3, needs the user; so far tested as a guest on a
 
 Technical:
 
+- Reminders: the key pairs are missing in both variable groups; until then there are none. Not tried on an iPhone, no
+  message was sent through a real push service yet.
 - The PDF booklet was not printed or tried on an iPhone.
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
   phone sent meanwhile.

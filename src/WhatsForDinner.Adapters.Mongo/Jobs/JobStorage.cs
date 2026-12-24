@@ -2,7 +2,9 @@ using Hangfire;
 using Hangfire.Mongo;
 using Hangfire.Mongo.Migration.Strategies;
 using Hangfire.Mongo.Migration.Strategies.Backup;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
+using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 
@@ -47,6 +49,21 @@ public sealed class ArchiveSyncJob(SyncArchive sync)
     public async Task RunAsync(Guid run, CancellationToken ct)
     {
         if (await sync.ExecuteAsync(run, ct) is { } problem) throw new SyncFailedException(problem);
+    }
+}
+
+public sealed class WeekReminderJob(SendWeekReminders send, ILogger<WeekReminderJob> logger)
+{
+    public const string Id = "send-week-reminders";
+
+    // no retry: who already got the message would get it again
+    [AutomaticRetry(Attempts = 0)]
+    public async Task RunAsync(CancellationToken ct)
+    {
+        var result = await send.ExecuteAsync(ct);
+        logger.LogInformation("Reminders: {Sent} sent, {Removed} devices removed, {Failed} failed",
+            result.Sent, result.Removed, result.Failed);
+        if (result.Failed > 0) throw new SyncFailedException($"{result.Failed} reminders could not be sent.");
     }
 }
 

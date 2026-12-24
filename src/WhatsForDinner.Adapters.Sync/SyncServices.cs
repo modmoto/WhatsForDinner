@@ -5,6 +5,7 @@ using WhatsForDinner.Adapters.HelloFresh;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Mongo.Jobs;
+using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
@@ -19,6 +20,8 @@ public static class SyncServices
         builder.Services
             .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddSync()
+            .AddReminders()
+            .AddWebPush(builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions())
             .AddHelloFresh()
             .AddIngredients()
             .AddMongo(mongo)
