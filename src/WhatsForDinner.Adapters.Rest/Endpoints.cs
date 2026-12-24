@@ -99,7 +99,7 @@ internal static class Endpoints
         d.Allergies.Select(a => Parse<Allergen>(a, DomainError.AllergenUnknown)), d.AvoidTraces, d.NeverEat);
 
     /// <summary>Only the exact names: Enum.Parse would also take numbers and lists.</summary>
-    private static T Parse<T>(string code, DomainError unknown) where T : struct, Enum =>
+    public static T Parse<T>(string code, DomainError unknown) where T : struct, Enum =>
         Enum.GetNames<T>().Contains(code) ? Enum.Parse<T>(code) : throw new DomainException(unknown);
 
     private static SyncRunDto ToDto(SyncRun r) => new(r.StartedAt, r.FinishedAt, r.State.ToString(), r.Weeks, r.Dishes,

@@ -20,6 +20,8 @@ public enum DomainError
     WeekOver,
     DishNotPlanned,
     RecipeNotProposed,
+    TickUnknown,
+    ItemNotOnList,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

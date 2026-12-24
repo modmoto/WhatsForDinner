@@ -2,25 +2,10 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Web.Services;
 
-/// <summary>The German texts for amounts, units, allergens and wishes of a recipe.</summary>
+/// <summary>The German texts for allergens, diets and wishes of a recipe.</summary>
 public static class RecipeTexts
 {
     public const string ToTaste = "nach Geschmack";
-
-    /// <summary>A unit we do not know already has the source's German name.</summary>
-    public static string Unit(string code) => code switch
-    {
-        "g" => "g",
-        "ml" => "ml",
-        "tbsp" => "EL",
-        "tsp" => "TL",
-        "piece" => "Stück",
-        "pack" => "Packung",
-        "sprig" => "Zweig",
-        _ => code,
-    };
-
-    public static string Number(decimal value) => value.ToString("0.##");
 
     public static string Allergen(string code) => Enum.TryParse<Allergen>(code, out var allergen)
         ? allergen switch

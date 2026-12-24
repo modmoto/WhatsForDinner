@@ -16,13 +16,6 @@ public class RecipeTextsTests
             code => Assert.NotEqual(code, RecipeTexts.Allergen(code)));
 
     [Fact]
-    public void Units_are_german_and_unknown_ones_keep_their_name()
-    {
-        Assert.Equal("EL", RecipeTexts.Unit(Unit.Tablespoon.Code));
-        Assert.Equal("Bund", RecipeTexts.Unit("Bund"));
-    }
-
-    [Fact]
     public void Facts_that_are_missing_leave_no_gap()
     {
         Assert.Equal("30 Min.", RecipeTexts.Facts(30, null));

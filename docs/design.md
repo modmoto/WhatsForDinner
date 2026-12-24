@@ -87,9 +87,13 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 
 **Shopping list**
 - Amounts are merged per `Ingredient`, not per source name. g and ml are summed, 1 tbsp = 15 ml, 1 tsp = 5 ml. Units
-  that do not convert stay side by side ("carrots: 2 pcs + 200 g"), nothing is guessed. Pieces are rounded up.
+  that do not convert stay side by side ("carrots: 2 pcs + 200 g"), nothing is guessed. The sum is rounded up.
 - "Oregano/Minze" is split into two ingredients. HelloFresh spice mixes get a substitute from the shop.
-- Water never appears. Salt, pepper and oil are staples.
+- An unknown ingredient, also "A/B" with one unknown part, is listed at the end under the name of the recipe.
+- Water never appears. Staples such as salt, pepper and oil are listed separately (UI: "Hast du wahrscheinlich").
+- An item can be ticked as "bought" or "have it". It opens again when the week needs more of it than at the time of
+  ticking; a ticked staple stays ticked.
+- The text for copying has one line per open item, the open staples last under a heading.
 
 **Pantry**
 - Dishes of a week over are subtracted, planned dishes are reserved. Ticking a staple as bought adds its pack.
@@ -110,7 +114,7 @@ household id.
 |---|---|---|
 | `IRecipeSource` | `Adapters.HelloFresh` | Weekly menus, recipe list, recipe data, files |
 | `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
-| `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
+| `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
 | `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
 | `IBasketHandover` | `Adapters.Rewe` | Builds the form that the browser sends to REWE |
 | `IPriceSource` (later) | one adapter per shop | Prices |
@@ -182,6 +186,12 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 59 | What was cooked and proposed comes from the stored plans of the six weeks before; a dish not marked as skipped counts as cooked, also of this week when next week is planned | No second store until ratings need one (5.2) |
 | 60 | Swapping has its own page with large cards and a filter per wish; the API says which wishes each alternative fulfils | About 90 dishes need room on a phone, and the UI does not judge recipes |
 | 61 | The week offers 1-8 servings per dish; a recipe opened from the week shows the servings planned for it | The amounts match what is cooked |
+| 62 | **Assumption, user to confirm:** "A/B" puts the whole amount on each of the two ingredients | The source gives one amount for both (mostly 10 g herbs); rather a little too much than too little |
+| 63 | Only spoons stay spoons on the list (half tablespoons, below one whole teaspoons); together with ml they become ml | "2 EL Mehl" says more than "30 ml Mehl" |
+| 64 | Rounding up ignores up to 0.05 of a unit. Amounts in units we do not know are not rounded | Nobody buys another onion for that; an unknown unit may be divisible |
+| 65 | g and ml of the same ingredient (oil, mayonnaise) stay side by side | No densities in the catalogue; these are mostly staples, whose amount hardly matters for shopping |
+| 66 | A tick stores the amounts asked for at that time, and each tick is stored on its own | More servings need another purchase; two people shopping together do not undo each other's ticks |
+| 67 | The text for copying is part of the shopping list's answer | Safari copies only right after a tap, without a request in between; it is there offline too |
 
 ## Plan
 
@@ -301,18 +311,18 @@ Technical:
   for some with Thermomix steps or double meat). Alternatives: only dishes with a page of their own, or another public
   source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
-- For 3.1 and 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
+- For 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
   density or a weight per spoon.
-- For 3.1: the source gives one amount for "A/B" together, not one for each.
+- Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb (1.6).
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
-- The household settings and the diet profile have API endpoints but no page yet (task 2.2).
 - Until task 1.6 is done, a household with an allergy gets hardly any proposals (tried with nuts: none from the menus
   of 2026-W52 and W53). Later every new name hides its dishes until it is in the catalogue.
 - Meat and fish wishes and the main ingredient also need task 1.6. Different cuts (chicken breast, sliced chicken) count
   as different main ingredients; the catalogue has no group for them.
 - A plan can change its dishes that were not chosen while the menu is still syncing, or after a change of the
-  ingredient catalogue. Once there is a shopping list (M3), decide whether that needs to stop.
+  ingredient catalogue. The shopping list changes with it, also after shopping. Decide with 3.2 whether that has to
+  stop, for example by making all dishes chosen with the first item ticked as bought.
 - Own recipes are not yet among what a week can propose (7.3).
 - The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
   does it yet.

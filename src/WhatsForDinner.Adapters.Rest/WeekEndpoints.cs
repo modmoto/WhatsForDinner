@@ -22,6 +22,8 @@ internal static class WeekEndpoints
             ToDto(await change.ExecuteAsync(current.Id, new IsoWeek(year, number),
                 body.Mix is null ? null : Endpoints.ParseMix(body.Mix), ct), links));
 
+        week.MapGroup("/shopping-list").MapShoppingList();
+
         var dish = week.MapGroup("/dishes/{recipeId:guid}");
 
         dish.MapPut("/swap", async (int year, int number, Guid recipeId, SwapDishDto body, CurrentHousehold current,

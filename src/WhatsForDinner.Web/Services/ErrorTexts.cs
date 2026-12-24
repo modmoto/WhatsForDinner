@@ -29,6 +29,8 @@ public static class ErrorTexts
             DomainError.WeekOver => "Diese Woche ist schon vorbei.",
             DomainError.DishNotPlanned => "Dieses Gericht steht nicht mehr im Wochenplan.",
             DomainError.RecipeNotProposed => "Dieses Rezept steht nicht mehr zur Auswahl.",
+            DomainError.TickUnknown => "Das kannst du hier nicht abhaken.",
+            DomainError.ItemNotOnList => "Das steht nicht mehr auf der Einkaufsliste.",
             _ => Unknown,
         }
         : Unknown;

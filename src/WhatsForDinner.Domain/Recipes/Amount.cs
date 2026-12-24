@@ -13,4 +13,10 @@ public sealed record Amount
 
     public decimal Value { get; }
     public Unit Unit { get; }
+
+    /// <summary>Spoons in ml, so they add up; everything else unchanged.</summary>
+    public Amount Converted =>
+        Unit == Unit.Tablespoon ? new(Value * Unit.MillilitersPerTablespoon, Unit.Milliliter)
+        : Unit == Unit.Teaspoon ? new(Value * Unit.MillilitersPerTeaspoon, Unit.Milliliter)
+        : this;
 }

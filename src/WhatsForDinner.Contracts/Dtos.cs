@@ -87,3 +87,22 @@ public sealed record SkippedDto(bool IsSkipped);
 
 /// <summary>Mix null: the general one of the household again.</summary>
 public sealed record WeekMixDto(IReadOnlyList<string>? Mix);
+
+/// <summary>
+/// Items and Staples (probably at home) are in the order one walks through the shop. Text: German, for copying, one
+/// line per item that is still open, the staples at the end under a heading; empty if nothing is open.
+/// </summary>
+public sealed record ShoppingListDto(
+    int Year, int Week, bool IsOver, IReadOnlyList<ShoppingItemDto> Items, IReadOnlyList<ShoppingItemDto> Staples,
+    string Text);
+
+/// <summary>
+/// Aisle: a value of the domain's Aisle; null: unknown ingredient, named as in the recipe. Amounts: stand side by side
+/// if their units do not convert, none if only used to taste. IsUsedToTaste: at least one dish gives no amount. Tick:
+/// Bought, HaveIt or null for open; it opens again by itself when the week needs more than at the time of ticking.
+/// </summary>
+public sealed record ShoppingItemDto(
+    string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick);
+
+/// <summary>Key: of the item. Tick: Bought, HaveIt or null for open again.</summary>
+public sealed record ShoppingTickDto(string Key, string? Tick);

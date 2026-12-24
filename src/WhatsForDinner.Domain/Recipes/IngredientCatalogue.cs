@@ -119,7 +119,7 @@ public sealed class IngredientCatalogue
         id.Length > 0 && id.Split('-').All(part => part.Length > 0 && part.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9'));
 
     /// <summary>Case, punctuation and spacing make no difference: "Petersilie, glatt" is "petersilie glatt".</summary>
-    private static string KeyOf(string name)
+    internal static string KeyOf(string name)
     {
         var key = new StringBuilder(name.Length);
         foreach (var c in name.Normalize(NormalizationForm.FormC))

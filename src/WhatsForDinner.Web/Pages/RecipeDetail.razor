@@ -70,7 +70,7 @@ else
                     <span>@ingredient.Name</span>
                     @if (ingredient.Amounts[_choice] is { } amount)
                     {
-                        <span class="amount">@RecipeTexts.Number(amount.Value) @RecipeTexts.Unit(amount.Unit)</span>
+                        <span class="amount">@AmountTexts.Of(amount)</span>
                     }
                     else
                     {

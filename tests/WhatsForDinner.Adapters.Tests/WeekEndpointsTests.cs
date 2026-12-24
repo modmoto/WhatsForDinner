@@ -17,11 +17,24 @@ using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
+using WhatsForDinner.Domain.Shopping;
 
 namespace WhatsForDinner.Adapters.Tests;
 
 public sealed class WeekEndpointsTests : IAsyncLifetime
 {
+    private static readonly Recipe Curry = Recipe.Create(new HelloFreshSource("curry"), new RecipeContent("Curry")
+    {
+        Ingredients =
+        [
+            new("Salz", new Dictionary<int, Amount>()),
+            new("Drachenfrucht/Mondkraut", new Dictionary<int, Amount> { [2] = new(1, Unit.Piece) }),
+            new("Karotte", new Dictionary<int, Amount> { [2] = new(1.5m, Unit.Piece) }),
+        ],
+        Steps = [new RecipeStep("Cook", null)],
+        Picture = "p.jpg",
+    });
+
     private WebApplication _app = null!;
     private HttpClient _http = null!;
 
@@ -36,8 +49,9 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         builder.Services.AddApplication().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
             .AddSingleton<IHouseholdRepository, Households>()
             .AddSingleton<IWeekPlanRepository, Plans>()
-            .AddSingleton<IWeekMenuRepository, NoMenus>()
-            .AddSingleton<IRecipeRepository, NoRecipes>()
+            .AddSingleton<IWeekMenuRepository, OneMenu>()
+            .AddSingleton<IRecipeRepository, OneRecipe>()
+            .AddSingleton<IShoppingTickRepository, Ticks>()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
         _app = builder.Build();
@@ -91,17 +105,62 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_past_week_never_planned_is_not_found() =>
-        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("api/weeks/2020/1", Ct)).StatusCode);
+    public async Task The_shopping_list_has_its_items_and_a_text_and_can_be_ticked()
+    {
+        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
+        var url = $"api/weeks/{week.Year}/{week.Week}/shopping-list";
+
+        var list = await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct);
+        Assert.Equal([("Karotte", "Produce"), ("Drachenfrucht/Mondkraut", null)],
+            list!.Items.Select(i => (i.Name, i.Aisle)));
+        Assert.Equal(["Salz"], list.Staples.Select(i => i.Name));
+        Assert.Equal("Karotte: 2 Stück\nDrachenfrucht/Mondkraut: 1 Stück\n\nHast du wahrscheinlich:\nSalz", list.Text);
+
+        await TickAsync(url, list.Items[1].Key, "Bought");
+        var ticked = await TickAsync(url, "salz", "HaveIt");
+        Assert.Equal("Bought", ticked.Items[1].Tick);
+        Assert.Equal("HaveIt", ticked.Staples[0].Tick);
+        Assert.Equal("Karotte: 2 Stück", ticked.Text);
+
+        Assert.Null((await TickAsync(url, list.Items[1].Key, null)).Items[1].Tick);
+    }
+
+    [Theory]
+    [InlineData("reis", "Bought", "ItemNotOnList")]
+    [InlineData("karotte", "bought", "TickUnknown")]
+    public async Task Refuses_a_wrong_tick(string key, string tick, string code)
+    {
+        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
+
+        var response = await _http.PutAsJsonAsync($"api/weeks/{week.Year}/{week.Week}/shopping-list/ticks",
+            new ShoppingTickDto(key, tick), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<ErrorDto>(Ct))!.Code);
+    }
+
+    [Theory]
+    [InlineData("api/weeks/2020/1")]
+    [InlineData("api/weeks/2020/1/shopping-list")]
+    public async Task A_past_week_never_planned_is_not_found(string url) =>
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync(url, Ct)).StatusCode);
 
     [Theory]
     [InlineData("api/weeks")]
+    [InlineData("api/weeks/2026/52/shopping-list")]
     [InlineData("api/weeks/2026/52")]
     public async Task Needs_the_premium_role(string url)
     {
         _http.DefaultRequestHeaders.Remove("role");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync(url, Ct)).StatusCode);
+    }
+
+    private async Task<ShoppingListDto> TickAsync(string url, string key, string? tick)
+    {
+        var response = await _http.PutAsJsonAsync($"{url}/ticks", new ShoppingTickDto(key, tick), Ct);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ShoppingListDto>(Ct))!;
     }
 
     private sealed class RoleFromHeader(
@@ -151,10 +210,32 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         }
     }
 
-    private sealed class NoMenus : IWeekMenuRepository
+    private sealed class Ticks : IShoppingTickRepository
+    {
+        private readonly Dictionary<string, Tick> _ticks = [];
+
+        public Task<IReadOnlyDictionary<string, Tick>> ListAsync(
+            Guid householdId, IsoWeek week, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyDictionary<string, Tick>>(_ticks);
+
+        public Task SaveAsync(Guid householdId, IsoWeek week, string key, Tick tick, CancellationToken ct = default)
+        {
+            _ticks[key] = tick;
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveAsync(Guid householdId, IsoWeek week, string key, CancellationToken ct = default)
+        {
+            _ticks.Remove(key);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class OneMenu : IWeekMenuRepository
     {
         public Task<IReadOnlyList<WeekMenu>> AllAsync(CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<WeekMenu>>([]);
+            Task.FromResult<IReadOnlyList<WeekMenu>>([new(IsoWeek.Of(DateTimeOffset.UtcNow),
+                [new("d", "Curry", new Uri("https://example.com/"), Curry.Id, null)])]);
 
         public Task<WeekMenu?> FindAsync(IsoWeek week, CancellationToken ct = default) =>
             Task.FromResult<WeekMenu?>(null);
@@ -162,14 +243,14 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         public Task SaveAsync(WeekMenu menu, CancellationToken ct = default) => throw new NotSupportedException();
     }
 
-    private sealed class NoRecipes : IRecipeRepository
+    private sealed class OneRecipe : IRecipeRepository
     {
         public Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
             Task.FromResult<SyncedRecipe?>(null);
 
         public Task<IReadOnlyList<Recipe>> ListAsync(
             IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Recipe>>([]);
+            Task.FromResult<IReadOnlyList<Recipe>>([Curry]);
 
         public Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
             Task.FromResult<SyncedRecipe?>(null);

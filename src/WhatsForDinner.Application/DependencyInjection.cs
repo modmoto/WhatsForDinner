@@ -3,6 +3,7 @@ using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
+using WhatsForDinner.Application.Shopping;
 
 namespace WhatsForDinner.Application;
 
@@ -29,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<ChangeDishServings>();
         services.AddScoped<SkipDish>();
         services.AddScoped<ChangeMixOfWeek>();
+        services.AddScoped<GetShoppingList>();
+        services.AddScoped<TickShoppingItem>();
         return services;
     }
 
