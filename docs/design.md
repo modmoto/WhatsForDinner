@@ -314,6 +314,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 163 | A basic goes into the pantry with its pack when ticked, also if it is no staple, and is remembered as empty (changes 100 and 105). On the list it stays ticked | What is left of a pack of rice or a bag of onions counts for later weeks |
 | 164 | The shopping list offers basics the pantry knows that are empty or low under "Vorrat auffüllen"; "Dazu" puts one on the list as "Vorratskauf" | Nothing lands on the list unasked |
 | 165 | REWE gets garlic as "Zehen" | A bare number would be bulbs |
+| 166 | The archive holds the recipes HelloFresh made in the last 24 months (the start of their id is the time) | Enough to choose from; older pages are many and often repeats |
+| 167 | While the app is away (502, 503, 504, no connection) the sync asks again for up to 3 minutes | A deployment must not end the archive sync |
 
 ## Plan
 

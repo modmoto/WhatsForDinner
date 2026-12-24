@@ -181,6 +181,12 @@ internal sealed class InMemoryArchiveRepository : IArchiveRepository
         return Task.CompletedTask;
     }
 
+    public Task RemovePagesAsync(IReadOnlyList<Uri> pages, CancellationToken ct = default)
+    {
+        foreach (var page in pages) _pages.Remove(page);
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<ArchivePage>>(
             [

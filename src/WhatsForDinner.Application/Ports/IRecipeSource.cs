@@ -16,7 +16,8 @@ public sealed record SourceRecipe(
     string RecipeId, RecipeContent Content, IReadOnlyList<SourceFile> Files, DateTimeOffset? UpdatedAt);
 
 /// <summary>A recipe of the source's list of all recipes. RecipeId null: the address does not tell it.</summary>
-public sealed record ArchiveRecipe(Uri Page, string? RecipeId, DateTimeOffset? ChangedAt);
+public sealed record ArchiveRecipe(
+    Uri Page, string? RecipeId, DateTimeOffset? ChangedAt, DateTimeOffset? CreatedAt = null);
 
 /// <summary>The source does not want to be asked (any more). Whoever gets this stops.</summary>
 public sealed class SourceRefusedException(string message) : Exception(message);

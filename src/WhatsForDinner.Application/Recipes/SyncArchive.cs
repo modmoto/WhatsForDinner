@@ -109,15 +109,21 @@ public sealed class SyncArchive(
     {
         var listed = await source.FetchArchiveAsync(ct);
         var known = (await archive.AllPagesAsync(ct)).ToDictionary(p => p.Page);
+        var since = clock.Now.AddMonths(-options.Months);
+        var wanted = listed.Where(r => r.CreatedAt is not { } created || created >= since).ToList();
+        var pages = wanted.Select(r => r.Page).ToHashSet();
+        // what is stored stays, however old
+        await archive.RemovePagesAsync(
+            [.. known.Values.Where(p => p.State != ArchivePageState.Done && !pages.Contains(p.Page)).Select(p => p.Page)], ct);
         List<ArchivePage> changed =
         [
-            .. listed.Select(r => known.TryGetValue(r.Page, out var page)
+            .. wanted.Select(r => known.TryGetValue(r.Page, out var page)
                     ? page.ListedAgain(r, source.ParserVersion)
                     : new ArchivePage(r.Page, r.RecipeId, r.ChangedAt))
                 .OfType<ArchivePage>(),
         ];
         await archive.SavePagesAsync(changed, ct);
-        log.LogInformation("Sitemap: {Listed} recipes, {Changed} new or changed", listed.Count, changed.Count);
+        log.LogInformation("Sitemap: {Listed} recipes, {Changed} new or changed", wanted.Count, changed.Count);
     }
 
     private async Task<ArchivePageState> TryReadAsync(ArchivePage page, CancellationToken ct)

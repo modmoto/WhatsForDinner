@@ -40,7 +40,8 @@ public sealed class ResumeArchiveSync(IArchiveRepository archive, ISyncQueue que
         var sync = await archive.LoadAsync(ct);
         if (sync.State != ArchiveState.Running) return;
         // a new run, so a job still queued from before does not work beside the new one
-        var resumed = sync with { Run = Guid.NewGuid() };
+        // the list is read again: what belongs to it may have changed with the new version
+        var resumed = sync with { Run = Guid.NewGuid(), ListedAt = null };
         await archive.SaveAsync(resumed, ct);
         queue.RequestArchiveSync(resumed.Run);
     }

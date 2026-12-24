@@ -19,7 +19,7 @@ internal static partial class Sitemap
             .Select(url => Uri.TryCreate(url.Page, UriKind.Absolute, out var page) && HelloFreshRecipeSource.IsHelloFresh(page)
                 // the market's pages hold no recipe data
                 && page.AbsolutePath.StartsWith("/recipes/") && !page.AbsolutePath.StartsWith("/recipes/market/")
-                    ? new ArchiveRecipe(page, IdOf(page), Date(url.Changed))
+                    ? new ArchiveRecipe(page, IdOf(page), Date(url.Changed), CreatedOf(IdOf(page)))
                     : null)
             .OfType<ArchiveRecipe>()
             .DistinctBy(r => r.Page)
@@ -28,6 +28,10 @@ internal static partial class Sitemap
     }
 
     private static string? IdOf(Uri page) => Id().Match(page.AbsolutePath) is { Success: true } m ? m.Groups[1].Value : null;
+
+    /// <summary>The ids start with the second they were made in.</summary>
+    private static DateTimeOffset? CreatedOf(string? id) =>
+        id is null ? null : DateTimeOffset.FromUnixTimeSeconds(Convert.ToUInt32(id[..8], 16));
 
     private static DateTimeOffset? Date(string? text) =>
         DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)

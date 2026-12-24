@@ -73,6 +73,12 @@ internal sealed class ArchiveRepository(MongoContext context) : IArchiveReposito
             }), cancellationToken: ct);
     }
 
+    public async Task RemovePagesAsync(IReadOnlyList<Uri> pages, CancellationToken ct = default)
+    {
+        foreach (var part in pages.Select(p => p.AbsoluteUri).Chunk(Bulk))
+            await context.ArchivePages.DeleteManyAsync(Builders<ArchivePageDoc>.Filter.In(d => d.Id, part), ct);
+    }
+
     public async Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default) =>
     [
         .. (await context.ArchivePages.Find(d => d.State == ArchivePageState.Pending)

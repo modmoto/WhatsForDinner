@@ -62,6 +62,9 @@ public sealed record ArchiveCounts(int Total, int Done, int Failed, int Gone);
 
 public sealed class ArchiveOptions
 {
+    /// <summary>Recipes the source made longer ago are left out.</summary>
+    public int Months { get; set; } = 24;
+
     /// <summary>The sync stops when less is free on the disk of the files.</summary>
     public double KeepFreeGigabytes { get; set; } = 5;
 

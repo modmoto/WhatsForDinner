@@ -34,6 +34,20 @@ public class SyncArchiveTests
         _source.Archive.Add(new ArchiveRecipe(new Uri($"https://example.test/{id}"), id, changed));
 
     [Fact]
+    public async Task Recipes_older_than_two_years_are_left_out_also_if_listed_before()
+    {
+        Listed("new", _clock.Now);
+        Listed("old", _clock.Now);
+        await _archive.SavePagesAsync([new ArchivePage(_source.Archive[1].Page, "old", _clock.Now)], Ct);
+        _source.Archive[1] = _source.Archive[1] with { CreatedAt = _clock.Now.AddMonths(-25) };
+
+        await StartAsync();
+        await RunAsync(_archive.Sync.Run);
+
+        Assert.Equal("new", Assert.Single(_archive.Pages).RecipeId);
+    }
+
+    [Fact]
     public async Task Reads_every_listed_recipe_after_a_start_only()
     {
         Listed("soup");
