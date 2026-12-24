@@ -10,19 +10,21 @@ internal static class RecipeEndpoints
 {
     public static void MapRecipes(this RouteGroupBuilder recipes)
     {
-        recipes.MapGet("/menu", async (CurrentHousehold current, GetWeekRecipes get, RecipeFileLinks links,
-            CancellationToken ct) =>
+        recipes.MapGet("/menu", async (CurrentHousehold current, GetWeekRecipes get, GetRecipeBadges badges,
+            RecipeFileLinks links, CancellationToken ct) =>
         {
             var week = await get.ExecuteAsync(current.Id, ct);
-            return new WeekRecipesDto(week.Week.Year, week.Week.Week, [.. week.Recipes.Select(r => ToCard(r, links))],
-                week.Hidden);
+            var badge = await badges.ExecuteAsync(current.Id, ct);
+            return new WeekRecipesDto(week.Week.Year, week.Week.Week,
+                [.. week.Recipes.Select(r => ToCard(r, links, badge))], week.Hidden);
         });
 
-        recipes.MapGet("/favorites", async (CurrentHousehold current, GetFavoriteRecipes get, RecipeFileLinks links,
-            CancellationToken ct) =>
+        recipes.MapGet("/favorites", async (CurrentHousehold current, GetFavoriteRecipes get, GetRecipeBadges badges,
+            RecipeFileLinks links, CancellationToken ct) =>
         {
             var favorites = await get.ExecuteAsync(current.Id, ct);
-            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links))], favorites.Hidden);
+            var badge = await badges.ExecuteAsync(current.Id, ct);
+            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, badge))], favorites.Hidden);
         });
 
         recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
@@ -43,11 +45,11 @@ internal static class RecipeEndpoints
             Result(await feedback.MarkFavoriteAsync(current.Id, id, body.IsFavorite, ct)));
     }
 
-    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links)
+    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Guid, RecipeBadge?> badge)
     {
         var c = recipe.Content;
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),
-            c.CaloriesPerServing);
+            c.CaloriesPerServing, badge(recipe.Id)?.ToString());
     }
 
     private static IResult Result(RecipeRecord? record) =>

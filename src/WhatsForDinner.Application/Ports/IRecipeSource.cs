@@ -3,7 +3,7 @@ using WhatsForDinner.Domain.Recipes;
 namespace WhatsForDinner.Application.Ports;
 
 /// <summary>A dish of a weekly menu and the address of its recipe.</summary>
-public sealed record MenuDish(string RecipeId, string Name, Uri Page);
+public sealed record MenuDish(string RecipeId, string Name, Uri Page, bool IsNew = false);
 
 /// <summary>A file to download, and the name the recipe's content knows it by.</summary>
 public sealed record SourceFile(string Name, Uri Url);

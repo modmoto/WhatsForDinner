@@ -161,6 +161,20 @@ public class WeekPlanFlowTests
     }
 
     [Fact]
+    public async Task A_dish_the_menu_calls_new_has_the_badge_until_it_is_cooked()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 2);
+        var menu = (await _menus.FindAsync(This, Ct))!;
+        var (first, second) = (menu.Entries[0].RecipeId!.Value, menu.Entries[1].RecipeId!.Value);
+        await _menus.SaveAsync(menu with { Entries = [menu.Entries[0] with { IsNew = true }, menu.Entries[1]] }, Ct);
+
+        var badge = await new GetRecipeBadges(Records, _menus, _clock).ExecuteAsync(id, Ct);
+
+        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(first), badge(second)));
+    }
+
+    [Fact]
     public async Task Tells_which_wishes_an_alternative_fulfils()
     {
         var id = await EnterAsync();

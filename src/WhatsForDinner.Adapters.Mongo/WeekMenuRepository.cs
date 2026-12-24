@@ -21,6 +21,7 @@ internal sealed class MenuEntryDoc
     public string Page { get; set; } = "";
     public Guid? RecipeId { get; set; }
     public DateTimeOffset? FetchedAt { get; set; }
+    public bool IsNew { get; set; }
 }
 
 internal sealed class WeekMenuRepository(MongoContext context) : IWeekMenuRepository
@@ -40,7 +41,10 @@ internal sealed class WeekMenuRepository(MongoContext context) : IWeekMenuReposi
 
     private static WeekMenu ToDomain(WeekMenuDoc d) => new(
         new IsoWeek(d.Year, d.Week),
-        [.. d.Entries.Select(e => new MenuEntry(e.DishId, e.DishName, new Uri(e.Page), e.RecipeId, e.FetchedAt))]);
+        [
+            .. d.Entries.Select(e =>
+                new MenuEntry(e.DishId, e.DishName, new Uri(e.Page), e.RecipeId, e.FetchedAt) { IsNew = e.IsNew }),
+        ]);
 
     public Task SaveAsync(WeekMenu menu, CancellationToken ct = default)
     {
@@ -58,6 +62,7 @@ internal sealed class WeekMenuRepository(MongoContext context) : IWeekMenuReposi
                     Page = e.Page.AbsoluteUri,
                     RecipeId = e.RecipeId,
                     FetchedAt = e.FetchedAt,
+                    IsNew = e.IsNew,
                 }),
             ],
         };

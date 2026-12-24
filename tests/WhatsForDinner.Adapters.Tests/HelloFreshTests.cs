@@ -27,6 +27,15 @@ public class HelloFreshTests
     }
 
     [Fact]
+    public async Task Reads_which_dishes_are_new()
+    {
+        var dish = new { recipe = new { id = "abc", websiteUrl = Page, tags = new[] { new { type = "new" } } } };
+        _site.Page("https://www.hellofresh.de/menus/2027-W02", new { activeWeek = "2027-W02", courses = new[] { dish } });
+
+        Assert.True(Assert.Single(await Source.FetchMenuAsync(2027, 2, Ct)).IsNew);
+    }
+
+    [Fact]
     public async Task A_page_of_another_week_is_no_menu()
     {
         _site.Page(

@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<JoinHousehold>();
         services.AddScoped<RemoveMember>();
         services.AddScoped<GetRecipeRecords>();
+        services.AddScoped<GetRecipeBadges>();
         services.AddScoped<GiveFeedback>();
         services.AddScoped<GetFavoriteRecipes>();
         services.AddScoped<ChangeHouseholdSettings>();

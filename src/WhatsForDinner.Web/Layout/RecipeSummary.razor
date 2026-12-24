@@ -9,6 +9,10 @@
     {
         <span class="badge">@Badge</span>
     }
+    else if (RecipeTexts.Badge(Recipe.Badge) is { } badge)
+    {
+        <span class="badge">@badge</span>
+    }
     <strong>@Recipe.Name</strong>
     @if (Recipe.Headline is not null)
     {

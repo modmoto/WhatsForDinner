@@ -17,7 +17,8 @@ internal static class MenuPage
                 .OfType<Dish>()
                 .Where(d => !string.IsNullOrWhiteSpace(d.Id) && Uri.TryCreate(d.WebsiteUrl, UriKind.Absolute, out _))
                 .DistinctBy(d => d.Id)
-                .Select(d => new MenuDish(d.Id!, d.Name?.Trim() ?? "", new Uri(d.WebsiteUrl!))),
+                .Select(d => new MenuDish(d.Id!, d.Name?.Trim() ?? "", new Uri(d.WebsiteUrl!),
+                    d.Tags?.Any(t => t.Type == "new") == true)),
         ];
     }
 
@@ -25,5 +26,7 @@ internal static class MenuPage
 
     private sealed record Course(Dish? Recipe);
 
-    private sealed record Dish(string? Id, string? Name, string? WebsiteUrl);
+    private sealed record Dish(string? Id, string? Name, string? WebsiteUrl, List<Tag>? Tags);
+
+    private sealed record Tag(string? Type);
 }

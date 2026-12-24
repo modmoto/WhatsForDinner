@@ -7,6 +7,14 @@ namespace WhatsForDinner.Domain.Households;
 /// <summary>A dish of a week that is over: cooked unless skipped.</summary>
 public sealed record PastDish(IsoWeek Week, bool IsSkipped);
 
+/// <summary>What a card says about a recipe.</summary>
+public enum RecipeBadge
+{
+    LikedLastTime,
+    New,
+    NeverCooked,
+}
+
 /// <summary>What a household thinks of a recipe and did with it.</summary>
 public sealed record RecipeRecord(Guid HouseholdId, Guid RecipeId)
 {
@@ -31,6 +39,13 @@ public sealed record RecipeRecord(Guid HouseholdId, Guid RecipeId)
     public int TimesCooked => Past.Count(p => !p.IsSkipped);
 
     public IsoWeek? LastCooked => Past.FirstOrDefault(p => !p.IsSkipped)?.Week;
+
+    /// <summary>Only one, the most telling. New: the source calls it new and the household never cooked it.</summary>
+    public RecipeBadge? Badge(bool isNewInMenu) =>
+        Rating >= 4 ? RecipeBadge.LikedLastTime
+        : TimesCooked > 0 ? null
+        : isNewInMenu ? RecipeBadge.New
+        : RecipeBadge.NeverCooked;
 
     /// <summary>By recipe id, from what is stored and the plans of the weeks that are over.</summary>
     public static IReadOnlyDictionary<Guid, RecipeRecord> Of(

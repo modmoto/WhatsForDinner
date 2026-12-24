@@ -57,6 +57,15 @@ public static class RecipeTexts
         _ => code,
     };
 
+    /// <summary>Null: no badge.</summary>
+    public static string? Badge(string? code) => code switch
+    {
+        "LikedLastTime" => "Letztes Mal lecker",
+        "New" => "Neu",
+        "NeverCooked" => "Noch nie gekocht",
+        _ => null,
+    };
+
     public static string Wish(string code) => code switch
     {
         "Meat" => "Fleisch",

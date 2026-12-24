@@ -89,4 +89,21 @@ public class HouseholdTests
         Assert.True(household.Rename("anna", "Anni"));
         Assert.Equal("Anni", household.Members[0].Name);
     }
+
+    [Theory]
+    [InlineData(null, 0, false, RecipeBadge.NeverCooked)]
+    [InlineData(null, 0, true, RecipeBadge.New)]
+    [InlineData(null, 1, true, null)]
+    [InlineData(3, 1, false, null)]
+    [InlineData(4, 1, true, RecipeBadge.LikedLastTime)]
+    public void A_card_has_the_most_telling_badge(int? rating, int cooked, bool isNewInMenu, RecipeBadge? badge)
+    {
+        var record = new RecipeRecord(Guid.NewGuid(), Guid.NewGuid())
+        {
+            Rating = rating,
+            Past = [.. Enumerable.Repeat(new PastDish(new(2026, 50), false), cooked)],
+        };
+
+        Assert.Equal(badge, record.Badge(isNewInMenu));
+    }
 }

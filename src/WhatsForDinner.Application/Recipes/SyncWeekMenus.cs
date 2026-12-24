@@ -80,7 +80,8 @@ public sealed class SyncWeekMenus(
             {
                 var entry = entries[dish];
                 // another week of this run may just have read it
-                if (known.TryGetValue(entry.DishId, out var read) && read.Page == entry.Page) entry = read;
+                if (known.TryGetValue(entry.DishId, out var read) && read.Page == entry.Page)
+                    entry = read with { IsNew = entry.IsNew };
                 if (await IsDueAsync(entry, ct))
                     await TryAsync(entry.DishName, async () => entry = await ReadRecipeAsync(entry, ct), ct);
                 if (entry == entries[dish]) continue;
@@ -118,10 +119,11 @@ public sealed class SyncWeekMenus(
     private static MenuEntry EntryFor(MenuDish dish, Dictionary<string, MenuEntry> known)
     {
         if (!known.TryGetValue(dish.RecipeId, out var entry))
-            return new MenuEntry(dish.RecipeId, dish.Name, dish.Page, null, null);
+            return new MenuEntry(dish.RecipeId, dish.Name, dish.Page, null, null) { IsNew = dish.IsNew };
         return entry with
         {
             DishName = dish.Name,
+            IsNew = dish.IsNew,
             Page = dish.Page,
             FetchedAt = entry.Page == dish.Page ? entry.FetchedAt : null,
         };

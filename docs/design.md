@@ -216,6 +216,8 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 86 | Favorites can be proposed even if no recent menu has them. The scores of 2.3 stay: a favorite alone only fills free places, a favorite rated 4-5 goes before new dishes of the menu | What the household liked comes back without crowding out the menu |
 | 87 | A dish of the current week rated 1-2 stays in the week | It is mostly rated after cooking it |
 | 88 | The diet profile also hides favorites; rating 1-2 does not hide from browsing | As in decision "browsing hides it"; a rating is about proposals |
+| 89 | A card has at most one badge: "Letztes Mal lecker" (rated 4-5), else, if never cooked, "Neu" or "Noch nie gekocht" | More would crowd the card; "Neu" already says it was never cooked |
+| 90 | "Neu" comes from the tag `new` of the dish in the menu of this or a later week | The stored recipe is often another version of the dish without that tag (17 of 94 dishes in W53 have it in the menu) |
 
 ## Plan
 
@@ -352,6 +354,9 @@ Technical:
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
   measured).
 - The files volume is not backed up. Own recipe photos (7.3) need it.
+- Invitations (5.1) were not tried with the real identity provider or on an iPhone. A link tapped there opens in Safari,
+  not in the installed PWA; who joins there is a member in the PWA too, but signs in twice.
+- "Neu" appears from the first menu sync after 5.3 on.
 - To confirm: most menu dishes lead to another version of the dish (see Findings), which is stored instead (decision 35;
   for some with Thermomix steps or double meat). Alternatives: only dishes with a page of their own, or another public
   source for the menu's version.

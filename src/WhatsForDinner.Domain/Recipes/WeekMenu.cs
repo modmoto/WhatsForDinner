@@ -33,6 +33,10 @@ public readonly record struct IsoWeek(int Year, int Week)
 /// One dish of a menu. Id, name and page are the menu's; the recipe can be another version of the dish, and several
 /// entries can lead to the same one. No recipe: not read yet.
 /// </summary>
-public sealed record MenuEntry(string DishId, string DishName, Uri Page, Guid? RecipeId, DateTimeOffset? FetchedAt);
+public sealed record MenuEntry(string DishId, string DishName, Uri Page, Guid? RecipeId, DateTimeOffset? FetchedAt)
+{
+    /// <summary>The source calls the dish new.</summary>
+    public bool IsNew { get; init; }
+}
 
 public sealed record WeekMenu(IsoWeek Week, IReadOnlyList<MenuEntry> Entries);

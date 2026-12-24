@@ -50,9 +50,12 @@ public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> Mis
 /// <summary>Hidden: how many more the menu has that the diet profile does not allow.</summary>
 public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes, int Hidden);
 
-/// <summary>Picture URLs are signed and expire after a while, as all file URLs of a recipe.</summary>
+/// <summary>
+/// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Badge: LikedLastTime, New,
+/// NeverCooked or null.
+/// </summary>
 public sealed record RecipeCardDto(
-    Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories);
+    Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null);
 
 /// <summary>Calories are per serving. Allergens null: neither the source nor the ingredients say anything.</summary>
 public sealed record RecipeDto(
