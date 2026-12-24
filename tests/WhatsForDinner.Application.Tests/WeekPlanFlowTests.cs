@@ -224,10 +224,14 @@ public class WeekPlanFlowTests
         var (first, second) = (menu.Entries[0].RecipeId!.Value, menu.Entries[1].RecipeId!.Value);
         await _menus.SaveAsync(menu with { Entries = [menu.Entries[0] with { IsNew = true }, menu.Entries[1]] }, Ct);
 
-        var badge = await new GetRecipeBadges(Records, _menus, _clock).ExecuteAsync(id, Ct);
+        var badge = await new GetRecipeBadges(Records, _menus,
+            new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock),
+            _clock).ExecuteAsync(id, Ct);
 
-        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(first).Badge, badge(second).Badge));
+        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(await RecipeAsync(first)).Badge, badge(await RecipeAsync(second)).Badge));
     }
+
+    private async Task<Recipe> RecipeAsync(Guid id) => (await _recipes.FindAsync(id, Ct))!.Recipe!;
 
     [Fact]
     public async Task Tells_which_wishes_a_proposal_fulfils()

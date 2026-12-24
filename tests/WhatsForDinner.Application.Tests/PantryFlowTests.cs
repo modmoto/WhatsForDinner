@@ -200,6 +200,11 @@ public class PantryFlowTests
         var view = await new GetRecipe(_recipes, Load, new GetHousehold(_households)).ExecuteAsync(id, recipe, ct: Ct);
         Assert.Equal([true, true], view!.Ingredients.Select(i => i.IsAtHome));
 
+        var badges = new GetRecipeBadges(new GetRecipeRecords(new InMemoryRecipeRecordRepository(), _plans, _clock),
+            new InMemoryWeekMenuRepository(), Load, _clock);
+        var mark = await badges.ExecuteAsync(id, Ct);
+        Assert.Equal(new IngredientsAtHome(2, 2), mark((await _recipes.FindAsync(recipe, Ct))!.Recipe!).AtHome);
+
         Assert.Equal([false, true], await tick.ExecuteAsync(id, recipe, "Mint", 4, false, Ct));
         Assert.Equal(DomainError.IngredientUnknown, (await Assert.ThrowsAsync<DomainException>(
             () => tick.ExecuteAsync(id, recipe, "Moon", 4, true, Ct))).Error);

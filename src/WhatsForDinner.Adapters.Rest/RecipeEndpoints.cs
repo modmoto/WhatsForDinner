@@ -63,11 +63,12 @@ internal static class RecipeEndpoints
                 : Results.NotFound());
     }
 
-    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Guid, CardMark> mark)
+    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Recipe, CardMark> mark)
     {
-        var (c, m) = (recipe.Content, mark(recipe.Id));
+        var (c, m) = (recipe.Content, mark(recipe));
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),
-            c.CaloriesPerServing, m.Badge?.ToString(), m.Rating);
+            c.CaloriesPerServing, m.Badge?.ToString(), m.Rating,
+            m.AtHome.AtHome, m.AtHome.Total);
     }
 
     private static IResult Result(RecipeRecord? record) =>

@@ -25,4 +25,7 @@ public sealed record HouseholdPantry(
         && bought.All(i => i.Aisle != Aisle.NotBought && (needed.Amount ?? i.Pack) is not null)
             ? bought.All(i => Find(i.Id)?.RestBefore(OpenWeeks[0]) > 0)
             : null;
+
+    // which ingredients count does not depend on the servings
+    public IngredientsAtHome AtHomeFor(Recipe recipe) => IngredientsAtHome.Of(recipe.IngredientsFor(1).Select(HasSome));
 }

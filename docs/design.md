@@ -33,6 +33,7 @@ picks, the app turns the picks into a shopping list.
 
 **Pantry**
 - What is at home, with amount. Maintained in the pantry or ticked off from a recipe or the list.
+- Recipe cards and the recipe page show how many of a recipe's ingredients are at home ("7/10 Zutaten da").
 - Staples: a dish needs 3 ml pumpkin seed oil, the shop sells 200 ml. The bottle is bought once, the app estimates how
   long it lasts and asks a bit early "still there?". The household can also mark it as empty.
 
@@ -304,6 +305,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 156 | A recipe opened from a week (its plan or its proposals) has arrows in the picture, also swipe and arrow keys, to the other recipes of that list; its page shows only that week's button. From other lists: no arrows, both weeks. "Back" leads to the list, not through the pages turned | Choosing for a week means comparing its recipes, with pictures and details |
 | 157 | The page turns like paper that rolls up from the lower right corner (`js/book.js`: clipped page, back of the paper drawn on a canvas). The recipes before and after are loaded with the page. Without motion if the device asks for less | Turning must not wait for the network |
 | 158 | The recipe page shows the picture uncropped as in the lists (square on a phone), as large as the window allows with name and week buttons still visible; time and calories stand beside the name | The dish decides, the rest comes on scrolling |
+| 159 | "x/y Zutaten da" stands with time and calories on cards and the recipe page, only if something is there. Counted are the ingredients that can be ticked off, "some of it" is enough. No filter, no sorting | The user wants to see cheap dishes at a glance |
 
 ## Plan
 

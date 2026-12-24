@@ -1,3 +1,4 @@
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Web.Services;
@@ -30,5 +31,7 @@ public class RecipeTextsTests
     {
         Assert.Equal("30 Min.", RecipeTexts.Facts(30, null));
         Assert.Equal("", RecipeTexts.Facts(null, null));
+        Assert.Equal("30 Min.", RecipeTexts.Facts(30, null, new(0, 10)));
+        Assert.Equal("6/12\u00a0Zutaten\u00a0da", RecipeTexts.Facts(null, null, new(6, 12)));
     }
 }

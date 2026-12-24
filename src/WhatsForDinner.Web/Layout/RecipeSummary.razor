@@ -22,7 +22,7 @@ else
     {
         <span class="headline">@Recipe.Headline</span>
     }
-    <span class="facts">@RecipeTexts.Facts(Recipe.Minutes, Recipe.Calories)</span>
+    <span class="facts">@RecipeTexts.Facts(Recipe.Minutes, Recipe.Calories, new(Recipe.IngredientsAtHome, Recipe.IngredientsCounted))</span>
 </span>
 
 @code {

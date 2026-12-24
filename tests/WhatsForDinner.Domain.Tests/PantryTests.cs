@@ -244,6 +244,10 @@ public class PantryTests
     }
 
     [Fact]
+    public void What_cannot_be_ticked_off_does_not_count_as_an_ingredient() =>
+        Assert.Equal(new IngredientsAtHome(1, 2), IngredientsAtHome.Of([true, null, false]));
+
+    [Fact]
     public void Needs_name_what_is_bought_and_leave_out_the_unknown()
     {
         var mix = new Ingredient("mix", "Mix")

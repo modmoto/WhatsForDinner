@@ -54,11 +54,11 @@ internal static class WeekEndpoints
                 await badges.ExecuteAsync(current.Id, ct)));
     }
 
-    private static IResult Result(WeekPlanView? view, RecipeFileLinks links, Func<Guid, CardMark> mark) =>
+    private static IResult Result(WeekPlanView? view, RecipeFileLinks links, Func<Recipe, CardMark> mark) =>
         view is null ? Results.NotFound() : Results.Ok(ToDto(view, links, mark));
 
     private static WeekPlanDto ToDto(
-        WeekPlanView view, RecipeFileLinks links, Func<Guid, CardMark> mark) => new(
+        WeekPlanView view, RecipeFileLinks links, Func<Recipe, CardMark> mark) => new(
         view.Week.Year, view.Week.Week, view.IsOver, view.HasMenu,
         [
             .. view.Dishes.Select(d =>

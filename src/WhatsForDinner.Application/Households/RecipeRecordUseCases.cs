@@ -1,5 +1,7 @@
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Households;
@@ -13,22 +15,24 @@ public sealed class GetRecipeRecords(IRecipeRecordRepository records, IWeekPlanR
             await plans.ListBeforeAsync(householdId, IsoWeek.Of(clock.Now), int.MaxValue, ct));
 }
 
-/// <summary>What the card of a recipe shows of the household's experience: its rating or else a badge.</summary>
-public sealed record CardMark(int? Rating, RecipeBadge? Badge);
+/// <summary>What the card of a recipe shows of the household: its rating or else a badge, and what is at home.</summary>
+public sealed record CardMark(int? Rating, RecipeBadge? Badge, IngredientsAtHome AtHome);
 
 /// <summary>The mark of any recipe for this household.</summary>
-public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepository menus, IClock clock)
+public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepository menus, LoadPantry load,
+    IClock clock)
 {
-    public async Task<Func<Guid, CardMark>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
+    public async Task<Func<Recipe, CardMark>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
         var known = await records.ExecuteAsync(householdId, ct);
         var week = IsoWeek.Of(clock.Now);
         var fresh = (await menus.AllAsync(ct)).Where(m => m.Week.WeeksSince(week) >= 0)
             .SelectMany(m => m.Entries).Where(e => e.IsNew).Select(e => e.RecipeId).OfType<Guid>().ToHashSet();
-        return id =>
+        var pantry = await load.ExecuteAsync(householdId, ct);
+        return recipe =>
         {
-            var record = known.GetValueOrDefault(id) ?? new RecipeRecord(householdId, id);
-            return new CardMark(record.Rating, record.Badge(fresh.Contains(id)));
+            var record = known.GetValueOrDefault(recipe.Id) ?? new RecipeRecord(householdId, recipe.Id);
+            return new CardMark(record.Rating, record.Badge(fresh.Contains(recipe.Id)), pantry.AtHomeFor(recipe));
         };
     }
 }

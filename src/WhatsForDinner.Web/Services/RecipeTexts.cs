@@ -1,3 +1,4 @@
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Web.Services;
@@ -74,11 +75,13 @@ public static class RecipeTexts
         _ => code,
     };
 
-    public static string Facts(int? minutes, int? calories) => string.Join(" · ", FactList(minutes, calories));
+    public static string Facts(int? minutes, int? calories, IngredientsAtHome? ingredients = null) =>
+        string.Join(" · ", FactList(minutes, calories, ingredients));
 
-    public static IEnumerable<string> FactList(int? minutes, int? calories) => new[]
+    public static IEnumerable<string> FactList(int? minutes, int? calories, IngredientsAtHome? ingredients = null) => new[]
     {
         minutes is { } m ? $"{m} Min." : null,
         calories is { } c ? $"{c} kcal" : null,
+        ingredients is { AtHome: > 0 } ? $"{ingredients.AtHome}/{ingredients.Total}\u00a0Zutaten\u00a0da" : null,
     }.OfType<string>();
 }

@@ -1,3 +1,4 @@
+@using WhatsForDinner.Domain.Pantry
 @* Everything about one recipe. Another recipe needs another component (@key). *@
 @inject Api Api
 
@@ -14,7 +15,8 @@
             <div class="title">
                 <h1>@recipe.Name</h1>
                 <p class="facts">
-                    @foreach (var fact in RecipeTexts.FactList(recipe.Minutes, recipe.Calories))
+                    @foreach (var fact in RecipeTexts.FactList(recipe.Minutes, recipe.Calories,
+                        IngredientsAtHome.Of(recipe.Ingredients.Select(i => i.IsAtHome))))
                     {
                         <span>@fact</span>
                     }
