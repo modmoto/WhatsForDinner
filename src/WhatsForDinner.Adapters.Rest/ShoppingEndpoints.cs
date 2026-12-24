@@ -52,12 +52,12 @@ internal static class ShoppingEndpoints
     private static NoteDto ToNote(ShoppingListView view, IEnumerable<ShoppingItemDto> all)
     {
         var lines = view.NotInNote;
-        var text = ShoppingText.For(
-            lines.Where(l => !l.Item.IsProbablyAtHome).Select(l => ToDto(l.Item)),
-            lines.Where(l => l.Item.IsProbablyAtHome).Select(l => ToDto(l.Item)),
+        // as on the page: what is probably at home comes last
+        var text = ShoppingText.ForNote(lines.OrderBy(l => l.Item.IsProbablyAtHome).Select(l => ToDto(l.Item)),
             lines.Where(l => l.IsMore).Select(l => l.Item.Key).ToHashSet());
         return new NoteDto(text, view.Sent.Count > 0,
-            [.. all.Where(i => i.Tick is null).Select(i => new NoteLineDto(i.Key, i.Amounts))]);
+            [.. all.Where(i => i.Tick is null).Select(i => new NoteLineDto(i.Key, i.Amounts))],
+            ShoppingText.ForNote(all));
     }
 
     private static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),
@@ -66,22 +66,26 @@ internal static class ShoppingEndpoints
 }
 
 /// <summary>
-/// The list as text for a note: one line per open item. More: keys of items whose amounts come on top of an earlier line.
+/// The list as text: one line per open item. More: keys of items whose amounts come on top of an earlier line.
 /// </summary>
 internal static class ShoppingText
 {
     private const string StaplesHeading = "Hast du wahrscheinlich:";
 
-    public static string For(IEnumerable<ShoppingItemDto> items, IEnumerable<ShoppingItemDto> staples,
-        IReadOnlySet<string>? more = null)
+    /// <summary>Every line becomes a checklist item of the note, so there are no headings and no empty lines.</summary>
+    public static string ForNote(IEnumerable<ShoppingItemDto> items, IReadOnlySet<string>? more = null) =>
+        string.Join('\n', Lines(items, more));
+
+    /// <summary>To copy or share, with the staples under their own heading.</summary>
+    public static string For(IEnumerable<ShoppingItemDto> items, IEnumerable<ShoppingItemDto> staples)
     {
-        var open = string.Join('\n', Lines(items, more));
-        var openStaples = string.Join('\n', Lines(staples, more));
+        var open = string.Join('\n', Lines(items));
+        var openStaples = string.Join('\n', Lines(staples));
         if (openStaples.Length == 0) return open;
         return (open.Length == 0 ? "" : $"{open}\n\n") + $"{StaplesHeading}\n{openStaples}";
     }
 
-    private static IEnumerable<string> Lines(IEnumerable<ShoppingItemDto> items, IReadOnlySet<string>? more) =>
+    private static IEnumerable<string> Lines(IEnumerable<ShoppingItemDto> items, IReadOnlySet<string>? more = null) =>
         items.Where(i => i.Tick is null)
             .Select(i => (i.Amounts.Count == 0 ? i.Name : $"{i.Name}: {AmountTexts.Of(i.Amounts)}")
                 + (more?.Contains(i.Key) == true ? " zusätzlich" : ""));

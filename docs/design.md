@@ -201,7 +201,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 68 | The first item ticked as "bought" makes all dishes of the week chosen; "have it" does not, taking the tick back changes nothing | The daily menu sync must not swap dishes after shopping |
 | 69 | Copy and share are handled in plain JavaScript in the click on the button; without `navigator.share` there is no share button | A way through .NET could lose the tap that Safari asks for |
 | 70 | The device keeps the two lists seen last and shows them without a connection, read only; signing out removes them | Shops with bad reception; ticking offline would need merging later |
-| 71 | The server keeps per household and week what was handed to the Apple note; open items not handed over are sent, staples under their heading as in the copied text | The note is shared, so what one phone sent the other must not send again |
+| 71 | The server keeps per household and week what was handed to the Apple note; open items not handed over are sent, in the order of the page (staples last), without headings. Copy and share keep the staples heading | The note is shared, so what one phone sent the other must not send again |
 | 72 | A merged amount that grew sends only the difference as a new line marked "zusätzlich"; a smaller amount or a removed item sends nothing | The note is only appended to; its lines then add up to what is needed |
 | 73 | Lines count as sent with the tap; "send all again" asks first | The app cannot know whether the shortcut ran |
 | 74 | Sending to the note makes all dishes of the week chosen, like the first "bought" | What stands in the note gets bought |
@@ -270,6 +270,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 136 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns | One file to print; merging needs no work in the browser |
 | 137 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
+| 138 | The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "WhatsForDinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
 
 ## Plan
 
@@ -381,6 +382,7 @@ Can move to any place after M3, the UI holds no logic.
 Test of the Apple note (task 4.1, needs the user; 4.2 is built but never ran on a device):
 
 1. Set up the shortcut with the guide on the shopping page. Do the action and variable names in the guide match?
+   Does every line become its own checklist item?
 2. Tap "In Apple Notizen" in the installed PWA. Does the shortcut run and the text arrive at the end of the shared note?
 3. Is every item on its own line, also with umlauts, "+" and the staples heading?
 4. Can you get back to the app, and does it offer nothing to send then?

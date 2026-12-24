@@ -196,10 +196,10 @@ public sealed record ShoppingItemDto(
 
 /// <summary>
 /// For the Apple note. NewText: the lines it has not got yet, empty if none. HasSent: it got something of this week.
-/// Open: all open items, to be sent back once NewText or the whole text was handed over. Null in a list kept on the
+/// Open: all open items, to be sent back once NewText or AllText was handed over. Null in a list kept on the
 /// device by an older version.
 /// </summary>
-public sealed record NoteDto(string NewText, bool HasSent, IReadOnlyList<NoteLineDto> Open);
+public sealed record NoteDto(string NewText, bool HasSent, IReadOnlyList<NoteLineDto> Open, string AllText);
 
 /// <summary>
 /// To be posted by the browser itself with one field, to fill the basket at REWE. Null in the list: nothing to order.

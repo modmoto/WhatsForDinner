@@ -159,7 +159,8 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
         var url = $"api/weeks/{week.Year}/{week.Week}/shopping-list";
         var list = await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct);
-        Assert.Equal(list!.Text, list.Note!.NewText);
+        Assert.Equal("Karotte: 2 Stück\nDrachenfrucht/Mondkraut: 1 Stück\nSalz", list!.Note!.NewText);
+        Assert.Equal(list.Note.NewText, list.Note.AllText);
         Assert.False(list.Note.HasSent);
 
         var response = await _http.PostAsJsonAsync($"{url}/note-sent", new NoteSentDto(list.Note.Open), Ct);

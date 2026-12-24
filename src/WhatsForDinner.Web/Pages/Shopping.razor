@@ -83,7 +83,7 @@
                 {
                     <p class="hint">Alle offenen Zeilen nochmal senden? Was schon in der Notiz steht, steht dann doppelt da.</p>
                     <div class="row actions">
-                        <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Text"
+                        <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Note.AllText"
                                 disabled="@NoteDisabled" @onclick="SendToNoteAsync">
                             Ja, nochmal senden
                         </button>
