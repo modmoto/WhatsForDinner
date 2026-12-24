@@ -1,6 +1,7 @@
-# The sync at home, for a server that HelloFresh refuses. Start: docker compose up -d --build
+# The sync at home, for a server that HelloFresh refuses. One per stage:
+# docker compose --env-file prod.env up -d --build (and the same with test.env)
 # Not named docker-compose.yml: the pipeline would ship it to the server.
-name: whats-for-dinner-home
+name: whats-for-dinner-home-${STAGE:?}
 
 services:
   sync:
