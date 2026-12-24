@@ -7,15 +7,6 @@
 <h1>Profil</h1>
 <p class="muted">Hier stellst du den Haushalt ein.</p>
 
-@if (_message is not null)
-{
-    <p class="hint" role="status">@_message</p>
-}
-@if (_error is not null)
-{
-    <p class="error" role="alert">@_error</p>
-}
-
 @if (!_loaded)
 {
     if (_failed)
@@ -74,6 +65,7 @@ else
                         disabled="@_busy" @onclick="@(() => ChangeWish(wish, 1))">+</button>
             </div>
         }
+        @Feedback(Form.Settings)
         <button type="button" disabled="@_busy" @onclick="SaveSettingsAsync">Wochenplan speichern</button>
     </section>
 
@@ -134,6 +126,7 @@ else
                 </li>
             }
         </ul>
+        @Feedback(Form.Diet)
         <button type="button" disabled="@_busy" @onclick="SaveDietAsync">Ernährung speichern</button>
     </section>
 }
@@ -156,8 +149,23 @@ else
     private bool _loaded;
     private bool _failed;
     private bool _busy;
+    private Form _saving;
     private string? _message;
     private string? _error;
+
+    private enum Form { Settings, Diet }
+
+    // next to the button that was tapped: the top of this long page is out of sight then
+    private RenderFragment Feedback(Form form) => @<text>
+        @if (_saving == form && _message is not null)
+        {
+            <p class="hint" role="status">@_message</p>
+        }
+        @if (_saving == form && _error is not null)
+        {
+            <p class="error" role="alert">@_error</p>
+        }
+    </text>;
 
     private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
         : IngredientSearch.Find(_ingredients.Where(i => !_neverEat.Contains(i.Id)), _search.Trim());
@@ -166,7 +174,7 @@ else
 
     private async Task LoadAsync()
     {
-        (_failed, _message, _error) = (false, null, null);
+        _failed = false;
         try
         {
             var settings = await Api.HouseholdSettingsAsync();
@@ -201,20 +209,20 @@ else
     private async Task SaveSettingsAsync()
     {
         var proposals = _allProposals ? (int?)null : _proposalCount;
-        await SaveAsync(() => Api.ChangeSettingsAsync(new HouseholdSettingsDto(
+        await SaveAsync(Form.Settings, () => Api.ChangeSettingsAsync(new HouseholdSettingsDto(
             _dishesPerWeek, _defaultServings, proposals, [.. _mix])), settings => ShowSettings(settings));
     }
 
     private async Task SaveDietAsync()
     {
         var diet = _diet == "" ? null : _diet;
-        await SaveAsync(() => Api.ChangeDietProfileAsync(new DietProfileDto(
+        await SaveAsync(Form.Diet, () => Api.ChangeDietProfileAsync(new DietProfileDto(
             diet, [.. _allergies], _avoidTraces, [.. _neverEat])), ShowDiet);
     }
 
-    private async Task SaveAsync<T>(Func<Task<Saved<T>>> save, Action<T> show)
+    private async Task SaveAsync<T>(Form form, Func<Task<Saved<T>>> save, Action<T> show)
     {
-        _busy = true;
+        (_busy, _saving) = (true, form);
         (_message, _error) = (null, null);
         try
         {

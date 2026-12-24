@@ -83,6 +83,9 @@ fieldset .check { padding: 0 var(--pad); }
 .no-share [data-share-text] { display: none; }
 [data-action-status] { margin: 0; }
 
+input[type=search] { width: 100%; }
+.list li:has(button) { align-items: center; }
+
 /* new version ready (js/update.js) */
 #update-ui {
     display: none; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
