@@ -23,6 +23,26 @@ services:
       - default
       - db
 
+  # the sync jobs: same image, a container of its own; files go to the app through its upload API
+  whats-for-dinner-sync:
+    image: modmoto/whats-for-dinner:${TAG}
+    container_name: whats-for-dinner-sync-${CONTAINER_SUFFIX}
+    restart: unless-stopped
+    working_dir: /app/sync
+    entrypoint: ["dotnet", "WhatsForDinner.Adapters.Sync.dll", "--urls", "http://127.0.0.1:5090"]
+    environment:
+      - Mongo__ConnectionString=mongodb://admin:${DB_SECRET}@mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}:27017/?authSource=admin
+      - Upload__Url=${UPLOAD_URL}
+      - Upload__Key=${FILES_UPLOAD_KEY:-}
+      # the archive sync stops when less than this is free on the disk of the files
+      - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
+    depends_on:
+      - mongo-db
+      - whats-for-dinner
+    networks:
+      - default
+      - db
+
   mongo-db:
     image: mongo:latest
     container_name: mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}

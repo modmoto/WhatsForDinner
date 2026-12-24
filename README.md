@@ -125,22 +125,15 @@ dotnet artifacts/app/WhatsForDinner.Adapters.Rest.dll --contentRoot artifacts/ap
 
 Open the page once, stop the server, reload.
 
-## Sync at home
+## Sync container
 
-HelloFresh refuses the server, so the jobs of both stages run on a machine at home.
-`deploy/home` connects to the server's database and stores files through `/api/upload`, protected by
-`FILES_UPLOAD_KEY`. It runs the image the pipeline builds.
-
-1. Clone the repo into the home directory of the home server.
-2. `deploy/home/setup-secrets.sh <server> <server ip> <home server>` once; add the key to both variable groups; release.
-3. On the home server add to `crontab -e`: `*/15 * * * * $HOME/WhatsForDinner/deploy/home/update.sh`
-
-The database connection is not encrypted.
+`docker-compose.yml` runs the sync jobs in a container of their own (`whats-for-dinner-sync`, same image). It stores
+files through the app's `/api/upload` (`UPLOAD_URL`, `FILES_UPLOAD_KEY`). HelloFresh currently refuses the server.
 
 ## Release (Azure DevOps)
 
 One Docker image for the app (port 80) and the sync process. The server runs the app only; the sync runs in its own
-container (see "Sync at home").
+container (see "Sync container").
 
 ```bash
 docker build -t whats-for-dinner .
@@ -157,7 +150,7 @@ docker build -t whats-for-dinner .
 | `DB_SECRET` (secret) | letters and digits only; password of `admin`, applied on the first start only | own value |
 | `TAG` | build id of the artifact | build id of the artifact |
 | `IDENTITY_BASE_URI` | `identity.modmoto.dev` | `test.identity.modmoto.dev` |
-| `FILES_UPLOAD_KEY` (secret) | at least 32 characters, same as in `deploy/home` | same or own value |
+| `FILES_UPLOAD_KEY` (secret) | at least 32 characters, used by app and sync | same or own value |
 | `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.

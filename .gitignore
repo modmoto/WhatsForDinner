@@ -5,7 +5,6 @@
 
 # dotenv files
 .env
-deploy/home/*.env
 
 # User-specific files
 *.rsuser
