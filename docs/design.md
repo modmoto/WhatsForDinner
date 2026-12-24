@@ -196,6 +196,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 67 | The text for copying is part of the shopping list's answer | Safari copies only right after a tap, without a request in between; it is there offline too |
 | 68 | The first item ticked as "bought" makes all dishes of the week chosen; "have it" does not, taking the tick back changes nothing | The daily menu sync must not swap dishes after shopping |
 | 69 | Copy and share are handled in plain JavaScript in the click on the button; without `navigator.share` there is no share button | A way through .NET could lose the tap that Safari asks for |
+| 70 | The device keeps the two lists seen last and shows them without a connection, read only; signing out removes them | Shops with bad reception; ticking offline would need merging later |
 
 ## Plan
 

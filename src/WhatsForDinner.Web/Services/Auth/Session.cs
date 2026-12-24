@@ -13,7 +13,7 @@ public enum TokenState { Available, SignedOut, Unreachable }
 /// provider cannot be reached.
 /// </summary>
 public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvider tokens, Preferences store,
-    IJSRuntime js, IOptionsSnapshot<RemoteAuthenticationOptions<OidcProviderOptions>> options)
+    IJSRuntime js, ShoppingCache shopping, IOptionsSnapshot<RemoteAuthenticationOptions<OidcProviderOptions>> options)
 {
     private const string Flag = "signedIn";
 
@@ -44,6 +44,7 @@ public sealed class Session(AuthenticationStateProvider state, IAccessTokenProvi
     public async Task ForgetAsync()
     {
         await store.SetAsync(Flag, false);
+        await shopping.ClearAsync();
         SignedOut?.Invoke();
     }
 

@@ -78,6 +78,7 @@ fieldset .check { padding: 0 var(--pad); }
 .item-ticks { display: flex; flex: none; gap: .4rem; }
 .item-ticks button { padding: 0 .6rem; font-size: .85rem; }
 
+.actions { margin-top: .5rem; }
 .actions button { flex: 1; }
 .no-share [data-share-text] { display: none; }
 [data-action-status] { margin: 0; }

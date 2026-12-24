@@ -1,5 +1,6 @@
 @page "/shopping"
 @inject Api Api
+@inject ShoppingCache Cache
 
 <PageTitle>WhatsForDinner – Einkauf</PageTitle>
 
@@ -12,7 +13,7 @@
         {
             var week = _weeks[i];
             <a class="button @(week == _week ? "" : "secondary")" aria-current="@(week == _week ? "page" : null)"
-               href="shopping?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+               href="shopping?week=@week.Week">@Label(i, week)</a>
         }
     </nav>
 }
@@ -23,7 +24,17 @@
 }
 @if (_failed)
 {
-    <p role="alert">Die Einkaufsliste konnte nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</p>
+    <p class="hint" role="alert">
+        @if (_savedAt is { } at)
+        {
+            <text>Keine Verbindung. Du siehst den Stand vom @at.ToLocalTime().ToString("dd.MM. HH:mm"). Abhaken geht
+                erst wieder mit Verbindung.</text>
+        }
+        else
+        {
+            <text>Die Einkaufsliste konnte nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</text>
+        }
+    </p>
     <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
 }
 
@@ -85,6 +96,11 @@ else if (!_failed)
     private IReadOnlyList<WeekDto> _weeks = [];
     private WeekDto? _week;
     private ShoppingListDto? _list;
+    private IReadOnlyList<SavedShoppingList> _saved = [];
+    private bool _weeksKnown;
+
+    /// <summary>Set while the list shown is the one kept on the device.</summary>
+    private DateTimeOffset? _savedAt;
     private bool _busy;
     private bool _failed;
     private string? _error;
@@ -94,30 +110,40 @@ else if (!_failed)
     private async Task LoadAsync()
     {
         (_failed, _error) = (false, null);
-        Show(Api.LastWeeks ?? []);
+        _saved = await Cache.ListsAsync();
+        Show(Api.LastWeeks);
         try
         {
             Show(await Api.WeeksAsync());
             if (_week is not { } week) return;
             var list = await Api.ShoppingListAsync(week);
+            if (list is not null) await Cache.SaveAsync(list);
             // the other week may have been chosen meanwhile
-            if (week == _week) _list = list;
+            if (week == _week) (_list, _savedAt) = (list, null);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
 
-    private void Show(IReadOnlyList<WeekDto> weeks)
+    /// <summary>Weeks null: not asked yet; the lists kept on the device say what there is to show.</summary>
+    private void Show(IReadOnlyList<WeekDto>? weeks)
     {
-        _weeks = weeks;
-        var week = weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? weeks.FirstOrDefault();
-        if (week != _week) _list = null;
+        _weeksKnown = weeks is not null;
+        _weeks = weeks ?? [.. _saved.Select(l => l.Week).OrderBy(w => w.Year).ThenBy(w => w.Week)];
+        var week = _weeks.FirstOrDefault(w => w.Week == WeekNumber)
+            ?? (_weeksKnown ? _weeks.FirstOrDefault() : _saved.FirstOrDefault()?.Week);
+        if (week == _week && _list is not null) return;
         _week = week;
+        var saved = _saved.FirstOrDefault(l => l.Week == week);
+        (_list, _savedAt) = (saved?.List, saved?.At);
     }
+
+    private string Label(int index, WeekDto week) =>
+        _weeksKnown ? $"{(index == 0 ? "Diese" : "Nächste")} (KW {week.Week})" : $"KW {week.Week}";
 
     /// <summary>The tick the item has already takes it back.</summary>
     private async Task TickAsync(ShoppingItemDto item, string tick)
     {
-        if (_busy || _week is not { } week) return;
+        if (_busy || _savedAt is not null || _week is not { } week) return;
         (_busy, _failed, _error) = (true, false, null);
         try
         {
@@ -127,7 +153,11 @@ else if (!_failed)
                 await LoadAsync();
                 _error = ErrorTexts.For(saved.Error);
             }
-            else if (week == _week) _list = saved.Value;
+            else
+            {
+                await Cache.SaveAsync(saved.Value);
+                if (week == _week) _list = saved.Value;
+            }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
         finally { _busy = false; }
@@ -148,5 +178,5 @@ else if (!_failed)
     private RenderFragment TickButton(ShoppingItemDto item, string tick, string label) =>
         @<button type="button" class="@(item.Tick == tick ? "" : "secondary")"
                  aria-pressed="@(item.Tick == tick ? "true" : "false")" aria-label="@item.Name: @label"
-                 disabled="@_busy" @onclick="@(() => TickAsync(item, tick))">@label</button>;
+                 disabled="@(_busy || _savedAt is not null)" @onclick="@(() => TickAsync(item, tick))">@label</button>;
 }
