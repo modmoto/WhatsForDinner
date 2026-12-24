@@ -19,12 +19,21 @@ internal sealed class MongoContext
     {
         var db = new MongoClient(options.ConnectionString).GetDatabase(options.Database);
         Greetings = db.GetCollection<GreetingDoc>("greetings");
+        Households = db.GetCollection<HouseholdDoc>("households");
     }
 
     public IMongoCollection<GreetingDoc> Greetings { get; }
 
-    public Task EnsureIndexesAsync() => Greetings.Indexes.CreateManyAsync([
-        new(Builders<GreetingDoc>.IndexKeys.Descending(d => d.CreatedAt)),
-        new(Builders<GreetingDoc>.IndexKeys.Ascending(d => d.Name).Ascending(d => d.Source)),
-    ]);
+    public IMongoCollection<HouseholdDoc> Households { get; }
+
+    public async Task EnsureIndexesAsync()
+    {
+        await Greetings.Indexes.CreateManyAsync([
+            new(Builders<GreetingDoc>.IndexKeys.Descending(d => d.CreatedAt)),
+            new(Builders<GreetingDoc>.IndexKeys.Ascending(d => d.Name).Ascending(d => d.Source)),
+        ]);
+        // unique: a user belongs to one household only
+        await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
+            Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));
+    }
 }

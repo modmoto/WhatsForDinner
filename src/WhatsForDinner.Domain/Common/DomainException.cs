@@ -5,6 +5,9 @@ public enum DomainError
 {
     GreetingNameMissing,
     GreetingNameTooLong,
+    DishesPerWeekOutOfRange,
+    ServingsOutOfRange,
+    FewerProposalsThanDishes,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

@@ -61,7 +61,7 @@ public static class Auth
             });
         services.AddAuthorizationBuilder()
             .AddPolicy(Admin, p => p.RequireRole(Roles.Admin))
-            .AddPolicy(Premium, p => p.RequireRole(Roles.Premium, Roles.Admin))
+            .AddPolicy(Premium, p => p.RequireRole(Roles.Premium, Roles.Admin).RequireClaim("sub"))
             .AddPolicy(Dashboard, p => p.AddAuthenticationSchemes(Dashboard).RequireRole(Roles.Admin));
         return services;
 

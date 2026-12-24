@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.UseCases;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Greetings;
+using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Adapters.Rest;
 
@@ -15,7 +17,10 @@ internal static class Endpoints
         api.MapGet("/auth-config", (AuthOptions auth) => new AuthConfigDto(auth.Authority, auth.ClientId,
             ["openid", "profile", "email", "roles", auth.Audience, "offline_access"])); // a refresh token
 
-        var premium = api.MapGroup("").RequireAuthorization(Auth.Premium);
+        var premium = api.MapGroup("").RequireAuthorization(Auth.Premium)
+            .AddEndpointFilter(CurrentHousehold.EnterAsync);
+
+        MapHousehold(premium.MapGroup("/household"));
 
         premium.MapGet("/greetings", async (ListGreetings list, CancellationToken ct) =>
             (await list.ExecuteAsync(ct)).Select(ToDto));
@@ -36,6 +41,17 @@ internal static class Endpoints
         MapAdmin(api.MapGroup("/admin").RequireAuthorization(Auth.Admin));
     }
 
+    private static void MapHousehold(RouteGroupBuilder household)
+    {
+        household.MapGet("/", async (CurrentHousehold current, GetHousehold get, CancellationToken ct) =>
+            ToDto((await get.ExecuteAsync(current.Id, ct)).Settings));
+
+        household.MapPut("/settings", async (CurrentHousehold current, HouseholdSettingsDto body,
+            ChangeHouseholdSettings change, CancellationToken ct) =>
+            ToDto((await change.ExecuteAsync(current.Id, body.DishesPerWeek, body.DefaultServings, body.ProposalCount, ct))
+                .Settings));
+    }
+
     private static void MapAdmin(RouteGroupBuilder admin)
     {
         admin.MapPost("/sync", (RequestGreetingSync request) =>
@@ -51,6 +67,9 @@ internal static class Endpoints
             return Results.NoContent();
         });
     }
+
+    private static HouseholdSettingsDto ToDto(HouseholdSettings s) =>
+        new(s.DishesPerWeek, s.DefaultServings, s.ProposalCount);
 
     private static GreetingDto ToDto(Greeting g) => new(g.Id, g.Name, g.Source.ToString(), g.CreatedAt);
 }

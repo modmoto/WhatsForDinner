@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.UseCases;
 
@@ -9,6 +10,9 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton<IClock, SystemClock>();
+        services.AddScoped<EnterHousehold>();
+        services.AddScoped<GetHousehold>();
+        services.AddScoped<ChangeHouseholdSettings>();
         services.AddScoped<SayHello>();
         services.AddScoped<ListGreetings>();
         services.AddScoped<RequestGreetingSync>();

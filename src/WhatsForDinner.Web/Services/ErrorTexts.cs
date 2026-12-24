@@ -1,5 +1,6 @@
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Greetings;
+using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Web.Services;
 
@@ -13,6 +14,10 @@ public static class ErrorTexts
         {
             DomainError.GreetingNameMissing => "Bitte gib einen Namen ein.",
             DomainError.GreetingNameTooLong => $"Ein Name hat höchstens {Greeting.MaxNameLength} Zeichen.",
+            DomainError.DishesPerWeekOutOfRange =>
+                $"Wähle 1 bis {HouseholdSettings.MaxDishesPerWeek} Gerichte pro Woche.",
+            DomainError.ServingsOutOfRange => $"Wähle 1 bis {HouseholdSettings.MaxServings} Portionen.",
+            DomainError.FewerProposalsThanDishes => "Wähle mindestens so viele Vorschläge wie Gerichte pro Woche.",
             _ => Unknown,
         }
         : Unknown;

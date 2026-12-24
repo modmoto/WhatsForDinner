@@ -134,6 +134,8 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 24 | The app opens the next week from Thursday | In time for the weekend shopping |
 | 25 | "May contain traces" does not filter, switchable | Would hide too much |
 | 26 | The UI addresses the user with "du", dates and numbers are formatted as `de-DE` | Private household app |
+| 27 | A household is created at the first request of a user who may use the app | Users without access leave no data |
+| 28 | Settings: 1-14 dishes per week, 1-8 servings, at least as many proposals as dishes | Keeps week and list sensible |
 
 ## Plan
 
@@ -250,6 +252,7 @@ Technical:
 - Files: `<volume>/recipes/<recipeId>/`, path configurable, also in `docker-compose.yml`. Room needed: up to 30 GB for
   PDF cards, main images about 3 GB, step images more (not measured).
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
+- The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 
 ## Findings

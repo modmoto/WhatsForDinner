@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddSingleton(options);
         services.AddSingleton<MongoContext>();
         services.AddScoped<IGreetingRepository, GreetingRepository>();
+        services.AddScoped<IHouseholdRepository, HouseholdRepository>();
         return services;
     }
 
