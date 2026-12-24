@@ -4,76 +4,87 @@
 
 <PageTitle>WhatsForDinner – Woche</PageTitle>
 
-<h1 class="wide">Woche</h1>
-
-<div class="week-bar">
-    @if (_weeks.Count > 1)
-    {
-        <nav class="segmented" aria-label="Woche wählen">
-            @for (var i = 0; i < _weeks.Count; i++)
-            {
-                var week = _weeks[i];
-                <a aria-current="@(week == _week ? "page" : null)"
-                   href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
-            }
-        </nav>
-    }
+<div class="page-head wide" @onkeydown="@(e => { if (e.Key == "Escape") _menu = Menu.None; })">
+    <h1>Woche</h1>
     @if (_plan is not null)
     {
-        <button type="button" class="secondary" aria-expanded="@(_showWishes ? "true" : "false")"
-                @onclick="() => _showWishes = !_showWishes">
-            Wünsche
+        <button type="button" class="secondary" title="Wünsche" aria-label="Wünsche, @_plan.Mix.Count gewählt"
+                aria-expanded="@Expanded(Menu.Wishes)" @onclick="() => Toggle(Menu.Wishes)">
+            <Icon Name="settings" />
             @if (_plan.Mix.Count > 0)
             {
                 <span class="count">@_plan.Mix.Count</span>
             }
         </button>
     }
+    @if (_weeks.Count > 0)
+    {
+        <button type="button" class="secondary" title="Rezepte als PDF" aria-label="Rezepte als PDF"
+                aria-expanded="@Expanded(Menu.Downloads)" @onclick="OpenDownloadsAsync">
+            <Icon Name="download" />
+        </button>
+    }
+
+    @if (_menu != Menu.None)
+    {
+        <div class="menu-backdrop" @onclick="@(() => _menu = Menu.None)"></div>
+    }
+    @if (_menu == Menu.Wishes && _plan is not null)
+    {
+        <section class="panel menu" aria-label="Wünsche">
+            <h2>Wünsche</h2>
+            <p class="muted">
+                @(_plan.HasOwnMix
+                    ? "Gilt nur für diese Woche."
+                    : "Die allgemeinen Wünsche des Haushalts. Eine Änderung gilt nur für diese Woche.")
+            </p>
+            @foreach (var wish in AllWishes)
+            {
+                var count = _plan.Mix.Count(w => w == wish);
+                <div class="counter">
+                    <span>@RecipeTexts.Wish(wish)</span>
+                    <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
+                            disabled="@(_busy || count == 0)" @onclick="@(() => RemoveWishAsync(wish))">−</button>
+                    <output>@count</output>
+                    <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
+                            disabled="@_busy" @onclick="@(() => AddWishAsync(wish))">+</button>
+                </div>
+            }
+            @if (_plan.HasOwnMix)
+            {
+                <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => ChangeMixAsync(null))">
+                    Allgemeine Wünsche verwenden
+                </button>
+            }
+        </section>
+    }
+    else if (_menu == Menu.Downloads)
+    {
+        <section class="panel menu" aria-label="Rezepte als PDF">
+            <h2>Rezepte als PDF</h2>
+            <p class="muted">Deckblatt und alle Rezepte in einer Datei, zum Drucken.</p>
+            @foreach (var booklet in _booklets)
+            {
+                <a class="button secondary" href="@booklet.Url" target="_blank" rel="noopener">@Label(booklet)</a>
+            }
+            @if (_weeks.Count == 1)
+            {
+                <p class="muted">Die nächste Woche gibt es ab Donnerstag.</p>
+            }
+        </section>
+    }
 </div>
 
-@if (_showWishes && _plan is not null)
+@if (_weeks.Count > 1)
 {
-    <div class="panel">
-        <p class="muted">
-            @(_plan.HasOwnMix
-                ? "Gilt nur für diese Woche."
-                : "Die allgemeinen Wünsche des Haushalts. Eine Änderung gilt nur für diese Woche.")
-        </p>
-        @foreach (var wish in AllWishes)
+    <nav class="segmented" aria-label="Woche wählen">
+        @for (var i = 0; i < _weeks.Count; i++)
         {
-            var count = _plan.Mix.Count(w => w == wish);
-            <div class="counter">
-                <span>@RecipeTexts.Wish(wish)</span>
-                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
-                        disabled="@(_busy || count == 0)" @onclick="@(() => RemoveWishAsync(wish))">−</button>
-                <output>@count</output>
-                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
-                        disabled="@_busy" @onclick="@(() => AddWishAsync(wish))">+</button>
-            </div>
+            var week = _weeks[i];
+            <a aria-current="@(week == _week ? "page" : null)"
+               href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
         }
-        @if (_plan.HasOwnMix)
-        {
-            <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => ChangeMixAsync(null))">
-                Allgemeine Wünsche verwenden
-            </button>
-        }
-    </div>
-}
-
-@if (_weeks.Count > 0)
-{
-    <details class="downloads" @ontoggle="LoadBookletsAsync">
-        <summary>Rezepte als PDF</summary>
-        <p class="muted">Deckblatt und alle Rezepte in einer Datei, zum Drucken.</p>
-        @foreach (var booklet in _booklets)
-        {
-            <a class="button secondary" href="@booklet.Url" target="_blank" rel="noopener">@Label(booklet)</a>
-        }
-        @if (_weeks.Count == 1)
-        {
-            <p class="muted">Die nächste Woche gibt es ab Donnerstag.</p>
-        }
-    </details>
+    </nav>
 }
 
 @if (_error is not null)
@@ -97,7 +108,6 @@
             }
         </p>
     }
-    <p><a class="button @(suggested > 0 ? "" : "secondary")" href="@SelectionUrl(plan)">Gerichte auswählen</a></p>
 
     @if (plan.UnfilledWishes.Count > 0)
     {
@@ -178,6 +188,8 @@ else if (!_failed)
 }
 
 @code {
+    private enum Menu { None, Wishes, Downloads }
+
     private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian", "ReducedCalories"];
 
     /// <summary>The ISO week number to show; null or not open: this week.</summary>
@@ -188,11 +200,25 @@ else if (!_failed)
     private WeekPlanDto? _plan;
     private IReadOnlyList<BookletDto> _booklets = [];
     private bool _busy;
-    private bool _showWishes;
+    private Menu _menu;
     private bool _failed;
     private string? _error;
 
-    protected override Task OnParametersSetAsync() => LoadAsync();
+    protected override Task OnParametersSetAsync()
+    {
+        _menu = Menu.None;
+        return LoadAsync();
+    }
+
+    private string Expanded(Menu menu) => _menu == menu ? "true" : "false";
+
+    private void Toggle(Menu menu) => _menu = _menu == menu ? Menu.None : menu;
+
+    private Task OpenDownloadsAsync()
+    {
+        Toggle(Menu.Downloads);
+        return _menu == Menu.Downloads ? LoadBookletsAsync() : Task.CompletedTask;
+    }
 
     private async Task LoadAsync()
     {

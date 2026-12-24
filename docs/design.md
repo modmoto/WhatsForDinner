@@ -298,6 +298,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 149 | A week counts as looked at for the whole household, per device no difference | One person picking the dishes is enough |
 | 150 | Reminders are Web Push with our own VAPID keys, sent by the sync process; the message carries codes, the service worker holds the German texts | No third service; texts stay in the UI (10) |
 | 151 | Only addresses of the push services of Apple, Google, Mozilla and Microsoft are accepted | The server posts to what the client sends |
+| 152 | Wishes (gear) and the PDF (download) of the week are icon buttons at the top right that open a menu (replaces the button of 136). The week has no button "Gerichte auswählen" any more: the way there is "Rezepte" in the navigation or a free place | The dishes should come first, not three rows of controls |
 
 ## Plan
 
