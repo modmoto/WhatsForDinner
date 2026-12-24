@@ -26,4 +26,7 @@ public sealed record SyncRun(DateTimeOffset StartedAt)
 
     /// <summary>Names of the first dishes or weeks that failed.</summary>
     public IReadOnlyList<string> Failed { get; init; } = [];
+
+    /// <summary>What went wrong, null if everything worked.</summary>
+    public string? Problem { get; init; }
 }

@@ -3,9 +3,9 @@
 @inject Session Session
 @inject AuthenticationStateProvider AuthState
 
-@* Main menu, only for someone who is signed in. *@
+@* Main menu, only for someone who may use the app. *@
 
-@if (_signedIn)
+@if (_mayUse)
 {
     <nav class="bottom-nav" aria-label="Hauptmenü">
         <NavLink href="" Match="NavLinkMatch.All"><Icon Name="week" /><span>Woche</span></NavLink>
@@ -17,18 +17,20 @@
 }
 
 @code {
-    private bool _signedIn;
+    private bool _mayUse;
 
     protected override async Task OnInitializedAsync()
     {
         AuthState.AuthenticationStateChanged += OnChanged;
         Session.SignedOut += OnSignedOut;
-        _signedIn = await Session.WasSignedInAsync(); // no flicker while the provider is asked
         await RefreshAsync();
     }
 
-    private async Task RefreshAsync() =>
-        _signedIn = await Session.UserAsync() is not null || await Session.WasSignedInAsync();
+    private async Task RefreshAsync()
+    {
+        var user = await Session.UserAsync();
+        _mayUse = user is not null && Roles.MayUse(user.IsInRole);
+    }
 
     private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
     {
@@ -39,7 +41,7 @@
 
     private void OnSignedOut() => _ = InvokeAsync(() =>
     {
-        _signedIn = false;
+        _mayUse = false;
         StateHasChanged();
     });
 

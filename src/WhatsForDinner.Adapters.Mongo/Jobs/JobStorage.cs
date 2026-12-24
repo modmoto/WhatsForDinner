@@ -25,21 +25,33 @@ internal static class MongoJobStorage
         });
 }
 
-/// <summary>Never retried by Hangfire: a run records its outcome itself, and the next one picks up where it ended.</summary>
+/// <summary>
+/// A run with a problem ends as a failed job, so the dashboard shows it. Never retried by Hangfire: a run records its
+/// outcome itself, and the next one picks up where it ended.
+/// </summary>
 public sealed class WeekMenuSyncJob(SyncWeekMenus sync)
 {
     public const string Id = "sync-week-menus";
 
     [AutomaticRetry(Attempts = 0)]
-    public Task RunAsync(CancellationToken ct) => sync.ExecuteAsync(ct);
+    public async Task RunAsync(CancellationToken ct)
+    {
+        if ((await sync.ExecuteAsync(ct)).Problem is { } problem) throw new SyncFailedException(problem);
+    }
 }
 
 /// <summary>One part of the archive sync; it enqueues the next one itself, so other jobs get their turn between.</summary>
 public sealed class ArchiveSyncJob(SyncArchive sync)
 {
     [AutomaticRetry(Attempts = 0)]
-    public Task RunAsync(Guid run, CancellationToken ct) => sync.ExecuteAsync(run, ct);
+    public async Task RunAsync(Guid run, CancellationToken ct)
+    {
+        if (await sync.ExecuteAsync(run, ct) is { } problem) throw new SyncFailedException(problem);
+    }
 }
+
+/// <summary>Carries what went wrong into the failed job.</summary>
+public sealed class SyncFailedException(string message) : Exception(message);
 
 /// <summary>Enqueues work for the sync process. The API process never runs jobs itself.</summary>
 internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue

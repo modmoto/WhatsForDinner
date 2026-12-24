@@ -22,27 +22,38 @@ public sealed class SyncArchive(
     public static readonly TimeSpan Slice = TimeSpan.FromMinutes(5);
     public const int FailuresInARow = 10;
     private const int Batch = 20;
+    private int _failed;
 
-    public async Task ExecuteAsync(Guid run, CancellationToken ct = default)
+    /// <summary>What went wrong in this part, null if everything worked.</summary>
+    public async Task<string?> ExecuteAsync(Guid run, CancellationToken ct = default)
     {
         var sync = await archive.LoadAsync(ct);
-        if (!IsCurrent(sync, run)) return;
+        if (!IsCurrent(sync, run)) return null;
+        _failed = 0;
         try
         {
             log.LogInformation("Archive sync started");
             if (await ReadAsync(sync, ct)) queue.RequestArchiveSync(run);
             var end = await archive.LoadAsync(ct);
             log.LogInformation("Archive sync part ended: {State}", end.State);
+            return end.State switch
+            {
+                ArchiveState.DiskFull => "Stopped: the disk of the files is almost full.",
+                ArchiveState.Failed => $"Stopped after {FailuresInARow} failures in a row.",
+                _ => _failed > 0 ? $"{_failed} recipe pages failed, see the log lines." : null,
+            };
         }
         catch (SourceRefusedException e)
         {
             log.LogWarning("Archive sync stopped: {Reason}", e.Message);
             await EndAsync(run, ArchiveState.Refused, ct);
+            return e.Message;
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
             log.LogError(e, "Archive sync stopped");
             await EndAsync(run, ArchiveState.Failed, ct);
+            return e.Message;
         }
     }
 
@@ -74,6 +85,7 @@ public sealed class SyncArchive(
                 if (IsDiskFull()) return await EndAsync(sync.Run, ArchiveState.DiskFull, ct);
 
                 var state = await TryReadAsync(page, ct);
+                if (state == ArchivePageState.Failed) _failed++;
                 await archive.SavePagesAsync([page with { State = state, ParserVersion = source.ParserVersion }], ct);
                 sync = sync with
                 {

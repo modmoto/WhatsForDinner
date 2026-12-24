@@ -162,6 +162,7 @@ public class SyncWeekMenusTests
 
         Assert.Single(Assert.Single(_recipes.All).Recipe.Content.Ingredients);
         Assert.Equal(["soup"], run.Failed);
+        Assert.Equal("1 failed: soup", run.Problem);
     }
 
     [Fact]
@@ -189,6 +190,7 @@ public class SyncWeekMenusTests
         var run = await SyncAsync();
 
         Assert.Equal((SyncState.Refused, 0), (run.State, run.Failures));
+        Assert.Equal("429", run.Problem);
         Assert.Equal(2, _source.Pages);
         Assert.Equal(run, _runs.Run);
     }

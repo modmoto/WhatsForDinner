@@ -40,17 +40,23 @@ public sealed class SyncWeekMenus(
         {
             await ReadWeeksAsync(ct);
             await ReadOutdatedAsync(ct);
-            _run = _run with { State = _run.Weeks > 0 ? SyncState.Done : SyncState.Failed };
+            _run = _run with
+            {
+                State = _run.Weeks > 0 ? SyncState.Done : SyncState.Failed,
+                Problem = _run.Failures > 0 ? $"{_run.Failures} failed: {string.Join(", ", _run.Failed)}"
+                    : _run.Weeks == 0 ? "No weekly menu found."
+                    : null,
+            };
         }
         catch (SourceRefusedException e)
         {
             log.LogWarning("Sync stopped: {Reason}", e.Message);
-            _run = _run with { State = SyncState.Refused };
+            _run = _run with { State = SyncState.Refused, Problem = e.Message };
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
             log.LogError(e, "Sync stopped");
-            _run = _run with { State = SyncState.Failed };
+            _run = _run with { State = SyncState.Failed, Problem = $"{e.Message} {e.InnerException?.Message}".TrimEnd() };
         }
 
         _run = _run with { FinishedAt = clock.Now };
