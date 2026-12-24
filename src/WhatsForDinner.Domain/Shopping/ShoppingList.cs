@@ -18,12 +18,6 @@ public sealed record ShoppingItem(
     public bool IsProbablyAtHome => IsStaple && !IsStockUp;
 }
 
-/// <summary>
-/// An open item with what the note does not hold of it yet. IsMore: the note has a line of it already, the amounts are
-/// the difference.
-/// </summary>
-public sealed record NoteLine(ShoppingItem Item, bool IsMore);
-
 /// <summary>What the dishes of a week need, each ingredient once, in the order one walks through the shop.</summary>
 public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
 {
@@ -45,39 +39,8 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
             .ThenBy(i => i.Name, StringComparer.InvariantCultureIgnoreCase),
     ]);
 
-    /// <summary>
-    /// What is still to be appended to the note. Sent: the amounts it got so far, by the key of the item. The note is
-    /// only appended to, so an amount that shrank or an item that left the list changes nothing.
-    /// </summary>
-    public IReadOnlyList<NoteLine> NotInNote(IReadOnlyDictionary<string, IReadOnlyList<Amount>> sent)
-    {
-        List<NoteLine> lines = [];
-        foreach (var item in Items.Where(i => i.Tick is null))
-        {
-            if (!sent.TryGetValue(item.Key, out var before))
-            {
-                lines.Add(new(item, false));
-                continue;
-            }
-
-            List<Amount> more = [.. item.Amounts.Select(a => Beyond(a, before)).OfType<Amount>()];
-            if (more.Count == 0) continue;
-            // the note has what the dishes need of it, packs to buy are no addition to that
-            lines.Add(item.IsStockUp ? new(item, false) : new(item with { Amounts = more }, true));
-        }
-
-        return lines;
-    }
-
     /// <summary>What to order in a shop: the open items without the staples that are probably at home.</summary>
     public IReadOnlyList<ShoppingItem> ToOrder => [.. Items.Where(i => i.Tick is null && !i.IsProbablyAtHome)];
-
-    /// <summary>What the note holds of an item after it got these amounts: per unit the most it ever got.</summary>
-    public static IReadOnlyList<Amount> HeldByNote(IEnumerable<Amount> before, IEnumerable<Amount> sent) =>
-    [
-        .. before.Concat(sent).Select(a => a.Converted).GroupBy(a => a.Unit)
-            .Select(g => new Amount(g.Max(a => a.Value), g.Key)),
-    ];
 
     /// <summary>What to remember for an item ticked now.</summary>
     public Tick TickFor(string key, TickState state)
@@ -161,16 +124,6 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
             .ThenBy(a => a.Unit.Code, StringComparer.Ordinal)
             .Select(a => a.Unit == Unit.Milliliter && onlySpoons ? InSpoons(a.Value) : ToBuy(a.Value, a.Unit)),
     ];
-
-    /// <summary>Null: the note has that much already.</summary>
-    private static Amount? Beyond(Amount needed, IReadOnlyList<Amount> before)
-    {
-        var converted = needed.Converted;
-        var value = converted.Value
-            - before.Select(a => a.Converted).Where(a => a.Unit == converted.Unit).Sum(a => a.Value);
-        if (value <= 0) return null;
-        return needed.Unit == converted.Unit ? new(value, needed.Unit) : InSpoons(value);
-    }
 
     /// <summary>A unit we do not know may be divisible, so its amount stays as it is.</summary>
     private static Amount ToBuy(decimal value, Unit unit) => new(unit.IsKnown ? RoundedUp(value) : value, unit);

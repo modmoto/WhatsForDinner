@@ -57,7 +57,6 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IWeekMenuRepository, OneMenu>()
             .AddSingleton<IRecipeRepository, OneRecipe>()
             .AddSingleton<IShoppingTickRepository, Ticks>()
-            .AddSingleton<ISentNoteLineRepository, SentLines>()
             .AddSingleton<IRecipeRecordRepository, Records>()
             .AddSingleton<IPantryRepository, PantryItems>()
             .AddRewe()
@@ -164,25 +163,6 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         Assert.Equal("Karotte: 2 Stück", ticked.Text);
 
         Assert.Null((await TickAsync(url, list.Items[1].Key, null)).Items[1].Tick);
-    }
-
-    [Fact]
-    public async Task What_was_handed_to_the_note_is_not_offered_again()
-    {
-        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
-        var url = $"api/weeks/{week.Year}/{week.Week}/shopping-list";
-        var list = await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct);
-        Assert.Equal("Karotte: 2 Stück\nDrachenfrucht/Mondkraut: 1 Stück\nSalz", list!.Note!.NewText);
-        Assert.Equal(list.Note.NewText, list.Note.AllText);
-        Assert.False(list.Note.HasSent);
-
-        var response = await _http.PostAsJsonAsync($"{url}/note-sent", new NoteSentDto(list.Note.Open), Ct);
-        response.EnsureSuccessStatusCode();
-
-        var after = await response.Content.ReadFromJsonAsync<ShoppingListDto>(Ct);
-        Assert.Equal("", after!.Note!.NewText);
-        Assert.True(after.Note.HasSent);
-        Assert.Equal(list.Text, after.Text);
     }
 
     [Fact]
@@ -397,22 +377,6 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         public Task RemoveAsync(Guid householdId, IsoWeek week, string key, CancellationToken ct = default)
         {
             _ticks.Remove(key);
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class SentLines : ISentNoteLineRepository
-    {
-        private readonly Dictionary<string, IReadOnlyList<Amount>> _lines = [];
-
-        public Task<IReadOnlyDictionary<string, IReadOnlyList<Amount>>> ListAsync(
-            Guid householdId, IsoWeek week, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<Amount>>>(_lines);
-
-        public Task SaveAsync(Guid householdId, IsoWeek week,
-            IReadOnlyDictionary<string, IReadOnlyList<Amount>> lines, CancellationToken ct = default)
-        {
-            foreach (var (key, amounts) in lines) _lines[key] = amounts;
             return Task.CompletedTask;
         }
     }

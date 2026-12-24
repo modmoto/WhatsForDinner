@@ -47,13 +47,6 @@
     else
     {
         <section class="panel" aria-label="Liste senden">
-            <div class="row actions">
-                <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Note?.NewText"
-                        disabled="@(NoteDisabled || list.Note?.NewText.Length is null or 0)"
-                        @onclick="SendToNoteAsync">
-                    In Apple Notizen
-                </button>
-            </div>
             @if (list.Basket is { } basket)
             {
                 <form class="row actions" method="post" action="@basket.Action" target="_blank" rel="noopener">
@@ -73,32 +66,6 @@
                     Teilen
                 </button>
             </div>
-            @if (list.Note is { HasSent: true } && list.Text.Length > 0)
-            {
-                if (list.Note.NewText.Length == 0)
-                {
-                    <p class="muted">Alles ist schon an die Notiz gesendet.</p>
-                }
-                if (_confirmAll)
-                {
-                    <p class="hint">Alle offenen Zeilen nochmal senden? Was schon in der Notiz steht, steht dann doppelt da.</p>
-                    <div class="row actions">
-                        <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Note.AllText"
-                                disabled="@NoteDisabled" @onclick="SendToNoteAsync">
-                            Ja, nochmal senden
-                        </button>
-                        <button type="button" class="secondary" @onclick="() => _confirmAll = false">Abbrechen</button>
-                    </div>
-                }
-                else
-                {
-                    <div class="row actions">
-                        <button type="button" class="quiet" disabled="@NoteDisabled" @onclick="() => _confirmAll = true">
-                            Alles nochmal senden
-                        </button>
-                    </div>
-                }
-            }
             <p class="muted" role="status" data-action-status></p>
         </section>
         if (list.Text.Length == 0)
@@ -135,7 +102,6 @@
 
     if (list.Items.Count > 0 || list.Staples.Count > 0)
     {
-        <NoteSetup />
         <ReweHelp />
     }
 }
@@ -159,9 +125,6 @@ else if (!_failed)
     private bool _busy;
     private bool _failed;
     private string? _error;
-    private bool _confirmAll;
-
-    private bool NoteDisabled => _busy || _savedAt is not null;
 
     protected override Task OnParametersSetAsync() => LoadAsync();
 
@@ -190,7 +153,6 @@ else if (!_failed)
         var week = _weeks.FirstOrDefault(w => w.Week == WeekNumber)
             ?? (_weeksKnown ? _weeks.FirstOrDefault() : _saved.FirstOrDefault()?.Week);
         if (week == _week && _list is not null) return;
-        if (week != _week) _confirmAll = false;
         _week = week;
         var saved = _saved.FirstOrDefault(l => l.Week == week);
         (_list, _savedAt) = (saved?.List, saved?.At);
@@ -219,29 +181,6 @@ else if (!_failed)
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
-        finally { _busy = false; }
-    }
-
-    /// <summary>The click itself calls the shortcut (js/device.js); this only remembers what was handed over.</summary>
-    private async Task SendToNoteAsync()
-    {
-        if (NoteDisabled || _week is not { } week || _list?.Note is not { } note) return;
-        (_busy, _failed, _error, _confirmAll) = (true, false, null, false);
-        try
-        {
-            var saved = await Api.NoteSentAsync(week, note.Open);
-            if (saved.Value is null) _error = ErrorTexts.For(saved.Error);
-            else
-            {
-                await Cache.SaveAsync(saved.Value);
-                if (week == _week) _list = saved.Value;
-            }
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
-        {
-            _error = "Keine Verbindung: Die App hat sich nicht gemerkt, was gesendet wurde. " +
-                "Beim nächsten Senden kommen diese Zeilen nochmal.";
-        }
         finally { _busy = false; }
     }
 

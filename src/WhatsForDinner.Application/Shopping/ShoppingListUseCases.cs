@@ -7,16 +7,11 @@ using WhatsForDinner.Domain.Shopping;
 
 namespace WhatsForDinner.Application.Shopping;
 
-/// <summary>Sent: what the note got of this week, by the key of the item.</summary>
-public sealed record ShoppingListView(
-    IsoWeek Week, bool IsOver, ShoppingList List, IReadOnlyDictionary<string, IReadOnlyList<Amount>> Sent)
-{
-    public IReadOnlyList<NoteLine> NotInNote => List.NotInNote(Sent);
-}
+public sealed record ShoppingListView(IsoWeek Week, bool IsOver, ShoppingList List);
 
-/// <summary>Calculated from the plan each time; only the ticks and what went to the note are stored.</summary>
+/// <summary>Calculated from the plan each time; only the ticks are stored.</summary>
 public sealed class GetShoppingList(
-    GetWeekPlan plans, LoadPantry pantry, IShoppingTickRepository ticks, ISentNoteLineRepository sent)
+    GetWeekPlan plans, LoadPantry pantry, IShoppingTickRepository ticks)
 {
     /// <summary>Null: a week that is over and was never planned.</summary>
     public async Task<ShoppingListView?> ExecuteAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
@@ -28,8 +23,7 @@ public sealed class GetShoppingList(
         // what was at home before a week that is over is not known any more
         var atHome = plan.IsOver ? [] : household.Stocks.ToDictionary(s => s.Ingredient.Id, s => s.Before(week));
         return new ShoppingListView(week, plan.IsOver, ShoppingList.For(needed, household.Catalogue, atHome,
-            await ticks.ListAsync(householdId, week, ct)),
-            await sent.ListAsync(householdId, week, ct));
+            await ticks.ListAsync(householdId, week, ct)));
     }
 }
 
@@ -79,27 +73,6 @@ public sealed class TickShoppingItem(
         }
 
         await pantry.KeepAsync(stock.Item, ct);
-    }
-}
-
-/// <summary>Remembers what was handed to the note; whether it arrived there cannot be known.</summary>
-public sealed class MarkSentToNote(
-    GetShoppingList get, ISentNoteLineRepository sent, IWeekPlanRepository plans)
-{
-    /// <summary>Lines: the amounts by item key. Null for a week that is over and was never planned.</summary>
-    public async Task<ShoppingListView?> ExecuteAsync(Guid householdId, IsoWeek week,
-        IReadOnlyDictionary<string, IReadOnlyList<Amount>> lines, CancellationToken ct = default)
-    {
-        if (await get.ExecuteAsync(householdId, week, ct) is not { } view) return null;
-        if (lines.Count == 0) return view;
-        // what stands in the note will be bought, so a new menu must not swap the dishes
-        if (!view.IsOver) await plans.ChooseDishesAsync(householdId, week, ct);
-        var held = lines.ToDictionary(l => l.Key,
-            l => ShoppingList.HeldByNote(view.Sent.GetValueOrDefault(l.Key, []), l.Value));
-        await sent.SaveAsync(householdId, week, held, ct);
-        var all = new Dictionary<string, IReadOnlyList<Amount>>(view.Sent);
-        foreach (var (key, amounts) in held) all[key] = amounts;
-        return view with { Sent = all };
     }
 }
 

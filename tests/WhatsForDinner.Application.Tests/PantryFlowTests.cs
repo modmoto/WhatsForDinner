@@ -35,7 +35,7 @@ public class PantryFlowTests
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 
-    private GetShoppingList List => new(Plan, Load, _ticks, new InMemorySentNoteLineRepository());
+    private GetShoppingList List => new(Plan, Load, _ticks);
 
     private TickShoppingItem Tick => new(List, _ticks, _plans, Load, _pantry, _clock);
 
