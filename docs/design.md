@@ -2,18 +2,106 @@
 
 ## Purpose
 
-Helps a household decide what to cook for dinner.
+Rebuilds the HelloFresh experience for a household, without the box: the app proposes dishes every week, the household
+picks, the app turns the picks into a shopping list.
 
-## Target workflow
+## Features
 
-1. The app suggests dishes.
-2. The user picks 2-3 dishes.
-3. The app compares what their ingredients cost at REWE, Aldi Süd and Edeka.
-4. "Order at REWE" leads to a filled REWE basket.
+**Week**
+- Each week holds N dishes (setting, default 3). If nobody does anything, the app has already picked them.
+- About 30 varied proposals with picture to swap from, sensibly sorted. Weekly only, no other interval.
+- Mix: wishes such as one meat, one fish, one reduced-calorie dish. Set in general, can be changed for one week.
+- Badges: new recipe, never cooked, liked last time (4-5 stars).
+
+**Recipes**
+- Browse all recipes by category (pasta, pumpkin, Chinese, ...), search, favorites.
+- Rating of 1-5 stars, one per recipe and household.
+- Own recipes with photo; they are proposed now and then.
+
+**Profile** (of the household)
+- Diet (vegetarian, vegan), allergies and intolerances, ingredients never to eat. They filter proposals and browsing.
+
+**Shopping**
+- One list per week, sorted by aisle, amounts merged across dishes (100 g + 100 g rice = 200 g), pantry considered.
+- Copy as text. Later: append to a shared Apple note, filled REWE basket, price comparison.
+
+**Pantry**
+- What is at home, with amount. Maintained in the pantry or ticked off from a recipe or the list.
+- Staples: a dish needs 3 ml pumpkin seed oil, the shop sells 200 ml. The bottle is bought once, the app estimates how
+  long it lasts and asks a bit early "still there?". The household can also mark it as empty.
+
+**Household**
+- Invite and remove people. Everyone sees and may change everything.
+
+## Domain model
+
+Code and docs use the English term, the UI the German one.
+
+| Context | Aggregate | UI term | Holds |
+|---|---|---|---|
+| Recipes | `Recipe` | Rezept | Name, picture, steps, ingredients per serving count, allergens, categories, source (HelloFresh or household) |
+| Recipes | `Ingredient` | Zutat | Name, aliases, aisle, kind (meat, fish, other animal, plant), staple yes/no, usual pack size, substitute |
+| Households | `Household` | Haushalt | Members, invitations, settings (dishes per week, servings, mix), diet profile |
+| Households | `RecipeRecord` | – | Per household and recipe: rating, favorite, times cooked, last cooked |
+| Planning | `WeekPlan` | Woche | Per household and ISO week: proposals, picked dishes with servings, mix of this week |
+| Shopping | `ShoppingList` | Einkaufsliste | Calculated from week and pantry; only ticks are stored |
+| Pantry | `PantryItem` | Vorrat | Per household and ingredient: remaining amount, pack size, last confirmed |
+
+A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for several dishes. Its price later counts as
+"stock-up" (UI: Vorratskauf), separate from the cost of the week.
+
+### Rules
+
+**Diet profile**
+- A filtered recipe is never proposed; browsing hides it.
+- Vegetarian/vegan: from the recipe's tag, otherwise from the kinds of all its ingredients. Unknown ingredient = not
+  suitable.
+- Allergens come from the source. No allergen data = filtered as soon as the household has set an allergy. "May contain
+  traces" only filters if switched on.
+- The UI says that products from the shop can contain other allergens than HelloFresh's.
+
+**Proposals**
+1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2.
+2. Score: in HelloFresh's menu of that week, favorite, rated 4-5, own recipe not proposed for weeks, uses staples at
+   home; minus if cooked in the last six weeks.
+3. Fill the mix wishes first, then the rest by score. Limit dishes per main ingredient and cuisine, never the same name
+   twice. A wish nobody can fill becomes a normal dish, the UI says so.
+4. The first N are picked. Proposals are stored, so the page does not change on reload.
+
+**Week**
+- Created when it is opened for the first time; no deadline, the plan can always be changed.
+- When a week is over, its dishes count as cooked unless marked as skipped.
+
+**Shopping list**
+- Amounts are merged per `Ingredient`, not per source name. g and ml are summed, 1 tbsp = 15 ml, 1 tsp = 5 ml. Units
+  that do not convert stay side by side ("carrots: 2 pcs + 200 g"), nothing is guessed. Pieces are rounded up.
+- "Oregano/Minze" is split into two ingredients. HelloFresh spice mixes get a substitute from the shop.
+- Water never appears. Salt, pepper and oil are staples.
+
+**Pantry**
+- Dishes of a week over are subtracted, planned dishes are reserved. Ticking a staple as bought adds its pack.
+- The estimate subtracts 20 % more than the recipe says. The app asks "still there?" when the rest does not cover the
+  planned dishes or falls below a quarter of the pack.
+
+**Household**
+- Created at the first sign-in. Invitation: link, one use, valid for 7 days. Whoever joins leaves the old household;
+  whoever is removed gets a new empty one.
 
 ## Architecture
 
-Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
+Hexagonal (ports & adapters). UI is replaceable, the API is the only interface. One folder per context in `Domain` and
+`Application`. Every request works on the household of the signed-in user (claim `sub`); the client never sends a
+household id.
+
+| Port | Adapter | Purpose |
+|---|---|---|
+| `IRecipeSource` | `Adapters.HelloFresh` | Weekly menus, recipe list, recipe data, files |
+| `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
+| `IRecipeRepository`, `IIngredientRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
+| `IBasketHandover` | `Adapters.Rewe` | Builds the form that the browser sends to REWE |
+| `IPriceSource` (later) | one adapter per shop | Prices |
+
+Copying and the call of the Apple shortcut happen in `Web`; the text comes from the API.
 
 ## Decisions
 
@@ -23,26 +111,208 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 | 2 | MongoDB for data and Hangfire jobs | One database to run and back up |
 | 3 | Separate sync process, same container | Slow or failing syncs do not affect the API |
 | 4 | Sign-in with the shared identity provider, role `admin-whats-for-dinner` | One account for all apps, no passwords stored here |
-| 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees "You are not a premium user yet. Please contact Moto." | Closed beta, access is granted per user at the identity provider |
-| 6 | Recipes come from hellofresh.de: the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
+| 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees a notice whom to contact | Closed beta, access is granted per user at the identity provider |
+| 6 | Recipes come from hellofresh.de: the public weekly menus and the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
 | 7 | Recipe data and file paths in MongoDB, images and PDF cards as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
 | 8 | The HelloFresh sync downloads everything, including all PDF cards and images; the app never links to HelloFresh | Everything is available locally |
+| 9 | UI texts are German, directly in the `.razor` files; code, routes, docs and domain terms stay English | Recipes and users are German; one language needs no translation layer |
+| 10 | The domain reports errors as codes, `Web` holds the German texts | Keeps UI texts out of the domain |
+| 11 | One rating per recipe and household | Simple; the household agrees on a number |
+| 12 | Last write wins, no concurrency checks | Few users, low volume |
+| 13 | All data belongs to the household, never to a person | Everyone works on the same data |
+| 14 | Weekly menus are synced first, the archive of about 12,300 recipes later | About 100 current, complete dishes per week in minutes instead of days |
+| 15 | Own `Ingredient` catalogue; names are assigned once from a seed file, unknown names show up in the admin page | Merging, aisles, diet, pantry and shop search all need it |
+| 16 | The shopping list is calculated, not stored | It cannot get out of step with week and pantry |
+| 17 | Data goes to Apple Notes one way and is only appended | The household's own entries are never overwritten |
+| 18 | Test fixtures hold made-up recipes in HelloFresh's format | No copied content in the repo |
 
-## HelloFresh source (checked 2026-12-23, small sample)
+## Plan
 
-- List: `https://www.hellofresh.de/sitemap_recipe_pages.xml`, about 13,200 URLs with `lastmod`. `/recipes/market/`
-  pages in the sample had no recipe data.
-- Recipe page: JSON in `<script id="__NEXT_DATA__">` (the object with `ingredients` and `cardLink`), also
-  `application/ld+json` of type `Recipe`. Unofficial, the format can change at any time.
-- Content: name, headline, description, main image, ingredients with amounts per yield (mostly 2, 3 and 4 persons),
-  ingredient images, allergens, steps (mostly with images), nutrition, times, difficulty, cuisine, tags, utensils,
-  rating. In the embedded JSON `prepTime` was longer than `totalTime`.
-- PDF card: `cardLink`, `https://www.hellofresh.de/recipecards/card/<id>-de-DE.pdf`, 2.4 MB in the one checked.
+Models: always the latest version. **Opus** for rules that everything rests on or where mistakes hurt, **Sonnet** for
+normal features, **Haiku** for small or mechanical work. Each task is one commit with tests.
+
+Start with M0 and M1: every other feature needs a household and real recipes, and real data shows early whether amounts
+can be merged. M0 to M3 are the MVP.
+
+### M0 Foundation
+
+| Task | Content | Model |
+|---|---|---|
+| 0.1 | German UI texts, `lang="de"`, error codes instead of texts in the domain | Sonnet |
+| 0.2 | App shell with bottom navigation: Woche, Rezepte, Einkauf, Vorrat, Profil | Haiku |
+| 0.3 | `Household`, created at the first sign-in; all endpoints scoped to it | Sonnet |
+
+### M1 Recipes
+
+| Task | Content | Model |
+|---|---|---|
+| 1.1 | `Recipe`, amounts, units, scaling to servings | Opus |
+| 1.2 | `IRecipeFiles`: volume, configuration, signed links | Sonnet |
+| 1.3 | `Adapters.HelloFresh`: parse weekly menu and recipe page | Sonnet |
+| 1.4 | Sync job for weekly menus: throttled, resumable, only changes; replaces the Hello World example | Sonnet |
+| 1.5 | `Ingredient` catalogue: aliases, splitting, unknown names in the admin page | Opus |
+| 1.6 | Classify the synced ingredient names into the seed file; spot check by Sonnet | Haiku |
+| 1.7 | Recipe list and recipe page | Sonnet |
+
+Done when the current menu is browsable on a phone.
+
+### M2 Week
+
+| Task | Content | Model |
+|---|---|---|
+| 2.1 | Diet profile and filter | Opus |
+| 2.2 | Profile page | Haiku |
+| 2.3 | Proposals: score, mix, variety | Opus |
+| 2.4 | `WeekPlan`: use cases, storage, endpoints | Sonnet |
+| 2.5 | Week page: picked dishes, swap, mix of this week | Sonnet |
+
+Done when an untouched week shows N suitable dishes.
+
+### M3 Shopping list (MVP)
+
+| Task | Content | Model |
+|---|---|---|
+| 3.1 | Merge amounts, round, substitutes | Opus |
+| 3.2 | List page by aisle, tick "bought" and "have it" | Sonnet |
+| 3.3 | Copy button and share button | Haiku |
+| 3.4 | Last list readable without a connection | Sonnet |
+
+Done when the household has shopped one real week with it.
+
+### M4 Handover
+
+| Task | Content | Model |
+|---|---|---|
+| 4.1 | Test the Apple shortcut with a shared note on iPhone and Mac (needs the user) | Sonnet |
+| 4.2 | Button for Apple Notes with setup help; sends only lines not sent yet. Dropped if 4.1 fails | Sonnet |
+| 4.3 | Test the REWE form with a whole week, signed in, on a phone; check the terms of use | Opus |
+| 4.4 | REWE button | Sonnet |
+
+### M5 Household and feedback
+
+| Task | Content | Model |
+|---|---|---|
+| 5.1 | Invite, join, remove | Sonnet |
+| 5.2 | Rating, favorites, cooked and skipped (`RecipeRecord`) | Sonnet |
+| 5.3 | Badges | Haiku |
+
+### M6 Pantry
+
+| Task | Content | Model |
+|---|---|---|
+| 6.1 | `PantryItem`: estimate, reserve, consume, "still there?" | Opus |
+| 6.2 | Close past weeks, consider the pantry in the list | Sonnet |
+| 6.3 | Pantry page, tick off from a recipe | Sonnet |
+
+### M7 More recipes
+
+| Task | Content | Model |
+|---|---|---|
+| 7.1 | Archive sync, runs for days in the background | Sonnet |
+| 7.2 | Browse by category, search | Sonnet |
+| 7.3 | Own recipes with photo | Sonnet |
+
+### M8 Design
+
+| Task | Content | Model |
+|---|---|---|
+| 8.1 | Look: healthy, tasty, tidy, large pictures, mobile first; own icons | Opus |
+| 8.2 | Apply it to all pages | Sonnet |
+
+Can move to any place after M3, the UI holds no logic.
+
+### M9 Prices
+
+| Task | Content | Model |
+|---|---|---|
+| 9.1 | Decide how to get prices | Opus |
+| 9.2 | REWE, then Aldi Süd, then Edeka, one task each | Sonnet |
+| 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
+
+## Open points
+
+For the user, with the recommended answer:
+
+1. May the HelloFresh sync be built and started, weekly menus first? Yes.
+2. One rating per recipe and household? Yes (latest statement; the first idea was one per person plus average).
+3. Do invited people, children included, need the premium role? Yes, the admin grants it once.
+4. How many servings by default? HelloFresh has amounts for 2, 3 and 4. Recommended: 2, changeable per dish.
+5. Do dishes count as cooked when the week is over? Yes, otherwise the pantry needs a tap after every meal.
+6. From which day does the app open the next week? Thursday, in time for the weekend shopping.
+7. Do traces count for allergies? No, with a switch.
+8. Which iOS version do the household's iPhones have? 27 can add to a section of a note, 26 only at its end.
+
+Technical:
+
+- How to get REWE and Aldi prices: in the user's browser, for example with an extension. Blocks against server requests
+  are not circumvented.
+- An `<img>` sends no token, so the API hands out short-lived signed links to the files.
+- Files: `<volume>/recipes/<recipeId>/`, path configurable, also in `docker-compose.yml`. Room needed: up to 30 GB for
+  PDF cards, main images about 3 GB, step images more (not measured).
+- HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
+- Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
+
+## Findings
+
+### HelloFresh menu and categories (checked 2026-12-24, public pages, not signed in)
+
+- Weekly menu: `https://www.hellofresh.de/menus/<year>-W<week>`, data in `__NEXT_DATA__` (`courses`).
+
+  | Week | 2026-W45 | W49 | W52 | W53 | 2027-W01 | W02 | W04 |
+  |---|---|---|---|---|---|---|---|
+  | Dishes | 89 | 100 | 74 | 94 | 94 | 106 | 107 |
+
+  HelloFresh advertises "over 30". Our 30 proposals are a selection, "show more" leads to browsing.
+- W53: 94 different dishes, 15 tagged vegetarian, 5 vegan. A vegan household needs the archive soon.
+- Only 14 of these 94 are in the recipe sitemap. The three others checked had a complete recipe page with PDF card.
+- Tags: diet, "Family", "High Protein", "Low Carb", "Kalorien im Blick" (reduced calories), "Schnell", "Neu",
+  "One-Pot-Gericht", dish type (`pasta-noodles`, `soup-stew`, `dinner-bowls`, `handhelds`). None for meat or fish;
+  this has to come from the ingredients.
+- Browsing (`/recipes`): 55 collections in one flat list. By diet (vegetarian, vegan, low carb, gluten-free, ...), dish
+  (pasta, soup, burger, pizza, salad, ...), cuisine (about 25), main ingredient (meat, fish, tofu, pumpkin, cheese),
+  appliance and occasion. Below some of them one level by ingredient, e.g. `fleisch-rezepte/hackfleisch`.
+- Many recipe pages carry their collections (`recipeCollectionTags`; 9 of 14 archive pages). Rules on ingredients and
+  cuisine fill the gaps.
+- Not checked: order of the dishes for a customer, menu after signing in.
+
+### HelloFresh recipes (checked 2026-12-23 and 2026-12-24, small samples)
+
+- List: `https://www.hellofresh.de/sitemap_recipe_pages.xml`, about 13,200 URLs with `lastmod`, about 12,300 without
+  `/recipes/market/` (no recipe data in the sample). About 10,200 different names: many variants of one dish.
+- Recipe page: JSON in `<script id="__NEXT_DATA__">` (`props.pageProps.ssrPayload.recipe`), also `application/ld+json`
+  of type `Recipe`. Unofficial, the format can change at any time.
+- Content: name, headline, description, main image, ingredients with amounts per yield (mostly 2, 3 and 4 persons, old
+  ones only 2), ingredient images, allergens, steps (mostly with images), nutrition, times, difficulty, cuisine, tags,
+  utensils, rating. In the embedded JSON `prepTime` was longer than `totalTime`.
+- Ingredients: `shipped: false` marks what HelloFresh expects at home (oil, salt, sugar, water, but also butter and
+  honey). Units: g, ml, Stück, Esslöffel, Teelöffel, Packung, Zweig, "nach Geschmack" (amount 0).
+- Allergens: the flag `tracesOf` separates traces.
+- Quality of 14 random archive pages: 7 without PDF card, 1 without ingredients and steps, some without tags.
+- PDF card: `cardLink`, `https://www.hellofresh.de/recipecards/card/<id>-de-DE.pdf` (other names occur), 2.4 MB in the
+  one checked.
 - Images: `https://img.hellofresh.com/f_auto,q_auto,w_<width>/hellofresh_s3<imagePath>`, about 215 KB at width 1200.
-- `robots.txt` does not block recipe pages. A keyword search of the terms (`/about/agb`) found no scraping clause.
-  Texts and photos are protected by copyright; showing them to other users is a legal risk.
+- At one request per second a weekly menu takes about 15 minutes, all archive pages 3.5 hours, with all files more than
+  a day (estimate).
+- `robots.txt` blocks neither recipe nor menu pages. A keyword search of the terms (`/about/agb`) found no scraping
+  clause.
 
-## REWE basket (checked 2026-12-23, as a guest, one recipe)
+### Apple Notes (checked 2026-12-24)
+
+There is no web interface to Notes. Ways from the app into a shared note, simplest first:
+
+| Way | Verified | Not verified |
+|---|---|---|
+| Copy and paste | – | – |
+| Share button (`navigator.share`), then Notes, then an existing note | Apple documents saving shared files to an existing note | With text from a PWA, into a shared note |
+| Shortcut called with `shortcuts://run-shortcut?name=…&input=text&text=…` | Apple documents the call. Notes on macOS 26.7 has the actions "Append to Note", "Append Markdown to Note" and "Append Checklist Item", all at the end of the note. A shortcut can be installed from an iCloud link | Call from the installed PWA, shared note, whether Markdown becomes a checklist, the way back to the app |
+
+- From iOS 27 on "Append Text to Note" can write to a section of a note and understands Markdown (Apple's release
+  notes, not tested). An own section would keep our lines apart from the household's.
+- All of them only add, so entries of the household stay untouched. The app cannot read the note: it does not see what
+  was ticked, and sending twice adds lines twice. Therefore 4.2 sends only new lines.
+- Conclusion: worth a short test (4.1) before REWE. Each device needs the shortcut installed once.
+
+### REWE basket (checked 2026-12-23, as a guest, one recipe)
 
 - REWE's recipe pages send a form `POST https://www.rewe.de/api/recipes/mapping?servings=<n>` with the field `data` =
   the schema.org `Recipe` as JSON. It also worked when sent from hellofresh.de with HelloFresh's `Recipe`.
@@ -53,20 +323,14 @@ Hexagonal (ports & adapters). UI is replaceable, the API is the only interface.
 - After the cross-site POST the shop asked for the postcode again; a reload of the result page showed the products.
 - A plain server `POST` to the mapping worked (302 to the result page), a plain request to the product search got 403.
   The result page fetched without a chosen market holds no prices; choosing a market from the server is not tested.
-- Filling the user's basket has to happen in the user's browser. Undocumented, can change at any
-  time; REWE's terms of use are not checked. Not tested with a signed-in account or on a phone.
+- Filling the user's basket has to happen in the user's browser. Undocumented, can change at any time; REWE's terms of
+  use are not checked. Not tested with a signed-in account or on a phone.
+- Idea for 4.3: send the merged list of the week as one `Recipe`, with the names of our `Ingredient` catalogue.
 
-## Other online shops (web search 2026-12-23, not tested)
-
-- Picnic: delivers in parts of Germany, only unofficial app API (needs the user's Picnic account).
-- Knuspr: Munich, Frankfurt, Berlin; only community clients on a reverse engineered API.
-- Edeka: no nationwide fresh delivery, each market decides; app "EDEKA Abhol- & Lieferservice".
-- Aldi: only Aldi Süd ("meinALDI"), a test around the western Ruhr area and Lower Rhine; none from Aldi Nord.
-
-## Price sources in the household's area (checked 2026-12-24)
+### Price sources in the household's area (checked 2026-12-24)
 
 Goal: a shopping list with the prices at REWE (online and in store), Edeka and Aldi Süd, and what an online order at
-REWE would cost.
+REWE would cost. One port, one adapter per shop, own table ingredient -> shop product.
 
 - REWE: delivery and pickup offered. Online prices per market; a plain server request gets 403. Whether shelf prices
   in the store are the same is not checked.
@@ -77,22 +341,9 @@ REWE would cost.
   request, `robots.txt` asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the
   same is not checked.
 
-## Open points
+### Other online shops (web search 2026-12-23, not tested)
 
-- How to get REWE and Aldi prices (not decided): in the user's browser, for example with an extension. Blocks against
-  server requests are not circumvented.
-
-- Compare basket prices across shops (idea): one port per shop, own table ingredient -> shop product. Which shops
-  depends on the household's location.
-
-- REWE basket button on the recipe page (not decided, not built).
-
-- HelloFresh sync (not built yet): adapter `Adapters.HelloFresh`, at most one request per second (first run about
-  4 hours), later runs only load changed recipes.
-- Recipe files: port `IRecipeFiles`, volume path configurable (also in `docker-compose.yml`), layout
-  `<volume>/recipes/<recipeId>/`. An `<img>` sends no token, so the API hands out short-lived signed links.
-- The volume needs room for all PDF cards (up to about 30 GB) plus images.
-
-
-- Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`).
-- Remove the Hello World example (greetings, `FakeGreetingSource`) with the first real feature.
+- Picnic: delivers in parts of Germany, only unofficial app API (needs the user's Picnic account).
+- Knuspr: Munich, Frankfurt, Berlin; only community clients on a reverse engineered API.
+- Edeka: no nationwide fresh delivery, each market decides; app "EDEKA Abhol- & Lieferservice".
+- Aldi: only Aldi Süd ("meinALDI"), a test around the western Ruhr area and Lower Rhine; none from Aldi Nord.

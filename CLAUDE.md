@@ -6,8 +6,8 @@ Design, decisions and open points: [docs/design.md](docs/design.md). Running and
 
 ## Working style (requested by the user)
 
-- Talk to the user in German, short and concise, no AI fluff. Everything written in the repo (routes, code, comments,
-  UI texts, docs, domain terms) is in English.
+- Talk to the user in German, short and concise, no AI fluff. UI texts are German. Everything else in the repo (routes,
+  code, comments, docs, domain terms) is in English.
 - Few comments in code: only a short comment above a type or function whose name does not say enough, none inside
   function bodies unless the reason cannot be seen from the code.
 - Strict DDD + hexagonal: logic only in domain/application, UI replaceable, UI without its own logic.
