@@ -13,7 +13,7 @@ public class IngredientAllergenTests
             "kokos|hafer|mandel|soja|reismilch|erdnussbutter|butterbohne|butternuss|leberkäse|vegan|pflanzlich"),
         (Allergen.Eggs, @"\beier|\bei\b|eigelb|mayo", "eiertomate|vegan"),
         (Allergen.Gluten, "weizen|dinkel|gerste|mehl|brot|brötchen|semmel|panko|nudel|pasta|spaghetti|fusilli|fettuccine|rigatoni|penne|tortellini|lasagne|spätzle|couscous|bulgur|tortilla|buns|blätterteig|flammkuchen",
-            "mehlig|mandelmehl|maismehl|reismehl|kichererbsenmehl|kartoffelmehl|buchweizen|glasnudel|reisnudel|mais-?tortilla|glutenfrei"),
+            "mehlig|mandelmehl|maismehl|reismehl|kichererbsenmehl|kartoffelmehl|buchweizen|glasnudel|reisnudel|konjak|mais-?tortilla|glutenfrei"),
         (Allergen.Soy, "soja|tofu|miso", null),
         (Allergen.Mustard, "senf", null),
         (Allergen.Celery, "sellerie|brühe|brühpulver|brühwürfel|bouillon", null),
