@@ -402,6 +402,12 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<Recipe>>([Curry]);
 
+        public Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Recipe>>([Curry]);
+
+        public Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Recipe>>([]);
+
         public Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
             Task.FromResult<SyncedRecipe?>(null);
 

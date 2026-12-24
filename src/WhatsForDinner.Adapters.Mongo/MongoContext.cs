@@ -65,6 +65,8 @@ internal sealed class MongoContext
             }));
         await ArchivePages.Indexes.CreateOneAsync(new CreateIndexModel<ArchivePageDoc>(
             Builders<ArchivePageDoc>.IndexKeys.Ascending(d => d.State).Descending(d => d.ChangedAt).Ascending(d => d.Id)));
+        await Recipes.Indexes.CreateOneAsync(new CreateIndexModel<RecipeDoc>(
+            Builders<RecipeDoc>.IndexKeys.Ascending(d => d.HouseholdId)));
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));

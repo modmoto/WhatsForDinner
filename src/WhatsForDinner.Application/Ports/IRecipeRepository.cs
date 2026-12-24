@@ -24,6 +24,12 @@ public interface IRecipeRepository
     /// <summary>Ids of the source's recipes read by a parser older than this.</summary>
     Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default);
 
+    /// <summary>All recipes of the source that have ingredients, steps and a picture, without their steps.</summary>
+    Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default);
+
+    /// <summary>All recipes the household wrote itself.</summary>
+    Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default);
+
     /// <summary>False: exactly this was stored already.</summary>
     Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default);
 

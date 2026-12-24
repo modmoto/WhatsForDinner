@@ -78,6 +78,15 @@ public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> Mis
 public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes, int Hidden);
 
 /// <summary>
+/// One page of the results. Total: of all pages. Hidden: how many more the diet profile does not allow.
+/// </summary>
+public sealed record FoundRecipesDto(IReadOnlyList<RecipeCardDto> Recipes, int Total, int Hidden, bool HasMore);
+
+public sealed record CategoryDto(string Name, int Recipes);
+
+public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, IReadOnlyList<CategoryDto> Cuisines);
+
+/// <summary>
 /// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Badge: LikedLastTime, New,
 /// NeverCooked or null.
 /// </summary>

@@ -79,6 +79,24 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         return [.. docs.Select(d => ToDomain(d)!.Recipe)];
     }
 
+    public async Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default)
+    {
+        var filter = Builders<RecipeDoc>.Filter;
+        var docs = await context.Recipes
+            .Find(filter.Type(d => d.SourceRecipeId, BsonType.String)
+                & filter.SizeGt(d => d.Ingredients, 0) & filter.SizeGt(d => d.Steps, 0)
+                & filter.Ne(d => d.Picture, null))
+            .Project<RecipeDoc>(Builders<RecipeDoc>.Projection.Exclude(d => d.Steps).Exclude(d => d.Files))
+            .ToListAsync(ct);
+        return [.. docs.Select(d => ToDomain(d)!.Recipe)];
+    }
+
+    public async Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default)
+    {
+        var docs = await context.Recipes.Find(d => d.HouseholdId == householdId).ToListAsync(ct);
+        return [.. docs.Select(d => ToDomain(d)!.Recipe)];
+    }
+
     public async Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
         ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId).FirstOrDefaultAsync(ct));
 

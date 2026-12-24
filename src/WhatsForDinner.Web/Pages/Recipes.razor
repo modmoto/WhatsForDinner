@@ -5,12 +5,12 @@
 
 <h1>Rezepte</h1>
 
-<nav class="week-switch" aria-label="Liste wählen">
-    <a class="button @(ShowsFavorites ? "secondary" : "")" aria-current="@(ShowsFavorites ? null : "page")" href="recipes">
-        Diese Woche
-    </a>
-    <a class="button @(ShowsFavorites ? "" : "secondary")" aria-current="@(ShowsFavorites ? "page" : null)"
-       href="recipes?show=favorites">Favoriten</a>
+<nav class="week-switch tabs" aria-label="Liste wählen">
+    @foreach (var (show, title) in Tabs)
+    {
+        <a class="button @(show == Show ? "" : "secondary")" aria-current="@(show == Show ? "page" : null)"
+           href="@(show is null ? "recipes" : $"recipes?show={show}")">@title</a>
+    }
 </nav>
 
 @if (ShowsFavorites && _favorites is { } favorites)
@@ -33,6 +33,10 @@
             </li>
         }
     </ul>
+}
+else if (Show == "all")
+{
+    <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" />
 }
 else if (!ShowsFavorites && _week is { } week)
 {
@@ -68,8 +72,15 @@ else if (!_failed)
 }
 
 @code {
-    /// <summary>"favorites" or null for the menu of the week.</summary>
+    private static readonly (string? Show, string Title)[] Tabs =
+        [(null, "Diese Woche"), ("all", "Alle"), ("favorites", "Favoriten")];
+
+    /// <summary>"all", "favorites" or null for the menu of the week.</summary>
     [Parameter, SupplyParameterFromQuery(Name = "show")] public string? Show { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "cuisine")] public string? Cuisine { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
 
     private WeekRecipesDto? _week;
     private FavoriteRecipesDto? _favorites;
@@ -80,7 +91,8 @@ else if (!_failed)
     protected override Task OnParametersSetAsync()
     {
         (_week, _favorites) = (Api.LastWeekRecipes, Api.LastFavorites);
-        return LoadAsync();
+        // the browser of all recipes loads for itself
+        return Show == "all" ? Task.CompletedTask : LoadAsync();
     }
 
     private async Task LoadAsync()

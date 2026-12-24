@@ -27,6 +27,25 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
                 .Select(r => r.Recipe.Id),
         ]);
 
+    public int Browsed { get; private set; }
+
+    public Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default)
+    {
+        Browsed++;
+        return Task.FromResult<IReadOnlyList<Recipe>>(
+        [
+            .. _recipes.Values.Select(r => r.Recipe)
+                .Where(r => r.Source is HelloFreshSource && r.Content.IsComplete),
+        ]);
+    }
+
+    public Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Recipe>>(
+        [
+            .. _recipes.Values.Select(r => r.Recipe)
+                .Where(r => r.Source is HouseholdSource own && own.HouseholdId == householdId),
+        ]);
+
     public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
     {
         var changed = !_recipes.TryGetValue(recipe.Recipe.Id, out var old) || Text(old) != Text(recipe);

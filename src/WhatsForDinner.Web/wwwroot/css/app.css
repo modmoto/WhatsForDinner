@@ -135,3 +135,7 @@ button:disabled { opacity: .6; }
 .bottom-nav svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 progress { width: 100%; }
+
+.tabs a { padding: 0 .25rem; font-size: .9rem; }
+.scroller { display: flex; gap: .4rem; margin: 0 calc(-1 * var(--pad)) .5rem; padding: 0 var(--pad) .25rem; overflow-x: auto; }
+.scroller a { flex: none; padding: 0 .8rem; border-radius: 2rem; white-space: nowrap; font-size: .9rem; }

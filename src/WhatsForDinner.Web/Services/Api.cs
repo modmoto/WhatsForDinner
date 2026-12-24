@@ -76,6 +76,25 @@ public sealed class Api(HttpClient http)
     public async Task<FavoriteRecipesDto?> FavoritesAsync() =>
         LastFavorites = await http.GetFromJsonAsync<FavoriteRecipesDto>("api/recipes/favorites");
 
+    /// <summary>The results loaded so far, kept like the recipe list for going back to it.</summary>
+    public (string Query, FoundRecipesDto Found, int Pages)? LastSearch { get; private set; }
+
+    public RecipeCategoriesDto? LastCategories { get; private set; }
+
+    public async Task<RecipeCategoriesDto?> CategoriesAsync() =>
+        LastCategories = await http.GetFromJsonAsync<RecipeCategoriesDto>("api/recipes/categories");
+
+    /// <summary>The first page of the query, or the next one added to those loaded before.</summary>
+    public async Task<FoundRecipesDto> SearchAsync(string query, bool more = false)
+    {
+        var before = more && LastSearch?.Query == query ? LastSearch : null;
+        var page = (before?.Pages ?? 0) + 1;
+        var found = (await http.GetFromJsonAsync<FoundRecipesDto>($"api/recipes?{query}&page={page}"))!;
+        if (before is { } loaded) found = found with { Recipes = [.. loaded.Found.Recipes, .. found.Recipes] };
+        LastSearch = (query, found, page);
+        return found;
+    }
+
     public Task<Saved<RecipeFeedbackDto>> RateAsync(Guid id, int? stars) =>
         PutAsync<RatingDto, RecipeFeedbackDto>($"api/recipes/{id}/rating", new RatingDto(stars));
 
@@ -163,6 +182,8 @@ public sealed class Api(HttpClient http)
     {
         LastWeekRecipes = null;
         LastFavorites = null;
+        LastSearch = null;
+        LastCategories = null;
         LastWeeks = null;
         _plans.Clear();
     }

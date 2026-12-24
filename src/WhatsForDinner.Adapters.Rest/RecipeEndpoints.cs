@@ -28,6 +28,23 @@ internal static class RecipeEndpoints
             return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, badge))], favorites.Hidden);
         });
 
+        recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, CurrentHousehold current,
+            SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
+        {
+            var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q), page ?? 1, ct);
+            var badge = await badges.ExecuteAsync(current.Id, ct);
+            return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, badge))], found.Total,
+                found.Hidden, found.HasMore);
+        });
+
+        recipes.MapGet("/categories", async (CurrentHousehold current, SearchRecipes search, CancellationToken ct) =>
+        {
+            var all = await search.CategoriesAsync(current.Id, ct);
+            return new RecipeCategoriesDto(
+                [.. all.Categories.Select(c => new CategoryDto(c.Name, c.Recipes))],
+                [.. all.Cuisines.Select(c => new CategoryDto(c.Name, c.Recipes))]);
+        });
+
         recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
             GetRecipeRecords records, RecipeFileLinks links, CancellationToken ct) =>
         {
