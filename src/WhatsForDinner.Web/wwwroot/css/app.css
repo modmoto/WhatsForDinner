@@ -188,6 +188,7 @@ progress { width: 100%; }
 .panel details { margin-bottom: 0; padding: 0; box-shadow: none; }
 details { margin-bottom: 1rem; padding: 0 var(--pad); }
 details[open] { padding-bottom: var(--pad); }
+.downloads > a.button { display: flex; margin-top: .5rem; }
 summary { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .5rem 0; font-weight: 600; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: -.25rem .25rem 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }

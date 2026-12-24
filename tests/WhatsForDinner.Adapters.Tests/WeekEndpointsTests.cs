@@ -8,8 +8,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
+using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Adapters.Rest;
 using WhatsForDinner.Adapters.Rewe;
 using WhatsForDinner.Application;
@@ -37,6 +39,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         Picture = "p.jpg",
     });
 
+    private readonly DirectoryInfo _files = Directory.CreateTempSubdirectory("week-tests");
     private WebApplication _app = null!;
     private HttpClient _http = null!;
 
@@ -48,7 +51,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
         var mongo = new MongoOptions { ConnectionString = "mongodb://127.0.0.1:1" }; // never asked
-        builder.Services.AddApplication().AddBasket().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
+        builder.Services.AddApplication().AddBasket().AddBooklet().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
             .AddSingleton<IHouseholdRepository, Households>()
             .AddSingleton<IWeekPlanRepository, Plans>()
             .AddSingleton<IWeekMenuRepository, OneMenu>()
@@ -58,6 +61,8 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IRecipeRecordRepository, Records>()
             .AddSingleton<IPantryRepository, PantryItems>()
             .AddRewe()
+            .AddBookletPrinter()
+            .AddRecipeFiles(new FilesOptions { Path = _files.FullName })
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
         _app = builder.Build();
@@ -65,6 +70,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         _app.UseAuthentication();
         _app.UseAuthorization();
         _app.MapApi();
+        _app.MapBooklets();
         await _app.StartAsync(Ct);
         _http = new HttpClient { BaseAddress = new Uri(_app.Urls.First()) };
         _http.DefaultRequestHeaders.Add("role", Roles.Premium);
@@ -74,6 +80,22 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     {
         _http.Dispose();
         await _app.DisposeAsync();
+        _files.Delete(recursive: true);
+    }
+
+    [Fact]
+    public async Task The_booklet_of_a_week_is_a_pdf_behind_a_signed_link()
+    {
+        var booklet = (await _http.GetFromJsonAsync<BookletDto[]>("api/weeks/booklets", Ct))![0];
+        using var anonymous = new HttpClient { BaseAddress = _http.BaseAddress };
+
+        var response = await anonymous.GetAsync(booklet.Url, Ct);
+
+        response.EnsureSuccessStatusCode();
+        Assert.Equal("application/pdf", response.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("%PDF"u8.ToArray(), (await response.Content.ReadAsByteArrayAsync(Ct))[..4]);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await anonymous.GetAsync(booklet.Url.Replace("signature=", "signature=x"), Ct)).StatusCode);
     }
 
     [Fact]

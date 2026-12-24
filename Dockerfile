@@ -8,6 +8,7 @@ COPY ["src/WhatsForDinner.Adapters.Files/WhatsForDinner.Adapters.Files.csproj", 
 COPY ["src/WhatsForDinner.Adapters.HelloFresh/WhatsForDinner.Adapters.HelloFresh.csproj", "src/WhatsForDinner.Adapters.HelloFresh/"]
 COPY ["src/WhatsForDinner.Adapters.Ingredients/WhatsForDinner.Adapters.Ingredients.csproj", "src/WhatsForDinner.Adapters.Ingredients/"]
 COPY ["src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj", "src/WhatsForDinner.Adapters.Mongo/"]
+COPY ["src/WhatsForDinner.Adapters.Pdf/WhatsForDinner.Adapters.Pdf.csproj", "src/WhatsForDinner.Adapters.Pdf/"]
 COPY ["src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj", "src/WhatsForDinner.Adapters.Rest/"]
 COPY ["src/WhatsForDinner.Adapters.Rewe/WhatsForDinner.Adapters.Rewe.csproj", "src/WhatsForDinner.Adapters.Rewe/"]
 COPY ["src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj", "src/WhatsForDinner.Adapters.Sync/"]

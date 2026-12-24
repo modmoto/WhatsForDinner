@@ -20,6 +20,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapApi();
 app.MapRecipeFiles();
+app.MapBooklets();
 app.MapUpload(app.Configuration.GetSection("Upload").Get<UploadOptions>() ?? new UploadOptions());
 app.MapHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new CheckedByEndpoint()] })
     .RequireAuthorization(Auth.Dashboard);

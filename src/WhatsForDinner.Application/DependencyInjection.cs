@@ -63,6 +63,13 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>Only for the API, which has a printer.</summary>
+    public static IServiceCollection AddBooklet(this IServiceCollection services)
+    {
+        services.AddScoped<PrintBooklet>();
+        return services;
+    }
+
     /// <summary>Only for the sync process, which has the sources.</summary>
     public static IServiceCollection AddSync(this IServiceCollection services)
     {

@@ -13,6 +13,9 @@ internal static class WeekEndpoints
     {
         weeks.MapGet("/", (GetOpenWeeks get) => get.Execute().Select(w => new WeekDto(w.Year, w.Week)));
 
+        weeks.MapGet("/booklets", (CurrentHousehold current, GetOpenWeeks get, RecipeFileLinks links) =>
+            links.LinksFor(current.Id, get.Execute()));
+
         var week = weeks.MapGroup("/{year:int}/{number:int}");
 
         week.MapGet("/", async (int year, int number, CurrentHousehold current, GetWeekPlan get,

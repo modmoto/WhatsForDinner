@@ -60,6 +60,22 @@
     </div>
 }
 
+@if (_weeks.Count > 0)
+{
+    <details class="downloads" @ontoggle="LoadBookletsAsync">
+        <summary>Rezepte als PDF</summary>
+        <p class="muted">Deckblatt und alle Rezepte in einer Datei, zum Drucken.</p>
+        @foreach (var booklet in _booklets)
+        {
+            <a class="button secondary" href="@booklet.Url" target="_blank" rel="noopener">@Label(booklet)</a>
+        }
+        @if (_weeks.Count == 1)
+        {
+            <p class="muted">Die nächste Woche gibt es ab Donnerstag.</p>
+        }
+    </details>
+}
+
 @if (_error is not null)
 {
     <p class="error" role="alert">@_error</p>
@@ -142,6 +158,7 @@ else if (!_failed)
     private IReadOnlyList<WeekDto> _weeks = [];
     private WeekDto? _week;
     private WeekPlanDto? _plan;
+    private IReadOnlyList<BookletDto> _booklets = [];
     private bool _busy;
     private bool _showWishes;
     private bool _failed;
@@ -156,6 +173,7 @@ else if (!_failed)
         try
         {
             Show(await Api.WeeksAsync());
+            await LoadBookletsAsync();
             if (_week is not { } week) return;
             var plan = await Api.WeekPlanAsync(week);
             // the other week may have been chosen meanwhile
@@ -163,6 +181,17 @@ else if (!_failed)
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
+
+    // also on opening: the links expire
+    private async Task LoadBookletsAsync()
+    {
+        try { _booklets = await Api.BookletsAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private string Label(BookletDto booklet) =>
+        booklet.Weeks.Count > 1 ? "Beide Wochen"
+        : booklet.Weeks[0] == _weeks[0].Week ? "Diese Woche" : "Nächste Woche";
 
     private void Show(IReadOnlyList<WeekDto> weeks)
     {

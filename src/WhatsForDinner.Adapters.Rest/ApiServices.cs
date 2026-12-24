@@ -3,6 +3,7 @@ using Hangfire.Console;
 using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
+using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Adapters.Rewe;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Recipes;
@@ -17,9 +18,11 @@ public static class ApiServices
         builder.Services
             .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddBasket()
+            .AddBooklet()
             .AddStrictJson()
             .AddIngredients()
             .AddRewe()
+            .AddBookletPrinter()
             .AddMongo(mongo)
             .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
             .AddMongoSyncQueue(mongo);

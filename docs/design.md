@@ -13,6 +13,7 @@ picks, the app turns the picks into a shopping list.
   menu of that week (about 70-110). Weekly only, no other interval.
 - Mix: wishes such as one meat, one fish, one reduced-calorie dish. Set in general, can be changed for one week.
 - Badges: new recipe, never cooked, liked last time (4-5 stars).
+- One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
 **Recipes**
 - Browse all recipes by category (pasta, pumpkin, Chinese, ...), search, favorites.
@@ -266,6 +267,8 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
 | 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN), always with an exit in Germany, whose network it shares | HelloFresh refuses the server's address |
+| 136 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns | One file to print; merging needs no work in the browser |
+| 137 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
 
 ## Plan
@@ -396,6 +399,8 @@ Test of the REWE button (task 4.3, needs the user; so far tested as a guest on a
 
 Technical:
 
+- The PDF booklet was not printed or tried on an iPhone. Printed on both sides, a recipe can start on the back of the
+  one before.
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
   phone sent meanwhile.
 - How to get REWE and Aldi prices: in the user's browser, for example with an extension.

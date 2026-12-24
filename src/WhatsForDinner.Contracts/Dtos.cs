@@ -148,6 +148,9 @@ public sealed record StepDto(string Text, string? PictureUrl);
 
 public sealed record WeekDto(int Year, int Week);
 
+/// <summary>A signed link to the PDF of the recipes of these ISO weeks.</summary>
+public sealed record BookletDto(IReadOnlyList<int> Weeks, string Url);
+
 /// <summary>
 /// Alternatives: what a dish can be swapped for, empty for a week that is over. HasOwnMix false: Mix is the general
 /// one of the household. UnfilledWishes: wishes of the mix no dish could be found for. MissingDishes: how many fewer

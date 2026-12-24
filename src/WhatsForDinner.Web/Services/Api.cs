@@ -185,6 +185,9 @@ public sealed class Api(HttpClient http)
     public async Task<IReadOnlyList<WeekDto>> WeeksAsync() =>
         LastWeeks = await http.GetFromJsonAsync<WeekDto[]>("api/weeks") ?? [];
 
+    public async Task<IReadOnlyList<BookletDto>> BookletsAsync() =>
+        await http.GetFromJsonAsync<BookletDto[]>("api/weeks/booklets") ?? [];
+
     public async Task<WeekPlanDto> WeekPlanAsync(WeekDto week) =>
         Keep((await http.GetFromJsonAsync<WeekPlanDto>(Url(week)))!);
 
