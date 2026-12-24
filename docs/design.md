@@ -336,10 +336,9 @@ REWE would cost. One port, one adapter per shop, own table ingredient -> shop pr
   in the store are the same is not checked.
 - Aldi Süd: prices per store on aldi-sued.de (search `/suchergebnisse?q=`), store chosen in the browser; a plain
   server request gets 403. No delivery here.
-- Edeka: the merchant Piston delivers here (Tue, Thu, Sat 9-14) and has an online shop with prices
-  (`piston-karlsbad-langensteinbach.edeka.shop`, search `index.php?cl=search&searchparam=`). Readable with a plain
-  request, `robots.txt` asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the
-  same is not checked.
+- Edeka: a local merchant delivers here and has an online shop with prices, readable with a plain request; `robots.txt`
+  asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the same is not checked.
+  Name and address are not written here because the repo is public.
 
 ### Other online shops (web search 2026-12-23, not tested)
 
