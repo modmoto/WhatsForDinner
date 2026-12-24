@@ -7,7 +7,7 @@
             @(week == Planner.Weeks[0] ? "Diese" : "Nächste")<span class="long">Woche</span>
             @if (Planner.PlanOf(week) is { } plan)
             {
-                <span>@Planner.ChosenIn(week)/@(plan.Dishes.Count + plan.MissingDishes)</span>
+                <span>@RecipePlanner.ChosenOfDishes(plan)</span>
             }
         </a>
     }

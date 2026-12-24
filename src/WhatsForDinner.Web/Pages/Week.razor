@@ -82,7 +82,13 @@
         {
             var week = _weeks[i];
             <a aria-current="@(week == _week ? "page" : null)"
-               href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+               href="./?week=@week.Week">
+                @(i == 0 ? "Diese Woche" : "Nächste Woche")
+                @if (Api.LastPlan(week) is { } counted)
+                {
+                    <span>@RecipePlanner.ChosenOfDishes(counted)</span>
+                }
+            </a>
         }
     </nav>
 }
@@ -230,12 +236,16 @@ else if (!_failed)
         {
             Show(await Api.WeeksAsync());
             await LoadBookletsAsync();
-            if (_week is not { } week) return;
-            var plan = await Api.WeekPlanAsync(week);
-            // the other week may have been chosen meanwhile
-            if (week != _week) return;
-            _plan = plan;
-            await Api.SeenAsync(week);
+            if (_week is not { } shown) return;
+            // one after the other: the next week depends on this one
+            foreach (var week in _weeks)
+            {
+                var plan = await Api.WeekPlanAsync(week);
+                // the other week may have been chosen meanwhile
+                if (week == _week) _plan = plan;
+                StateHasChanged();
+            }
+            if (shown == _week) await Api.SeenAsync(shown);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }

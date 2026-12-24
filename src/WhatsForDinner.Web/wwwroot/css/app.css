@@ -107,7 +107,7 @@ button.tick[aria-pressed=true] .icon { stroke: #fff; background: var(--leaf); bo
 /* One of a few: views, weeks, servings */
 .segmented { display: flex; gap: .125rem; margin-bottom: 1rem; padding: .1875rem; border-radius: var(--r-m); background: var(--track); overflow-x: auto; }
 .segmented > * {
-    flex: 1 0 auto; display: flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 .625rem;
+    flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: .25rem; min-height: var(--tap); padding: 0 .625rem;
     border-radius: .8125rem; background: none; color: var(--muted); font-size: .9375rem; font-weight: 600; text-decoration: none; white-space: nowrap;
 }
 .panel .segmented > * { padding: 0 .25rem; font-size: .875rem; }
@@ -121,7 +121,7 @@ button.tick[aria-pressed=true] .icon { stroke: #fff; background: var(--leaf); bo
 .menu { position: absolute; z-index: 30; top: calc(100% + .5rem); right: 0; width: min(100%, 22rem); margin: 0; box-shadow: 0 .5rem 2rem rgb(35 26 41 / .22); }
 .menu:has(.chips) { max-height: 70vh; overflow-y: auto; }
 .menu > a.button { display: flex; margin-top: .5rem; }
-.lists > * { gap: .25rem; padding: 0 .3125rem; font-size: .8125rem; }
+.lists > * { padding: 0 .3125rem; font-size: .8125rem; }
 .lists .long { display: none; }
 .count { min-width: 1.25rem; border-radius: 1rem; background: var(--radish); color: #fff; font-size: .75rem; line-height: 1.25rem; }
 

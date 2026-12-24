@@ -70,7 +70,8 @@
     /// <summary>The household chose it; what only the app picked does not count.</summary>
     public bool IsPlanned(WeekDto week, Guid recipeId) => PlanOf(week)?.Dishes.Any(d => d.Recipe.Id == recipeId && IsChosen(d)) == true;
 
-    public int ChosenIn(WeekDto week) => PlanOf(week)?.Dishes.Count(IsChosen) ?? 0;
+    public static string ChosenOfDishes(WeekPlanDto plan) =>
+        $"{plan.Dishes.Count(IsChosen)}/{plan.Dishes.Count + plan.MissingDishes}";
 
     public string NameOf(WeekDto week) => week == Weeks[0] ? "diese Woche" : "nächste Woche";
 
