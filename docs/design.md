@@ -195,6 +195,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 66 | A tick stores the amounts asked for at that time, and each tick is stored on its own | More servings need another purchase; two people shopping together do not undo each other's ticks |
 | 67 | The text for copying is part of the shopping list's answer | Safari copies only right after a tap, without a request in between; it is there offline too |
 | 68 | The first item ticked as "bought" makes all dishes of the week chosen; "have it" does not, taking the tick back changes nothing | The daily menu sync must not swap dishes after shopping |
+| 69 | Copy and share are handled in plain JavaScript in the click on the button; without `navigator.share` there is no share button | A way through .NET could lose the tap that Safari asks for |
 
 ## Plan
 

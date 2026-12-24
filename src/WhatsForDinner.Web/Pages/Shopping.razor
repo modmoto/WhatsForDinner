@@ -33,6 +33,23 @@
     {
         <p class="muted">Die Liste ist leer. Es gibt keine Gerichte, für die du einkaufen musst.</p>
     }
+    else
+    {
+        <div class="row actions">
+            <button type="button" data-copy-text="@list.Text" disabled="@(_busy || list.Text.Length == 0)">
+                Kopieren
+            </button>
+            <button type="button" class="secondary" data-share-text="@list.Text"
+                    disabled="@(_busy || list.Text.Length == 0)">
+                Teilen
+            </button>
+        </div>
+        <p class="muted" role="status" data-action-status></p>
+        if (list.Text.Length == 0)
+        {
+            <p class="hint">Alles abgehakt.</p>
+        }
+    }
 
     @foreach (var aisle in list.Items.GroupBy(i => i.Aisle))
     {
