@@ -1,27 +1,11 @@
 using Hangfire;
 using Hangfire.Dashboard;
-using WhatsForDinner.Adapters.Files;
-using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
-using WhatsForDinner.Adapters.Rewe;
-using WhatsForDinner.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new MongoOptions();
-builder.Services
-    .AddApplication()
-    .AddStrictJson()
-    .AddIngredients()
-    .AddRewe()
-    .AddMongo(mongo)
-    .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
-    .AddMongoSyncQueue(mongo);
-// dashboard only – jobs run in the sync process (no AddHangfireServer here)
-builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
-builder.Services.AddAppAuth(builder.Configuration.GetSection("Auth").Get<AuthOptions>() ?? new AuthOptions(),
-    builder.Environment.IsDevelopment());
+builder.AddApiServices();
 
 var app = builder.Build();
 

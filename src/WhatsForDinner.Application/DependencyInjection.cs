@@ -33,6 +33,12 @@ public static class DependencyInjection
         services.AddScoped<GetShoppingList>();
         services.AddScoped<TickShoppingItem>();
         services.AddScoped<MarkSentToNote>();
+        return services;
+    }
+
+    /// <summary>Only for the API, which has a shop.</summary>
+    public static IServiceCollection AddBasket(this IServiceCollection services)
+    {
         services.AddScoped<HandOverToBasket>();
         return services;
     }
