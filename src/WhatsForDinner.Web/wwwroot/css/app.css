@@ -25,7 +25,7 @@ button.secondary { border: 1px solid var(--line); background: #fff; color: var(-
 .loading { padding: 20vh var(--pad); text-align: center; color: var(--muted); }
 .topbar { padding: var(--pad) max(var(--pad), env(safe-area-inset-left)); background: var(--fg); }
 .brand { color: #fff; font-weight: 700; text-decoration: none; }
-.content { max-width: 40rem; margin: 0 auto; padding: var(--pad); }
+.content { max-width: 40rem; margin: 0 auto; padding: var(--pad) var(--pad) calc(5rem + env(safe-area-inset-bottom)); }
 .row { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .list { list-style: none; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -53,3 +53,15 @@ button:disabled { opacity: .6; }
 .topbar .brand { margin-right: auto; }
 .topbar a { color: #fff; }
 .who { color: #fff; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bottom-nav {
+    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+    display: flex; background: #fff; border-top: 1px solid var(--line);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.bottom-nav a {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: .15rem;
+    padding: .4rem 0; min-height: var(--tap); color: var(--muted); font-size: .7rem; text-decoration: none;
+}
+.bottom-nav a.active { color: var(--accent); font-weight: 600; }
+.bottom-nav svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
