@@ -16,9 +16,9 @@ internal static class RecipeEndpoints
                 week.Hidden);
         });
 
-        recipes.MapGet("/{id:guid}", async (Guid id, CurrentHousehold current, GetRecipe get, RecipeFileLinks links,
-            CancellationToken ct) =>
-            await get.ExecuteAsync(current.Id, id, ct) is { } view
+        recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
+            RecipeFileLinks links, CancellationToken ct) =>
+            await get.ExecuteAsync(current.Id, id, servings, ct) is { } view
                 ? Results.Ok(ToDto(view, links))
                 : Results.NotFound());
     }

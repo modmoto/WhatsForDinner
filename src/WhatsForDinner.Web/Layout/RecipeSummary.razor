@@ -1,0 +1,23 @@
+@* Picture, name and facts of a recipe as a card shows them. *@
+
+@if (Recipe.PictureUrl is not null)
+{
+    <img class="picture" src="@Recipe.PictureUrl" alt="" loading="lazy" />
+}
+<span class="card-text">
+    @if (Badge is not null)
+    {
+        <span class="badge">@Badge</span>
+    }
+    <strong>@Recipe.Name</strong>
+    @if (Recipe.Headline is not null)
+    {
+        <span>@Recipe.Headline</span>
+    }
+    <span class="muted">@RecipeTexts.Facts(Recipe.Minutes, Recipe.Calories)</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public RecipeCardDto Recipe { get; set; } = null!;
+    [Parameter] public string? Badge { get; set; }
+}

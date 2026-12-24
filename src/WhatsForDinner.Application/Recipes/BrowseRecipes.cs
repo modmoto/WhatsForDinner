@@ -1,5 +1,6 @@
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Recipes;
@@ -32,7 +33,7 @@ public sealed class GetWeekRecipes(IWeekMenuRepository menus, IRecipeRepository 
 public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts);
 
 /// <summary>
-/// Servings: what the household cooks for by default, always one of the choices. Allergens include those of the
+/// Servings: the ones asked for, else what the household cooks for by default, always one of the choices. Allergens include those of the
 /// catalogue.
 /// </summary>
 public sealed record RecipeView(
@@ -45,12 +46,15 @@ public sealed class GetRecipe(IRecipeRepository recipes, IIngredientRepository i
     private static readonly int[] UsualServings = [2, 3, 4];
 
     /// <summary>Null: there is no such recipe for this household.</summary>
-    public async Task<RecipeView?> ExecuteAsync(Guid householdId, Guid recipeId, CancellationToken ct = default)
+    public async Task<RecipeView?> ExecuteAsync(
+        Guid householdId, Guid recipeId, int? wanted = null, CancellationToken ct = default)
     {
         if ((await recipes.FindAsync(recipeId, ct))?.Recipe is not { } recipe || !recipe.IsVisibleTo(householdId))
             return null;
 
-        var servings = (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
+        var servings = wanted is >= 1 and <= HouseholdSettings.MaxServings
+            ? wanted.Value
+            : (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
         int[] choices = [.. UsualServings.Append(servings).Distinct().Order()];
         var scaled = choices.Select(recipe.IngredientsFor).ToArray();
         var allergens = (await ingredients.LoadAsync(ct)).AllergensOf(recipe.Content);

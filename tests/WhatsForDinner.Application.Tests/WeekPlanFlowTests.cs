@@ -3,6 +3,7 @@ using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Tests;
@@ -61,13 +62,13 @@ public class WeekPlanFlowTests
         var id = await EnterAsync();
         await MenuAsync(This, 5);
         var plan = await Get.ExecuteAsync(id, This, Ct);
-        var (old, other) = (plan!.Dishes[0].Recipe.Id, plan.Alternatives[0].Id);
+        var (old, other) = (plan!.Dishes[0].Recipe.Id, plan.Alternatives[0].Recipe.Id);
 
         await new SwapDish(Open, _plans).ExecuteAsync(id, This, old, other, Ct);
 
         var changed = await Get.ExecuteAsync(id, This, Ct);
         Assert.Equal(other, changed!.Dishes[0].Recipe.Id);
-        Assert.Contains(changed.Alternatives, r => r.Id == old);
+        Assert.Contains(changed.Alternatives, a => a.Recipe.Id == old);
     }
 
     [Fact]
@@ -86,6 +87,27 @@ public class WeekPlanFlowTests
         Assert.Null(await Get.ExecuteAsync(id, new IsoWeek(2026, 40), Ct));
         Assert.Equal(DomainError.WeekOver, (await Assert.ThrowsAsync<DomainException>(
             () => new ChangeDishServings(Open, _plans).ExecuteAsync(id, This, dish, 3, Ct))).Error);
+    }
+
+    [Fact]
+    public async Task Tells_which_wishes_an_alternative_fulfils()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 5);
+
+        var plan = await Get.ExecuteAsync(id, This, Ct);
+
+        Assert.All(plan!.Alternatives, a => Assert.Equal([DishWish.Vegetarian], a.Wishes));
+        Assert.Equal(0, plan.MissingDishes);
+    }
+
+    [Fact]
+    public async Task Tells_how_many_dishes_are_missing()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 2);
+
+        Assert.Equal(1, (await Get.ExecuteAsync(id, This, Ct))!.MissingDishes);
     }
 
     [Theory]

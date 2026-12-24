@@ -46,7 +46,10 @@ internal static class WeekEndpoints
             .. view.Dishes.Select(d =>
                 new PlannedDishDto(RecipeEndpoints.ToCard(d.Recipe, links), d.Servings, d.IsSkipped)),
         ],
-        [.. view.Alternatives.Select(r => RecipeEndpoints.ToCard(r, links))],
+        [
+            .. view.Alternatives.Select(a => new AlternativeDto(RecipeEndpoints.ToCard(a.Recipe, links),
+                [.. a.Wishes.Select(w => w.ToString())])),
+        ],
         [.. view.Mix.Select(w => w.ToString())], view.HasOwnMix,
-        [.. view.UnfilledWishes.Select(w => w.ToString())]);
+        [.. view.UnfilledWishes.Select(w => w.ToString())], view.MissingDishes, WeekPlanView.ServingChoices);
 }

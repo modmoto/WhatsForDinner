@@ -1,3 +1,4 @@
+using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Web.Services;
 
@@ -5,6 +6,10 @@ namespace WhatsForDinner.Domain.Tests;
 
 public class RecipeTextsTests
 {
+    [Fact]
+    public void Every_wish_has_a_german_text() =>
+        Assert.All(Enum.GetNames<DishWish>(), code => Assert.NotEqual(code, RecipeTexts.Wish(code)));
+
     [Fact]
     public void Every_allergen_has_a_german_text() =>
         Assert.All(Enum.GetNames<Allergen>().Except(["Gluten"]),

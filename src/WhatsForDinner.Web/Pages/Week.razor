@@ -1,6 +1,200 @@
 @page "/"
+@inject Api Api
+@inject NavigationManager Nav
 
 <PageTitle>WhatsForDinner – Woche</PageTitle>
 
 <h1>Woche</h1>
-<p class="muted">Hier erscheinen bald die Gerichte der Woche.</p>
+
+@if (_weeks.Count > 1)
+{
+    <nav class="week-switch" aria-label="Woche wählen">
+        @for (var i = 0; i < _weeks.Count; i++)
+        {
+            var week = _weeks[i];
+            <a class="button @(week == _week ? "" : "secondary")" aria-current="@(week == _week ? "page" : null)"
+               href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+        }
+    </nav>
+}
+
+@if (_error is not null)
+{
+    <p class="error" role="alert">@_error</p>
+}
+
+@if (_plan is { } plan)
+{
+    @if (plan.UnfilledWishes.Count > 0)
+    {
+        <p class="hint">Kein passendes Gericht gefunden für: @Wishes(plan.UnfilledWishes)</p>
+    }
+
+    <details>
+        <summary>Wünsche: @(plan.Mix.Count == 0 ? "keine" : Wishes(plan.Mix))</summary>
+        <p class="muted">
+            @(plan.HasOwnMix
+                ? "Gilt nur für diese Woche."
+                : "Die allgemeinen Wünsche des Haushalts. Eine Änderung gilt nur für diese Woche.")
+        </p>
+        @foreach (var wish in AllWishes)
+        {
+            var count = plan.Mix.Count(w => w == wish);
+            <div class="counter">
+                <span>@RecipeTexts.Wish(wish)</span>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
+                        disabled="@(_busy || count == 0)" @onclick="@(() => RemoveWishAsync(wish))">−</button>
+                <output>@count</output>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
+                        disabled="@_busy" @onclick="@(() => AddWishAsync(wish))">+</button>
+            </div>
+        }
+        @if (plan.HasOwnMix)
+        {
+            <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => ChangeMixAsync(null))">
+                Allgemeine Wünsche verwenden
+            </button>
+        }
+    </details>
+
+    @if (!plan.HasMenu)
+    {
+        <p class="muted">
+            Das Menü dieser Woche ist noch nicht da.
+            @if (plan.Dishes.Count > 0)
+            {
+                <text>Die Vorschläge stammen aus früheren Wochen.</text>
+            }
+        </p>
+    }
+
+    <ul class="cards">
+        @foreach (var dish in plan.Dishes)
+        {
+            var recipe = dish.Recipe;
+            <li class="tile @(dish.IsSkipped ? "skipped" : "")" @key="recipe.Id">
+                <a href="@RecipeUrl(dish)">
+                    <RecipeSummary Recipe="recipe" Badge="@(dish.IsSkipped ? "Ausgelassen" : null)" />
+                </a>
+                <div class="tile-actions">
+                    <select aria-label="Portionen" disabled="@_busy"
+                            @onchange="@(e => ChangeServingsAsync(recipe.Id, e))">
+                        @foreach (var choice in plan.ServingChoices)
+                        {
+                            <option value="@choice" selected="@(choice == dish.Servings)">
+                                @choice @(choice == 1 ? "Portion" : "Portionen")
+                            </option>
+                        }
+                    </select>
+                    <a class="button secondary" href="swap/@plan.Year/@plan.Week/@recipe.Id">Tauschen</a>
+                    <button type="button" class="secondary" disabled="@_busy"
+                            @onclick="@(() => SkipAsync(recipe.Id, !dish.IsSkipped))">
+                        @(dish.IsSkipped ? "Doch kochen" : "Auslassen")
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (plan.MissingDishes > 0)
+    {
+        <p class="hint">
+            @if (plan.Dishes.Count == 0)
+            {
+                <text>Für diese Woche gibt es noch kein passendes Gericht.</text>
+            }
+            else
+            {
+                <text>@(plan.MissingDishes == 1 ? "Ein Gericht fehlt" : $"{plan.MissingDishes} Gerichte fehlen"): Mehr passende gibt es nicht.</text>
+            }
+        </p>
+    }
+}
+else if (!_failed)
+{
+    <p class="muted">Lädt …</p>
+}
+
+@if (_failed)
+{
+    <p role="alert">Die Woche konnte nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</p>
+    <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+}
+
+@code {
+    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian", "ReducedCalories"];
+
+    /// <summary>The ISO week number to show; null or not open: this week.</summary>
+    [Parameter, SupplyParameterFromQuery(Name = "week")] public int? WeekNumber { get; set; }
+
+    private IReadOnlyList<WeekDto> _weeks = [];
+    private WeekDto? _week;
+    private WeekPlanDto? _plan;
+    private bool _busy;
+    private bool _failed;
+    private string? _error;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        (_failed, _error) = (false, null);
+        Show(Api.LastWeeks ?? []);
+        try
+        {
+            Show(await Api.WeeksAsync());
+            if (_week is not { } week) return;
+            var plan = await Api.WeekPlanAsync(week);
+            // the other week may have been chosen meanwhile
+            if (week == _week) _plan = plan;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private void Show(IReadOnlyList<WeekDto> weeks)
+    {
+        _weeks = weeks;
+        _week = weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? weeks.FirstOrDefault();
+        _plan = _week is null ? null : Api.LastPlan(_week);
+    }
+
+    private Task ChangeServingsAsync(Guid recipeId, ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out var servings)
+            ? ChangeAsync(week => Api.ChangeServingsAsync(week, recipeId, servings))
+            : Task.CompletedTask;
+
+    private Task SkipAsync(Guid recipeId, bool isSkipped) =>
+        ChangeAsync(week => Api.SkipDishAsync(week, recipeId, isSkipped));
+
+    private Task AddWishAsync(string wish) => ChangeMixAsync([.. _plan!.Mix, wish]);
+
+    private Task RemoveWishAsync(string wish)
+    {
+        var mix = _plan!.Mix.ToList();
+        mix.Remove(wish);
+        return ChangeMixAsync(mix);
+    }
+
+    private Task ChangeMixAsync(IReadOnlyList<string>? mix) => ChangeAsync(week => Api.ChangeMixAsync(week, mix));
+
+    private async Task ChangeAsync(Func<WeekDto, Task<WeekChange>> change)
+    {
+        if (_busy || _week is not { } week) return;
+        (_busy, _failed, _error) = (true, false, null);
+        try
+        {
+            var result = await change(week);
+            if (result.Plan is null) await LoadAsync();
+            else if (week == _week) _plan = result.Plan;
+            if (result.Error is not null) _error = ErrorTexts.For(result.Error);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+
+    private string RecipeUrl(PlannedDishDto dish) =>
+        $"recipes/{dish.Recipe.Id}?servings={dish.Servings}&back={Uri.EscapeDataString("./" + Nav.ToBaseRelativePath(Nav.Uri))}";
+
+    private static string Wishes(IReadOnlyList<string> wishes) => string.Join(", ", wishes.GroupBy(w => w)
+        .Select(g => g.Count() > 1 ? $"{g.Count()}× {RecipeTexts.Wish(g.Key)}" : RecipeTexts.Wish(g.Key)));
+}

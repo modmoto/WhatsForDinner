@@ -180,6 +180,8 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 57 | A plan stores a fingerprint of what it was computed from and is only computed again when that changes; a week that is over never is | The page does not change on reload, but a plan does not stay empty or unsuitable |
 | 58 | Skipping a dish of an earlier week does not compute a planned week again | Its dishes may already be bought |
 | 59 | What was cooked and proposed comes from the stored plans of the six weeks before; a dish not marked as skipped counts as cooked, also of this week when next week is planned | No second store until ratings need one (5.2) |
+| 60 | Swapping has its own page with large cards and a filter per wish; the API says which wishes each alternative fulfils | About 90 dishes need room on a phone, and the UI does not judge recipes |
+| 61 | The week offers 1-8 servings per dish; a recipe opened from the week shows the servings planned for it | The amounts match what is cooked |
 
 ## Plan
 
@@ -312,6 +314,8 @@ Technical:
 - A plan can change its dishes that were not chosen while the menu is still syncing, or after a change of the
   ingredient catalogue. Once there is a shopping list (M3), decide whether that needs to stop.
 - Own recipes are not yet among what a week can propose (7.3).
+- The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
+  does it yet.
 - The catalogue's allergens are judged by product type, not checked against products; to be spot checked in 1.6.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 

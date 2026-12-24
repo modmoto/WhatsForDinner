@@ -65,12 +65,16 @@ public sealed record WeekDto(int Year, int Week);
 
 /// <summary>
 /// Alternatives: what a dish can be swapped for, empty for a week that is over. HasOwnMix false: Mix is the general
-/// one of the household. UnfilledWishes: wishes of the mix no dish could be found for.
+/// one of the household. UnfilledWishes: wishes of the mix no dish could be found for. MissingDishes: how many fewer
+/// than the dishes per week could be planned. ServingChoices: what a dish can be cooked for.
 /// </summary>
 public sealed record WeekPlanDto(
     int Year, int Week, bool IsOver, bool HasMenu, IReadOnlyList<PlannedDishDto> Dishes,
-    IReadOnlyList<RecipeCardDto> Alternatives, IReadOnlyList<string> Mix, bool HasOwnMix,
-    IReadOnlyList<string> UnfilledWishes);
+    IReadOnlyList<AlternativeDto> Alternatives, IReadOnlyList<string> Mix, bool HasOwnMix,
+    IReadOnlyList<string> UnfilledWishes, int MissingDishes, IReadOnlyList<int> ServingChoices);
+
+/// <summary>Wishes: which wishes of a mix the recipe fulfils.</summary>
+public sealed record AlternativeDto(RecipeCardDto Recipe, IReadOnlyList<string> Wishes);
 
 public sealed record PlannedDishDto(RecipeCardDto Recipe, int Servings, bool IsSkipped);
 

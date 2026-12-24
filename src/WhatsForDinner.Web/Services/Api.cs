@@ -4,6 +4,9 @@ using WhatsForDinner.Contracts;
 
 namespace WhatsForDinner.Web.Services;
 
+/// <summary>The plan after a change, or the error code if the change was refused.</summary>
+public sealed record WeekChange(WeekPlanDto? Plan, string? Error);
+
 public sealed class Api(HttpClient http)
 {
     /// <summary>Shown at once when going back to the list, so the browser finds its scroll position again.</summary>
@@ -12,14 +15,52 @@ public sealed class Api(HttpClient http)
     public async Task<WeekRecipesDto?> WeekRecipesAsync() =>
         LastWeekRecipes = await http.GetFromJsonAsync<WeekRecipesDto>("api/recipes/menu");
 
-    /// <summary>Null: there is no such recipe.</summary>
-    public async Task<RecipeDto?> RecipeAsync(Guid id)
+    /// <summary>Null: there is no such recipe. Servings: the ones to show first, else the household's.</summary>
+    public async Task<RecipeDto?> RecipeAsync(Guid id, int? servings = null)
     {
-        using var response = await http.GetAsync($"api/recipes/{id}");
+        using var response = await http.GetAsync($"api/recipes/{id}" + (servings is null ? "" : $"?servings={servings}"));
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<RecipeDto>();
     }
+
+    private readonly Dictionary<WeekDto, WeekPlanDto> _plans = [];
+
+    /// <summary>Kept like the recipe list, to show the week at once when going back to it.</summary>
+    public IReadOnlyList<WeekDto>? LastWeeks { get; private set; }
+
+    public WeekPlanDto? LastPlan(WeekDto week) => _plans.GetValueOrDefault(week);
+
+    public async Task<IReadOnlyList<WeekDto>> WeeksAsync() =>
+        LastWeeks = await http.GetFromJsonAsync<WeekDto[]>("api/weeks") ?? [];
+
+    public async Task<WeekPlanDto> WeekPlanAsync(WeekDto week) =>
+        Keep((await http.GetFromJsonAsync<WeekPlanDto>(Url(week)))!);
+
+    public Task<WeekChange> SwapDishAsync(WeekDto week, Guid recipeId, Guid proposalId) =>
+        ChangeAsync($"{Url(week)}/dishes/{recipeId}/swap", new SwapDishDto(proposalId));
+
+    public Task<WeekChange> ChangeServingsAsync(WeekDto week, Guid recipeId, int servings) =>
+        ChangeAsync($"{Url(week)}/dishes/{recipeId}/servings", new DishServingsDto(servings));
+
+    public Task<WeekChange> SkipDishAsync(WeekDto week, Guid recipeId, bool isSkipped) =>
+        ChangeAsync($"{Url(week)}/dishes/{recipeId}/skipped", new SkippedDto(isSkipped));
+
+    public Task<WeekChange> ChangeMixAsync(WeekDto week, IReadOnlyList<string>? mix) =>
+        ChangeAsync($"{Url(week)}/mix", new WeekMixDto(mix));
+
+    private static string Url(WeekDto week) => $"api/weeks/{week.Year}/{week.Week}";
+
+    private async Task<WeekChange> ChangeAsync<T>(string url, T body)
+    {
+        using var response = await http.PutAsJsonAsync(url, body);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new WeekChange(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new WeekChange(Keep((await response.Content.ReadFromJsonAsync<WeekPlanDto>())!), null);
+    }
+
+    private WeekPlanDto Keep(WeekPlanDto plan) => _plans[new WeekDto(plan.Year, plan.Week)] = plan;
 
     public Task<SyncStatusDto?> SyncStatusAsync() => http.GetFromJsonAsync<SyncStatusDto>("api/admin/sync");
 

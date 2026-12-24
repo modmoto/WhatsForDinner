@@ -1,9 +1,18 @@
 @page "/recipes/{Id:guid}"
 @inject Api Api
+@inject IJSRuntime Js
 
 <PageTitle>WhatsForDinner – @(_recipe?.Name ?? "Rezept")</PageTitle>
 
-<a class="back" href="recipes">‹ Alle Rezepte</a>
+@if (Back?.StartsWith("./") == true)
+{
+    @* history instead of a new visit, so the page before keeps its scroll position *@
+    <a class="back" href="@Back" @onclick="@(() => Js.InvokeVoidAsync("history.back").AsTask())" @onclick:preventDefault>‹ Zurück</a>
+}
+else
+{
+    <a class="back" href="recipes">‹ Alle Rezepte</a>
+}
 
 @if (_recipe is { } recipe)
 {
@@ -110,6 +119,8 @@ else
 
 @code {
     [Parameter] public Guid Id { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "back")] public string? Back { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "servings")] public int? Servings { get; set; }
 
     private RecipeDto? _recipe;
     private int _choice;
@@ -123,7 +134,7 @@ else
         (_recipe, _missing, _failed) = (null, false, false);
         try
         {
-            _recipe = await Api.RecipeAsync(Id);
+            _recipe = await Api.RecipeAsync(Id, Servings);
             _missing = _recipe is null;
             if (_recipe is not null) _choice = _recipe.ServingChoices.ToList().IndexOf(_recipe.Servings);
         }

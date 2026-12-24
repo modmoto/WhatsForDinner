@@ -17,18 +17,7 @@
         {
             <li @key="recipe.Id">
                 <a href="recipes/@recipe.Id">
-                    @if (recipe.PictureUrl is not null)
-                    {
-                        <img class="picture" src="@recipe.PictureUrl" alt="" loading="lazy" />
-                    }
-                    <span class="card-text">
-                        <strong>@recipe.Name</strong>
-                        @if (recipe.Headline is not null)
-                        {
-                            <span>@recipe.Headline</span>
-                        }
-                        <span class="muted">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)</span>
-                    </span>
+                    <RecipeSummary Recipe="recipe" />
                 </a>
             </li>
         }

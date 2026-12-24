@@ -2,7 +2,7 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Web.Services;
 
-/// <summary>The German texts for amounts, units and allergens of a recipe.</summary>
+/// <summary>The German texts for amounts, units, allergens and wishes of a recipe.</summary>
 public static class RecipeTexts
 {
     public const string ToTaste = "nach Geschmack";
@@ -42,6 +42,15 @@ public static class RecipeTexts
             _ => code,
         }
         : code;
+
+    public static string Wish(string code) => code switch
+    {
+        "Meat" => "Fleisch",
+        "Fish" => "Fisch",
+        "Vegetarian" => "Vegetarisch",
+        "ReducedCalories" => "Kalorienarm",
+        _ => code,
+    };
 
     public static string Facts(int? minutes, int? calories) => string.Join(" · ", new[]
     {

@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
@@ -6,26 +7,48 @@ namespace WhatsForDinner.Application.Planning;
 
 public sealed record DishView(Recipe Recipe, int Servings, bool IsSkipped);
 
-/// <summary>Alternatives: the proposals not picked, none once the week is over.</summary>
+/// <summary>A proposal not picked, with the wishes of a mix it fulfils.</summary>
+public sealed record AlternativeView(Recipe Recipe, IReadOnlyList<DishWish> Wishes);
+
+/// <summary>
+/// Alternatives: the proposals not picked, none once the week is over. MissingDishes: how many fewer than the dishes
+/// per week could be planned, none once the week is over.
+/// </summary>
 public sealed record WeekPlanView(
-    IsoWeek Week, bool IsOver, bool HasMenu, IReadOnlyList<DishView> Dishes, IReadOnlyList<Recipe> Alternatives,
-    IReadOnlyList<DishWish> Mix, bool HasOwnMix, IReadOnlyList<DishWish> UnfilledWishes)
+    IsoWeek Week, bool IsOver, bool HasMenu, IReadOnlyList<DishView> Dishes,
+    IReadOnlyList<AlternativeView> Alternatives, IReadOnlyList<DishWish> Mix, bool HasOwnMix,
+    IReadOnlyList<DishWish> UnfilledWishes, int MissingDishes)
 {
-    internal static WeekPlanView Of(WeekPlan plan, IEnumerable<Recipe> recipes, bool isOver, bool hasMenu)
+    public static readonly IReadOnlyList<int> ServingChoices = [.. Enumerable.Range(1, HouseholdSettings.MaxServings)];
+
+    internal static WeekPlanView OfPast(WeekPlan plan, IEnumerable<Recipe> recipes, bool hasMenu) =>
+        new(plan.Week, true, hasMenu, DishesOf(plan, VisibleTo(plan, recipes)), [], plan.Mix, plan.HasOwnMix,
+            plan.UnfilledWishes, 0);
+
+    internal static WeekPlanView Of(OpenPlan open)
     {
-        var byId = recipes.Where(r => r.IsVisibleTo(plan.HouseholdId)).ToDictionary(r => r.Id);
+        var (plan, request) = (open.Plan, open.Request);
+        var byId = VisibleTo(plan, request.Recipes);
         var picked = plan.Dishes.Select(d => d.RecipeId).ToHashSet();
-        return new WeekPlanView(plan.Week, isOver, hasMenu,
+        var dishes = DishesOf(plan, byId);
+        return new WeekPlanView(plan.Week, false, request.Menu is not null, dishes,
             [
-                .. plan.Dishes.Where(d => byId.ContainsKey(d.RecipeId))
-                    .Select(d => new DishView(byId[d.RecipeId], d.Servings, d.IsSkipped)),
+                .. plan.Proposals.Where(id => !picked.Contains(id) && byId.ContainsKey(id)).Select(id =>
+                    new AlternativeView(byId[id],
+                        [.. Enum.GetValues<DishWish>().Where(w => w.IsMetBy(byId[id].Content, request.Catalogue))])),
             ],
-            isOver ? [] : [.. plan.Proposals.Where(id => !picked.Contains(id) && byId.ContainsKey(id)).Select(id => byId[id])],
-            plan.Mix, plan.HasOwnMix, plan.UnfilledWishes);
+            plan.Mix, plan.HasOwnMix, plan.UnfilledWishes,
+            Math.Max(request.Household.Settings.DishesPerWeek - dishes.Count, 0));
     }
 
-    internal static WeekPlanView Of(OpenPlan open) =>
-        Of(open.Plan, open.Request.Recipes, isOver: false, hasMenu: open.Request.Menu is not null);
+    private static Dictionary<Guid, Recipe> VisibleTo(WeekPlan plan, IEnumerable<Recipe> recipes) =>
+        recipes.Where(r => r.IsVisibleTo(plan.HouseholdId)).ToDictionary(r => r.Id);
+
+    private static List<DishView> DishesOf(WeekPlan plan, Dictionary<Guid, Recipe> byId) =>
+    [
+        .. plan.Dishes.Where(d => byId.ContainsKey(d.RecipeId))
+            .Select(d => new DishView(byId[d.RecipeId], d.Servings, d.IsSkipped)),
+    ];
 }
 
 /// <summary>The weeks that can be planned, this one first.</summary>
@@ -45,7 +68,7 @@ public sealed class GetWeekPlan(
 
         if (await plans.FindAsync(householdId, week, ct) is not { } plan) return null;
         var found = await recipes.ListAsync([.. plan.Dishes.Select(d => d.RecipeId)], ct);
-        return WeekPlanView.Of(plan, found, isOver: true, await menus.FindAsync(week, ct) is not null);
+        return WeekPlanView.OfPast(plan, found, await menus.FindAsync(week, ct) is not null);
     }
 }
 

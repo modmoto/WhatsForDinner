@@ -54,11 +54,25 @@ public class BrowseRecipesTests
         await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, ct: Ct);
         var soup = await StoredAsync("Moon soup");
 
-        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), get).ExecuteAsync(household.Id, soup.Id, Ct);
+        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), get).ExecuteAsync(household.Id, soup.Id, ct: Ct);
 
         Assert.Equal(6, view!.Servings);
         Assert.Equal([2, 3, 4, 6], view.ServingChoices);
         Assert.Equal([100m, 150m, 200m, 300m], view.Ingredients[0].Amounts.Select(a => a!.Value));
+    }
+
+    [Theory]
+    [InlineData(6, 6)]
+    [InlineData(20, 2)]
+    public async Task Starts_at_the_servings_asked_for_if_they_are_possible(int wanted, int servings)
+    {
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var soup = await StoredAsync("Moon soup");
+
+        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), new GetHousehold(_households))
+            .ExecuteAsync(household.Id, soup.Id, wanted, Ct);
+
+        Assert.Equal(servings, view!.Servings);
     }
 
     [Fact]
@@ -69,8 +83,8 @@ public class BrowseRecipesTests
         var get = new GetRecipe(_recipes, new InMemoryIngredientRepository(),
             new GetHousehold(_households));
 
-        Assert.Null(await get.ExecuteAsync(household.Id, secret.Id, Ct));
-        Assert.Null(await get.ExecuteAsync(household.Id, Guid.NewGuid(), Ct));
+        Assert.Null(await get.ExecuteAsync(household.Id, secret.Id, ct: Ct));
+        Assert.Null(await get.ExecuteAsync(household.Id, Guid.NewGuid(), ct: Ct));
     }
 
     private async Task<WeekRecipes> WeekAsync()
