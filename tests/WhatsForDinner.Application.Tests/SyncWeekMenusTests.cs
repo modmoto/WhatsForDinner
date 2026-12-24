@@ -14,14 +14,14 @@ public class SyncWeekMenusTests
     private readonly InMemoryWeekMenuRepository _menus = new();
     private readonly InMemoryRecipeFiles _files = new();
     private readonly InMemorySyncRunRepository _runs = new();
-    private readonly FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 30, 4, 0, 0, TimeSpan.Zero) };
+    private readonly FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 23, 4, 0, 0, TimeSpan.Zero) };
 
     private Task<SyncRun> SyncAsync() =>
         new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files), _runs, _clock, new NoProgress(), NullLogger<SyncWeekMenus>.Instance)
             .ExecuteAsync(Ct);
 
     [Fact]
-    public async Task Stores_the_current_and_the_coming_weeks_with_their_recipes()
+    public async Task Stores_the_next_two_weeks_with_their_recipes()
     {
         _source.Week(2026, 53, "soup");
         _source.Week(2027, 1, "pie");
@@ -207,14 +207,15 @@ public class SyncWeekMenusTests
     }
 
     [Fact]
-    public async Task Only_four_weeks_ahead_are_read()
+    public async Task Only_the_next_two_weeks_are_read()
     {
-        foreach (var week in new[] { (2026, 53), (2027, 1), (2027, 2), (2027, 3), (2027, 4), (2027, 5) })
+        foreach (var week in new[] { (2026, 52), (2026, 53), (2027, 1), (2027, 2) })
             _source.Week(week.Item1, week.Item2, "soup");
 
         var run = await SyncAsync();
 
-        Assert.Equal(5, run.Weeks);
+        Assert.Equal(2, run.Weeks);
+        Assert.Equal((null, null), (await _menus.FindAsync(new IsoWeek(2026, 52), Ct), await _menus.FindAsync(new IsoWeek(2027, 2), Ct)));
     }
 
     [Fact]

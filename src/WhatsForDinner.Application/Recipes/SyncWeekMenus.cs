@@ -5,7 +5,7 @@ using WhatsForDinner.Domain.Recipes;
 namespace WhatsForDinner.Application.Recipes;
 
 /// <summary>
-/// Reads the menus of the current and the coming weeks and the recipes of their dishes. A run picks up where the last
+/// Reads the menus of the next two weeks and the recipes of their dishes. A run picks up where the last
 /// one ended: a recipe page is read again only after a week, when a file is missing or when an older parser read it.
 /// The last also holds for dishes of earlier menus. Runs in the sync process.
 /// </summary>
@@ -21,7 +21,7 @@ public sealed class SyncWeekMenus(
     ILogger<SyncWeekMenus> log)
 {
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromDays(7);
-    public const int MostWeeks = 5;
+    public const int MostWeeks = 2;
     public const int FailuresInARow = 10;
     private const int NamedFailures = 10;
 
@@ -72,7 +72,7 @@ public sealed class SyncWeekMenus(
             .SelectMany(m => m.Entries)
             .GroupBy(e => e.DishId)
             .ToDictionary(g => g.Key, g => g.MaxBy(e => e.FetchedAt)!);
-        var week = IsoWeek.Of(clock.Now);
+        var week = IsoWeek.Of(clock.Now).Next();
 
         for (var i = 0; i < MostWeeks; i++, week = week.Next())
         {
