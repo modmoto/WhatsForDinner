@@ -268,19 +268,24 @@ span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 }
 
 /* Recipe page: the picture runs to the edges, the text lies over its lower end */
-.book { position: relative; isolation: isolate; display: grid; margin: 0 calc(-1 * var(--pad)); touch-action: pan-y pinch-zoom; }
+.book { position: relative; isolation: isolate; display: grid; margin: 0 calc(-1 * var(--pad)); }
 .leaf { grid-area: 1 / 1; position: relative; min-width: 0; padding: 0 var(--pad); background: var(--paper); }
 .leaf[inert] { display: none; }
-.book[data-turning] .leaf { display: block; }
-.leaf > .hero { width: calc(100% + 2 * var(--pad)); max-width: none; margin: 0 calc(-1 * var(--pad)); border-radius: 0; aspect-ratio: 1; }
-.paper { position: fixed; z-index: 3; top: 0; left: 0; pointer-events: none; }
+/* both pictures lie on each other, the texts above both of them */
+.book[data-turning] .leaf { background: none; }
+.leaf[data-shown] { display: block; }
+.leaf[data-top] > .hero { position: relative; z-index: 1; }
+.leaf[data-top] > .sheet { z-index: 3; background: none; }
+.book .sheet > * { opacity: var(--shown, 1); }
+.leaf > .hero { touch-action: pan-y pinch-zoom; width: calc(100% + 2 * var(--pad)); max-width: none; margin: 0 calc(-1 * var(--pad)); border-radius: 0; aspect-ratio: 1; }
+.paper { position: absolute; z-index: 1; top: 0; pointer-events: none; }
 .over-picture { grid-area: 1 / 1; z-index: 4; position: relative; align-self: start; aspect-ratio: 1; pointer-events: none; transition: opacity .15s; }
 .book[data-turning] .over-picture { opacity: 0; }
 .over-picture > * { position: absolute; background: rgb(255 255 255 / .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); pointer-events: auto; }
 .over-picture > .back { top: .75rem; left: var(--pad); padding: 0 .875rem 0 .5rem; border-radius: 2rem; }
 .over-picture > button { top: calc(50% - var(--tap) / 2); left: .75rem; width: var(--tap); padding: 0; border-radius: 50%; }
 .over-picture > button[data-turn=on] { left: auto; right: .75rem; }
-.hero + .sheet { position: relative; margin: -1.5rem calc(-1 * var(--pad)) 0; padding: 1.5rem var(--pad) 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--paper); }
+.hero + .sheet { position: relative; z-index: 2; margin: -1.5rem calc(-1 * var(--pad)) 0; padding: 1.5rem var(--pad) 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--paper); }
 .title { display: flex; justify-content: space-between; gap: 1rem; }
 .title h1 { min-width: 0; margin: 0 0 .375rem; overflow-wrap: break-word; }
 .title .facts { flex: none; display: flex; flex-direction: column; padding-top: .375rem; text-align: right; }
@@ -368,6 +373,7 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
     .book { width: 100%; max-width: calc(1.5 * clamp(20rem, 100svh - 17.5rem, 41rem)); margin: 0 auto; }
     .leaf { padding: 0; }
     .leaf > .hero { width: 100%; margin: 0; border-radius: var(--r-l); aspect-ratio: 3 / 2; }
+    .paper { border-radius: var(--r-l); }
     .over-picture { aspect-ratio: 3 / 2; }
     .over-picture > .back { top: 1rem; left: 1rem; }
     .hero + .sheet { margin: 0; padding: 1.5rem 0 0; }
