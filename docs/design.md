@@ -257,6 +257,9 @@ Technical:
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
   measured).
 - The files volume is not backed up. Own recipe photos (7.3) need it.
+- Most dishes of the menu cannot be read: their address leads to another version of the dish (see Findings). To decide
+  before 1.4: store that version (for some with Thermomix steps or double meat), or only the dishes with a page of
+  their own, or find another public source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
 - The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
@@ -282,6 +285,10 @@ Technical:
   appliance and occasion. Below some of them one level by ingredient, e.g. `fleisch-rezepte/hackfleisch`.
 - Many recipe pages carry their collections (`recipeCollectionTags`; 9 of 14 archive pages). Rules on ingredients and
   cuisine fill the gaps.
+- W53, all 94 addresses asked: only 12 answer themselves. 80 redirect (301) to a recipe with another id, 2 to another
+  address of the same id. The target is the version HelloFresh marks as canonical, e.g. a Thermomix or double-protein
+  one. The menu itself holds no ingredients, steps or allergens. This replaces the check of three pages above.
+- A week without a menu answers 200 with no dishes.
 - Not checked: order of the dishes for a customer, menu after signing in.
 
 ### HelloFresh recipes (checked 2026-12-23 and 2026-12-24, small samples)

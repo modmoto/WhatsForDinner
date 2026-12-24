@@ -1,0 +1,29 @@
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Application.Ports;
+
+/// <summary>A dish of a weekly menu and the address of its recipe.</summary>
+public sealed record MenuDish(string RecipeId, string Name, Uri Page);
+
+/// <summary>A file to download, and the name the recipe's content knows it by.</summary>
+public sealed record SourceFile(string Name, Uri Url);
+
+/// <summary>
+/// The source may answer a dish's address with another version of the dish; then the id differs from the one in
+/// the menu. Without an update time the source does not say when the recipe changed.
+/// </summary>
+public sealed record SourceRecipe(
+    string RecipeId, RecipeContent Content, IReadOnlyList<SourceFile> Files, DateTimeOffset? UpdatedAt);
+
+/// <summary>Where synced recipes come from. Requests are slowed down, so every call can take a while.</summary>
+public interface IRecipeSource
+{
+    /// <summary>The dishes of an ISO week, empty if the source has no menu for it.</summary>
+    Task<IReadOnlyList<MenuDish>> FetchMenuAsync(int year, int week, CancellationToken ct = default);
+
+    /// <summary>Null: there is no recipe at this address.</summary>
+    Task<SourceRecipe?> FetchRecipeAsync(Uri page, CancellationToken ct = default);
+
+    /// <summary>Null: there is no such file. The caller disposes the stream.</summary>
+    Task<Stream?> OpenFileAsync(Uri url, CancellationToken ct = default);
+}
