@@ -24,15 +24,32 @@ public sealed class GetShoppingList(
     }
 }
 
-public sealed class TickShoppingItem(GetShoppingList get, IShoppingTickRepository ticks)
+public sealed class TickShoppingItem(
+    GetShoppingList get, IShoppingTickRepository ticks, IWeekPlanRepository plans)
 {
     /// <summary>State null: open again. Returns null for a week that is over and was never planned.</summary>
     public async Task<ShoppingListView?> ExecuteAsync(
         Guid householdId, IsoWeek week, string key, TickState? state, CancellationToken ct = default)
     {
         if (await get.ExecuteAsync(householdId, week, ct) is not { } view) return null;
-        if (state is { } ticked) await ticks.SaveAsync(householdId, week, key, view.List.TickFor(key, ticked), ct);
-        else await ticks.RemoveAsync(householdId, week, key, ct);
+        if (state is { } ticked)
+        {
+            var tick = view.List.TickFor(key, ticked);
+            // what was bought for a dish must not be swapped away by a new menu
+            if (ticked == TickState.Bought && !view.IsOver) await ChooseDishesAsync(householdId, week, ct);
+            await ticks.SaveAsync(householdId, week, key, tick, ct);
+        }
+        else
+        {
+            await ticks.RemoveAsync(householdId, week, key, ct);
+        }
+
         return view with { List = view.List.With(key, state) };
+    }
+
+    private async Task ChooseDishesAsync(Guid householdId, IsoWeek week, CancellationToken ct)
+    {
+        if (await plans.FindAsync(householdId, week, ct) is { } plan && plan.ChooseAll())
+            await plans.SaveAsync(plan, ct);
     }
 }

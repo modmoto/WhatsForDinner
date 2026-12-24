@@ -16,6 +16,16 @@ public class RecipeTextsTests
             code => Assert.NotEqual(code, RecipeTexts.Allergen(code)));
 
     [Fact]
+    public void Every_aisle_of_the_list_has_a_heading_of_its_own()
+    {
+        var headings = Enum.GetValues<Aisle>().Where(a => a != Aisle.NotBought)
+            .Select(a => RecipeTexts.Aisle(a.ToString())).ToList();
+
+        Assert.DoesNotContain(RecipeTexts.Aisle(null), headings);
+        Assert.Equal(headings, headings.Distinct());
+    }
+
+    [Fact]
     public void Facts_that_are_missing_leave_no_gap()
     {
         Assert.Equal("30 Min.", RecipeTexts.Facts(30, null));

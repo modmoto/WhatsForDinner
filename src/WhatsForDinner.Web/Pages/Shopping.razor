@@ -1,6 +1,135 @@
 @page "/shopping"
+@inject Api Api
 
 <PageTitle>WhatsForDinner – Einkauf</PageTitle>
 
 <h1>Einkauf</h1>
-<p class="muted">Hier entsteht deine Einkaufsliste.</p>
+
+@if (_weeks.Count > 1)
+{
+    <nav class="week-switch" aria-label="Woche wählen">
+        @for (var i = 0; i < _weeks.Count; i++)
+        {
+            var week = _weeks[i];
+            <a class="button @(week == _week ? "" : "secondary")" aria-current="@(week == _week ? "page" : null)"
+               href="shopping?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+        }
+    </nav>
+}
+
+@if (_error is not null)
+{
+    <p class="error" role="alert">@_error</p>
+}
+@if (_failed)
+{
+    <p role="alert">Die Einkaufsliste konnte nicht geladen oder gespeichert werden. Prüfe deine Verbindung.</p>
+    <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+}
+
+@if (_list is { } list)
+{
+    if (list.Items.Count == 0 && list.Staples.Count == 0)
+    {
+        <p class="muted">Die Liste ist leer. Es gibt keine Gerichte, für die du einkaufen musst.</p>
+    }
+
+    @foreach (var aisle in list.Items.GroupBy(i => i.Aisle))
+    {
+        <h2 @key="@($"heading-{aisle.Key}")">@RecipeTexts.Aisle(aisle.Key)</h2>
+        <ul class="list shopping" @key="@($"aisle-{aisle.Key}")">
+            @foreach (var item in aisle)
+            {
+                @Row(item)
+            }
+        </ul>
+    }
+
+    if (list.Staples.Count > 0)
+    {
+        <h2>Hast du wahrscheinlich</h2>
+        <ul class="list shopping">
+            @foreach (var item in list.Staples)
+            {
+                @Row(item)
+            }
+        </ul>
+    }
+}
+else if (!_failed)
+{
+    <p class="muted">Lädt …</p>
+}
+
+@code {
+    /// <summary>The ISO week number to show; null or not open: this week.</summary>
+    [Parameter, SupplyParameterFromQuery(Name = "week")] public int? WeekNumber { get; set; }
+
+    private IReadOnlyList<WeekDto> _weeks = [];
+    private WeekDto? _week;
+    private ShoppingListDto? _list;
+    private bool _busy;
+    private bool _failed;
+    private string? _error;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        (_failed, _error) = (false, null);
+        Show(Api.LastWeeks ?? []);
+        try
+        {
+            Show(await Api.WeeksAsync());
+            if (_week is not { } week) return;
+            var list = await Api.ShoppingListAsync(week);
+            // the other week may have been chosen meanwhile
+            if (week == _week) _list = list;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private void Show(IReadOnlyList<WeekDto> weeks)
+    {
+        _weeks = weeks;
+        var week = weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? weeks.FirstOrDefault();
+        if (week != _week) _list = null;
+        _week = week;
+    }
+
+    /// <summary>The tick the item has already takes it back.</summary>
+    private async Task TickAsync(ShoppingItemDto item, string tick)
+    {
+        if (_busy || _week is not { } week) return;
+        (_busy, _failed, _error) = (true, false, null);
+        try
+        {
+            var saved = await Api.TickAsync(week, item.Key, item.Tick == tick ? null : tick);
+            if (saved.Value is null)
+            {
+                await LoadAsync();
+                _error = ErrorTexts.For(saved.Error);
+            }
+            else if (week == _week) _list = saved.Value;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+
+    private RenderFragment Row(ShoppingItemDto item) =>
+        @<li class="@(item.Tick is null ? "" : "done")" @key="item.Key">
+            <span class="item-text">
+                <strong>@item.Name</strong>
+                <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))</span>
+            </span>
+            <span class="item-ticks">
+                @TickButton(item, "Bought", "Gekauft")
+                @TickButton(item, "HaveIt", "Hab ich")
+            </span>
+        </li>;
+
+    private RenderFragment TickButton(ShoppingItemDto item, string tick, string label) =>
+        @<button type="button" class="@(item.Tick == tick ? "" : "secondary")"
+                 aria-pressed="@(item.Tick == tick ? "true" : "false")" aria-label="@item.Name: @label"
+                 disabled="@_busy" @onclick="@(() => TickAsync(item, tick))">@label</button>;
+}

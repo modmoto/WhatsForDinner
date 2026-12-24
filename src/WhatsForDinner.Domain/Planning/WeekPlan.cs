@@ -133,6 +133,14 @@ public sealed class WeekPlan
         Replace(dish, dish with { IsSkipped = isSkipped, IsChosen = true });
     }
 
+    /// <summary>Once shopping has started, every dish counts as chosen. False: they all did already.</summary>
+    public bool ChooseAll()
+    {
+        if (Dishes.All(d => d.IsChosen)) return false;
+        Dishes = [.. Dishes.Select(d => d with { IsChosen = true })];
+        return true;
+    }
+
     private PlannedDish DishOf(Guid recipeId) =>
         Dishes.FirstOrDefault(d => d.RecipeId == recipeId) ?? throw new DomainException(DomainError.DishNotPlanned);
 

@@ -98,6 +98,25 @@ public sealed class Api(HttpClient http)
 
     private WeekPlanDto Keep(WeekPlanDto plan) => _plans[new WeekDto(plan.Year, plan.Week)] = plan;
 
+    /// <summary>Null: a week that is over and was never planned.</summary>
+    public async Task<ShoppingListDto?> ShoppingListAsync(WeekDto week)
+    {
+        using var response = await http.GetAsync($"{Url(week)}/shopping-list");
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ShoppingListDto>();
+    }
+
+    /// <summary>Tick null: open again.</summary>
+    public async Task<Saved<ShoppingListDto>> TickAsync(WeekDto week, string key, string? tick)
+    {
+        using var response = await http.PutAsJsonAsync($"{Url(week)}/shopping-list/ticks", new ShoppingTickDto(key, tick));
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<ShoppingListDto>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
+    }
+
     public Task<SyncStatusDto?> SyncStatusAsync() => http.GetFromJsonAsync<SyncStatusDto>("api/admin/sync");
 
     public async Task RequestSyncAsync() => (await http.PostAsync("api/admin/sync", null)).EnsureSuccessStatusCode();

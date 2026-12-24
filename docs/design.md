@@ -94,6 +94,8 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - An item can be ticked as "bought" or "have it". It opens again when the week needs more of it than at the time of
   ticking; a ticked staple stays ticked.
 - The text for copying has one line per open item, the open staples last under a heading.
+- With an item ticked as "bought", every dish of that week counts as chosen: a new menu or other settings of the
+  proposals do not swap it any more. A dish the household may no longer eat is still replaced.
 
 **Pantry**
 - Dishes of a week over are subtracted, planned dishes are reserved. Ticking a staple as bought adds its pack.
@@ -192,6 +194,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 65 | g and ml of the same ingredient (oil, mayonnaise) stay side by side | No densities in the catalogue; these are mostly staples, whose amount hardly matters for shopping |
 | 66 | A tick stores the amounts asked for at that time, and each tick is stored on its own | More servings need another purchase; two people shopping together do not undo each other's ticks |
 | 67 | The text for copying is part of the shopping list's answer | Safari copies only right after a tap, without a request in between; it is there offline too |
+| 68 | The first item ticked as "bought" makes all dishes of the week chosen; "have it" does not, taking the tick back changes nothing | The daily menu sync must not swap dishes after shopping |
 
 ## Plan
 
@@ -320,9 +323,8 @@ Technical:
   of 2026-W52 and W53). Later every new name hides its dishes until it is in the catalogue.
 - Meat and fish wishes and the main ingredient also need task 1.6. Different cuts (chicken breast, sliced chicken) count
   as different main ingredients; the catalogue has no group for them.
-- A plan can change its dishes that were not chosen while the menu is still syncing, or after a change of the
-  ingredient catalogue. The shopping list changes with it, also after shopping. Decide with 3.2 whether that has to
-  stop, for example by making all dishes chosen with the first item ticked as bought.
+- Until something is ticked as bought, the dishes that were not chosen can change while the menu is still syncing or
+  after a change of the ingredient catalogue, and the shopping list with them.
 - Own recipes are not yet among what a week can propose (7.3).
 - The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
   does it yet.

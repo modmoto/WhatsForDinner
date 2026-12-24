@@ -28,6 +28,27 @@ public static class RecipeTexts
         }
         : code;
 
+    /// <summary>Null: an ingredient the catalogue does not know.</summary>
+    public static string Aisle(string? code) => code switch
+    {
+        "Produce" => "Obst & Gemüse",
+        "Bakery" => "Brot & Backwaren",
+        "Meat" => "Fleisch & Wurst",
+        "Fish" => "Fisch",
+        "Dairy" => "Milchprodukte & Eier",
+        "Chilled" => "Kühlregal",
+        "Frozen" => "Tiefkühl",
+        "PastaAndGrains" => "Nudeln, Reis & Hülsenfrüchte",
+        "CansAndJars" => "Konserven",
+        "SaucesAndOils" => "Öl & Saucen",
+        "Spices" => "Gewürze",
+        "Baking" => "Backzutaten & Nüsse",
+        "Spreads" => "Aufstriche & Frühstück",
+        "Snacks" => "Snacks",
+        "Drinks" => "Getränke",
+        _ => "Sonstiges",
+    };
+
     public static string Diet(string? code) => code switch
     {
         null => "Alles",

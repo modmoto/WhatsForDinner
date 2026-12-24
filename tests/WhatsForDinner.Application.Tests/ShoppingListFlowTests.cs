@@ -28,7 +28,7 @@ public class ShoppingListFlowTests
 
     private GetShoppingList Get => new(Plan, new InMemoryIngredientRepository(), _ticks);
 
-    private TickShoppingItem Tick => new(Get, _ticks);
+    private TickShoppingItem Tick => new(Get, _ticks, _plans);
 
     [Fact]
     public async Task Follows_the_servings_and_leaves_out_skipped_dishes()
@@ -72,13 +72,43 @@ public class ShoppingListFlowTests
         Assert.Null(await Tick.ExecuteAsync(id, new IsoWeek(2026, 40), "mint", TickState.Bought, Ct));
     }
 
+    [Fact]
+    public async Task After_the_first_bought_item_a_new_menu_swaps_no_dish()
+    {
+        var id = await EnterAsync();
+        var before = await DishesAsync(id);
+
+        await Tick.ExecuteAsync(id, This, "mint", TickState.HaveIt, Ct);
+        await NewMenuAsync();
+        var swapped = await DishesAsync(id);
+        Assert.NotEqual(before, swapped);
+
+        await Tick.ExecuteAsync(id, This, "mint", TickState.Bought, Ct);
+        await NewMenuAsync();
+
+        Assert.Equal(swapped, await DishesAsync(id));
+    }
+
+    private async Task<Guid[]> DishesAsync(Guid id) =>
+        [.. (await Plan.ExecuteAsync(id, This, Ct))!.Dishes.Select(d => d.Recipe.Id)];
+
     private async Task<decimal> MintAsync(Guid id) =>
         Assert.Single(Assert.Single((await Get.ExecuteAsync(id, This, Ct))!.List.Items).Amounts).Value;
 
     private async Task<Guid> EnterAsync()
     {
+        await NewMenuAsync();
+        return (await new EnterHousehold(_households).ExecuteAsync("anna", Ct)).Id;
+    }
+
+    private int _menusSynced;
+
+    // four dishes the household has not seen yet, in place of the menu before
+    private async Task NewMenuAsync()
+    {
         List<MenuEntry> entries = [];
-        for (var i = 1; i <= 4; i++)
+        var first = 4 * _menusSynced++ + 1;
+        for (var i = first; i < first + 4; i++)
         {
             var recipe = Recipe.Create(new HelloFreshSource($"{i}"), new RecipeContent($"Dish {i}")
             {
@@ -91,7 +121,6 @@ public class ShoppingListFlowTests
         }
 
         await _menus.SaveAsync(new WeekMenu(This, entries), Ct);
-        return (await new EnterHousehold(_households).ExecuteAsync("anna", Ct)).Id;
     }
 
     private sealed class Clock : IClock
