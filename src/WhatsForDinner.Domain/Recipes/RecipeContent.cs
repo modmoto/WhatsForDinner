@@ -1,0 +1,46 @@
+using WhatsForDinner.Domain.Common;
+
+namespace WhatsForDinner.Domain.Recipes;
+
+public enum Diet
+{
+    Vegetarian,
+    Vegan,
+}
+
+/// <summary>
+/// What the source says about a dish; a sync replaces it as a whole. Only the name is mandatory, because
+/// HelloFresh also has recipes without ingredients or steps.
+/// </summary>
+public sealed class RecipeContent
+{
+    public RecipeContent(string? name)
+    {
+        var trimmed = name?.Trim() ?? "";
+        if (trimmed.Length == 0) throw new DomainException(DomainError.RecipeNameMissing);
+        Name = trimmed;
+    }
+
+    public string Name { get; }
+    public string? Headline { get; init; }
+
+    /// <summary>File name in the recipe's folder.</summary>
+    public string? Picture { get; init; }
+
+    /// <summary>File name of the PDF card in the recipe's folder.</summary>
+    public string? Card { get; init; }
+
+    public TimeSpan? CookingTime { get; init; }
+    public int? CaloriesPerServing { get; init; }
+    public IReadOnlyList<RecipeIngredient> Ingredients { get; init; } = [];
+    public IReadOnlyList<RecipeStep> Steps { get; init; } = [];
+
+    /// <summary>Null: the source gives no allergen data, which is not the same as no allergens.</summary>
+    public RecipeAllergens? Allergens { get; init; }
+
+    /// <summary>Null: the source does not call it vegetarian or vegan.</summary>
+    public Diet? Diet { get; init; }
+
+    public IReadOnlyList<string> Cuisines { get; init; } = [];
+    public IReadOnlyList<string> Categories { get; init; } = [];
+}

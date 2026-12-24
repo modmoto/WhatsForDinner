@@ -8,6 +8,11 @@ public enum DomainError
     DishesPerWeekOutOfRange,
     ServingsOutOfRange,
     FewerProposalsThanDishes,
+    RecipeNameMissing,
+    StepTextMissing,
+    IngredientNameMissing,
+    AmountNotPositive,
+    UnitMissing,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

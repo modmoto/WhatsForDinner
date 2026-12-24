@@ -136,6 +136,10 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 26 | The UI addresses the user with "du", dates and numbers are formatted as `de-DE` | Private household app |
 | 27 | A household is created at the first request of a user who may use the app | Users without access leave no data |
 | 28 | Settings: 1-14 dishes per week, 1-8 servings, at least as many proposals as dishes | Keeps week and list sensible |
+| 29 | Amounts are kept per serving count as the source gives them. Other counts are interpolated, beyond the ends scaled from the closest one | HelloFresh rounds to packs (herbs: 10 g for 2, 3 and 4 persons) |
+| 30 | An amount that does not lie between those of the fewest and most servings is a mistake of the source and is interpolated instead | HelloFresh has "450 pieces" of salmon for 3 persons |
+| 31 | Allergens are the 14 of the EU; wheat, spelt etc. count as gluten, almonds etc. as nuts | Enough for a filter, errs on the safe side |
+| 32 | "To taste" is an ingredient without an amount; unknown units keep the source's name | Nothing is guessed or lost |
 
 ## Plan
 
@@ -289,7 +293,13 @@ Technical:
   utensils, rating. In the embedded JSON `prepTime` was longer than `totalTime`.
 - Ingredients: `shipped: false` marks what HelloFresh expects at home (oil, salt, sugar, water, but also butter and
   honey). Units: g, ml, Stück, Esslöffel, Teelöffel, Packung, Zweig, "nach Geschmack" (amount 0).
-- Allergens: the flag `tracesOf` separates traces.
+- Amounts (30 pages, 29 with ingredients): all had 2, 3 and 4 persons, not proportional. 2 of the 29 had a wrong amount
+  for 3 persons (450 pieces instead of 3, 5.5 packs instead of 1.5). One unit per ingredient across all yields.
+  Fractions carry float noise (`0.30000001192092896`).
+- Allergens: the flag `tracesOf` separates traces; without the flag it is none. 5 of the 30 pages listed wheat but
+  not gluten. `maycontaintracesofallergens` is a general warning, once without naming any allergen.
+- Fields can be missing altogether (`cardLink`, `updatedAt`). `totalTime` was 0 in 4 of the 30, `prepTime` in one.
+- Step texts are HTML (`p`, `span`, `br`), also in `instructionsMarkdown`.
 - Quality of 14 random archive pages: 7 without PDF card, 1 without ingredients and steps, some without tags.
 - PDF card: `cardLink`, `https://www.hellofresh.de/recipecards/card/<id>-de-DE.pdf` (other names occur), 2.4 MB in the
   one checked.

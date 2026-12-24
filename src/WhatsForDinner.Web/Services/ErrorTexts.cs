@@ -18,6 +18,11 @@ public static class ErrorTexts
                 $"Wähle 1 bis {HouseholdSettings.MaxDishesPerWeek} Gerichte pro Woche.",
             DomainError.ServingsOutOfRange => $"Wähle 1 bis {HouseholdSettings.MaxServings} Portionen.",
             DomainError.FewerProposalsThanDishes => "Wähle mindestens so viele Vorschläge wie Gerichte pro Woche.",
+            DomainError.RecipeNameMissing => "Bitte gib dem Rezept einen Namen.",
+            DomainError.StepTextMissing => "Bitte beschreibe jeden Schritt.",
+            DomainError.IngredientNameMissing => "Bitte gib jeder Zutat einen Namen.",
+            DomainError.AmountNotPositive => "Eine Menge muss größer als 0 sein.",
+            DomainError.UnitMissing => "Bitte gib zu jeder Menge eine Einheit an.",
             _ => Unknown,
         }
         : Unknown;
