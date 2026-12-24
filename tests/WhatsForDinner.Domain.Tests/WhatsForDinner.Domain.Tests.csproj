@@ -19,6 +19,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- the German error texts of the app only need the domain, so they are tested here -->
+  <ItemGroup>
+    <Compile Include="..\..\src\WhatsForDinner.Web\Services\ErrorTexts.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\WhatsForDinner.Domain\WhatsForDinner.Domain.csproj" />
   </ItemGroup>

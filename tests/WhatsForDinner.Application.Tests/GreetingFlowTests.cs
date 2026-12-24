@@ -15,7 +15,7 @@ public class GreetingFlowTests
 
         var listed = await new ListGreetings(_greetings).ExecuteAsync(Ct);
 
-        Assert.Equal("Hello Anna!", Assert.Single(listed).Text);
+        Assert.Equal("Anna", Assert.Single(listed).Name);
     }
 
     [Fact]

@@ -4,16 +4,16 @@
 
 <PageTitle>WhatsForDinner</PageTitle>
 
-<h1>Hello World</h1>
+<h1>Hallo Welt</h1>
 
 @if (_me is not null)
 {
-    <p class="muted">The server knows you as @_me.Name@(_me.IsAdmin ? " (admin)" : "").</p>
+    <p class="muted">Der Server kennt dich als @_me.Name@(_me.IsAdmin ? " (Admin)" : "").</p>
 }
 
 <form class="row" @onsubmit="SayHelloAsync">
-    <input @bind="_name" maxlength="@Greeting.MaxNameLength" placeholder="Your name" aria-label="Your name" />
-    <button type="submit">Say hello</button>
+    <input @bind="_name" maxlength="@Greeting.MaxNameLength" placeholder="Dein Name" aria-label="Dein Name" />
+    <button type="submit">Hallo sagen</button>
 </form>
 
 @if (_message is not null)
@@ -25,14 +25,14 @@
     @foreach (var greeting in _greetings)
     {
         <li @key="greeting.Id">
-            <span>@greeting.Text</span>
-            <span class="muted">@greeting.Source · @greeting.CreatedAt.ToLocalTime().ToString("g")</span>
+            <span>Hallo @greeting.Name!</span>
+            <span class="muted">@SourceText(greeting.Source) · @greeting.CreatedAt.ToLocalTime().ToString("g")</span>
         </li>
     }
 </ul>
 
 @code {
-    private const string Offline = "No connection to the server – please try again later.";
+    private const string Offline = "Keine Verbindung zum Server. Bitte versuche es später erneut.";
 
     private IReadOnlyList<GreetingDto> _greetings = [];
     private MeDto? _me;
@@ -44,6 +44,8 @@
         await RunAsync(LoadAsync);
         if (await Session.UserAsync() is not null) await RunAsync(async () => _me = await Api.MeAsync());
     }
+
+    private static string SourceText(string source) => source == "Sync" ? "Synchronisation" : source;
 
     private async Task LoadAsync() => _greetings = await Api.GreetingsAsync();
 

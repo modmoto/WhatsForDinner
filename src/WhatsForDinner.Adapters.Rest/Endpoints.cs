@@ -52,5 +52,5 @@ internal static class Endpoints
         });
     }
 
-    private static GreetingDto ToDto(Greeting g) => new(g.Id, g.Text, g.Source.ToString(), g.CreatedAt);
+    private static GreetingDto ToDto(Greeting g) => new(g.Id, g.Name, g.Source.ToString(), g.CreatedAt);
 }

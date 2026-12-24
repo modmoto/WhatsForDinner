@@ -1,4 +1,13 @@
 namespace WhatsForDinner.Domain.Common;
 
-/// <summary>A business rule was broken; the message is shown to the user.</summary>
-public sealed class DomainException(string message) : Exception(message);
+/// <summary>Which business rule was broken; the UI turns it into a text.</summary>
+public enum DomainError
+{
+    GreetingNameMissing,
+    GreetingNameTooLong,
+}
+
+public sealed class DomainException(DomainError error) : Exception(error.ToString())
+{
+    public DomainError Error { get; } = error;
+}

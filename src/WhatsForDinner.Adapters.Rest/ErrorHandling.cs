@@ -12,7 +12,7 @@ internal static class ErrorHandling
             catch (DomainException e) when (!ctx.Response.HasStarted)
             {
                 ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
-                await ctx.Response.WriteAsJsonAsync(new ErrorDto(e.Message));
+                await ctx.Response.WriteAsJsonAsync(new ErrorDto(e.Error.ToString()));
             }
         });
 }

@@ -1,6 +1,7 @@
 {
   "name": "WhatsForDinner",
   "short_name": "WhatsForDinner",
+  "lang": "de",
   "id": "./",
   "start_url": "./",
   "display": "standalone",

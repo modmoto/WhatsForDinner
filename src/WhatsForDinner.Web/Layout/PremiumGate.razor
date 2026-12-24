@@ -8,7 +8,7 @@
 
 @if (!_loaded)
 {
-    <p class="muted">Loading …</p>
+    <p class="muted">Lädt …</p>
 }
 else if (IsOpenPage || _mayUse)
 {
@@ -16,14 +16,14 @@ else if (IsOpenPage || _mayUse)
 }
 else if (!_signedIn)
 {
-    <h1>Welcome</h1>
-    <p>Please sign in to continue.</p>
-    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+    <h1>Willkommen</h1>
+    <p>Bitte melde dich an, um fortzufahren.</p>
+    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
 }
 else
 {
-    <h1>No access yet</h1>
-    <p role="alert">You are not a premium user yet. Please contact Moto.</p>
+    <h1>Noch kein Zugang</h1>
+    <p role="alert">Du bist noch kein Premium-Nutzer. Bitte wende dich an Moto.</p>
 }
 
 @code {

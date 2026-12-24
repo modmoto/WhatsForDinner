@@ -14,7 +14,7 @@ public sealed class Api(HttpClient http)
     {
         var response = await http.PostAsJsonAsync("api/greetings", new SayHelloDto(name));
         if (response.StatusCode == HttpStatusCode.BadRequest)
-            return (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Message;
+            return ErrorTexts.For((await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code);
         response.EnsureSuccessStatusCode();
         return null;
     }

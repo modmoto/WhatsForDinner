@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 
 <head>
     <meta charset="utf-8" />
@@ -17,24 +17,25 @@
 
 <body>
     <div id="app">
-        <p class="loading">Loading …</p>
+        <p class="loading">Lädt …</p>
     </div>
 
     <div id="update-ui" role="status">
-        <span>A new version is available.</span>
-        <button type="button">Reload</button>
+        <span>Eine neue Version ist verfügbar.</span>
+        <button type="button">Neu laden</button>
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
+        Ein unerwarteter Fehler ist aufgetreten.
+        <a href="." class="reload">Neu laden</a>
         <span class="dismiss">🗙</span>
     </div>
     <script src="js/device.js"></script>
     <script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
     <script src="js/auth.js"></script>
     <!-- plain name: the fingerprint placeholder is not replaced when the API project publishes the app -->
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>Blazor.start({ applicationCulture: 'de-DE' });</script>
     <script src="js/update.js"></script>
 </body>
 

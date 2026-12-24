@@ -9,26 +9,26 @@
 
 @if (!_loaded)
 {
-    <p>Loading …</p>
+    <p>Lädt …</p>
 }
 else if (!_signedIn)
 {
-    <p>Sign in with an admin account.</p>
-    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Sign in</button>
+    <p>Melde dich mit einem Admin-Konto an.</p>
+    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
 }
 else if (!_admin)
 {
-    <p>This page is for admins.</p>
+    <p>Diese Seite ist nur für Admins.</p>
 }
 else
 {
-    <h2>Sync</h2>
-    <p class="muted">The sync runs daily, this queues a run.</p>
-    <button type="button" disabled="@_busy" @onclick="SyncAsync">Sync now</button>
+    <h2>Synchronisation</h2>
+    <p class="muted">Die Synchronisation läuft täglich. Hier startest du sie zusätzlich.</p>
+    <button type="button" disabled="@_busy" @onclick="SyncAsync">Jetzt synchronisieren</button>
 
-    <h2>Jobs</h2>
-    <p class="muted">The Hangfire dashboard, open for one hour.</p>
-    <button type="button" class="secondary" disabled="@_busy" @onclick="DashboardAsync">Open job dashboard</button>
+    <h2>Aufträge</h2>
+    <p class="muted">Das Hangfire-Dashboard ist eine Stunde lang offen.</p>
+    <button type="button" class="secondary" disabled="@_busy" @onclick="DashboardAsync">Auftragsübersicht öffnen</button>
 }
 
 @if (_message is not null)
@@ -54,7 +54,7 @@ else
     private Task SyncAsync() => RunAsync(async () =>
     {
         await Api.RequestSyncAsync();
-        _message = "Sync requested.";
+        _message = "Synchronisation angefordert.";
     });
 
     private Task DashboardAsync() => RunAsync(async () =>
@@ -68,7 +68,7 @@ else
         _busy = true;
         _message = null;
         try { await action(); }
-        catch (HttpRequestException) { _message = "The server did not accept the request – check your connection and sign-in."; }
+        catch (HttpRequestException) { _message = "Der Server hat die Anfrage nicht angenommen. Prüfe Verbindung und Anmeldung."; }
         finally { _busy = false; }
     }
 }

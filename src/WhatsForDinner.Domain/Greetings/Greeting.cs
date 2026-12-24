@@ -19,13 +19,12 @@ public sealed class Greeting
     public string Name { get; }
     public GreetingSource Source { get; }
     public DateTimeOffset CreatedAt { get; }
-    public string Text => $"Hello {Name}!";
 
     public static Greeting Create(string? name, GreetingSource source, DateTimeOffset now)
     {
         var trimmed = name?.Trim() ?? "";
-        if (trimmed.Length == 0) throw new DomainException("Please enter a name.");
-        if (trimmed.Length > MaxNameLength) throw new DomainException($"A name has at most {MaxNameLength} characters.");
+        if (trimmed.Length == 0) throw new DomainException(DomainError.GreetingNameMissing);
+        if (trimmed.Length > MaxNameLength) throw new DomainException(DomainError.GreetingNameTooLong);
         return new Greeting(Guid.NewGuid(), trimmed, source, now);
     }
 

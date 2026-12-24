@@ -133,6 +133,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 23 | Dishes of a week that is over count as cooked unless marked as skipped | The pantry needs no tap after every meal |
 | 24 | The app opens the next week from Thursday | In time for the weekend shopping |
 | 25 | "May contain traces" does not filter, switchable | Would hide too much |
+| 26 | The UI addresses the user with "du", dates and numbers are formatted as `de-DE` | Private household app |
 
 ## Plan
 
