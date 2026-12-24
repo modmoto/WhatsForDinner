@@ -190,9 +190,6 @@ public sealed class Api(HttpClient http)
     public Task<WeekChange> PlanDishAsync(WeekDto week, Guid recipeId, Guid? insteadOf = null) =>
         ChangeAsync($"{Url(week)}/dishes/{recipeId}", new PlanDishDto(insteadOf));
 
-    public Task<WeekChange> ChangeServingsAsync(WeekDto week, Guid recipeId, int servings) =>
-        ChangeAsync($"{Url(week)}/dishes/{recipeId}/servings", new DishServingsDto(servings));
-
     public Task<WeekChange> SkipDishAsync(WeekDto week, Guid recipeId, bool isSkipped) =>
         ChangeAsync($"{Url(week)}/dishes/{recipeId}/skipped", new SkippedDto(isSkipped));
 

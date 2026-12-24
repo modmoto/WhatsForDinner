@@ -83,8 +83,8 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
   diet profile allows can be planned from the recipes, for each open week. A suggestion can also be kept as it is.
 - A planned dish takes the place of a removed one, else a free place, else of the last suggestion. If all dishes are
   chosen, the app asks which one to give up.
-- A removed dish leaves its place free until another is planned; it is stored as skipped. Changing the servings makes a
-  dish chosen, too.
+- A removed dish leaves its place free until another is planned; it is stored as skipped. Every dish is cooked for
+  the servings of the household.
 - A week has the general mix of the household until it gets one of its own.
 - An open week is computed again when it is opened and the dishes per week, default servings, number of proposals,
   mix, menu, set of suitable recipes or the dishes of an earlier week have changed. Chosen dishes keep their places as
@@ -157,7 +157,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 19 | The HelloFresh sync may be built and started, weekly menus first | Approved by the user |
 | 20 | The number of proposals is a household setting, default: all dishes of the week's menu | The user wants to see as much as HelloFresh shows |
 | 21 | Invited people need the premium role, the admin grants it once | Closed beta |
-| 22 | 2 servings by default, changeable per dish | Household size |
+| 22 | 2 servings by default, changeable per dish (per dish: replaced by 146) | Household size |
 | 23 | Dishes of a week that is over count as cooked unless marked as skipped | The pantry needs no tap after every meal |
 | 24 | The app opens the next week from Thursday | In time for the weekend shopping |
 | 25 | "May contain traces" does not filter, switchable | Would hide too much |
@@ -196,7 +196,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 58 | Skipping a dish of an earlier week does not compute a planned week again | Its dishes may already be bought |
 | 59 | What was cooked and proposed comes from the stored plans of the six weeks before; a dish not marked as skipped counts as cooked, also of this week when next week is planned | No second store until ratings need one (5.2) |
 | 60 | Swapping has its own page with large cards and a filter per wish; the API says which wishes each alternative fulfils | About 90 dishes need room on a phone, and the UI does not judge recipes |
-| 61 | The week offers 1-8 servings per dish; a recipe opened from the week shows the servings planned for it | The amounts match what is cooked |
+| 61 | A recipe opened from the week shows the servings planned for it. The choice of 1-8 servings per dish on the week is replaced by 146 | The amounts match what is cooked |
 | 62 | **Assumption, user to confirm:** "A/B" puts the whole amount on each of the two ingredients | The source gives one amount for both (mostly 10 g herbs); rather a little too much than too little |
 | 63 | Only spoons stay spoons on the list (half tablespoons, below one whole teaspoons); together with ml they become ml | "2 EL Mehl" says more than "30 ml Mehl" |
 | 64 | Rounding up ignores up to 0.05 of a unit. Amounts in units we do not know are not rounded | Nobody buys another onion for that; an unknown unit may be divisible |
@@ -276,6 +276,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 138 | Dropped by 140: The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "WhatsForDinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
 | 139 | Dishes are chosen in the recipes ("Woche" tab for one week; "Diese Woche"/"Nächste Woche" on all other cards and the recipe page). The swap page and "Tauschen"/"Auslassen" are gone (replaces 60); "Entfernen" leaves a free place and can be undone | One way to fill a week instead of two odd ones |
 | 140 | The "Woche" tab shows the week's proposals instead of the plain menu (replaces 44), in an order that choosing does not change | The setting for the number of proposals and the wishes apply there; cards must not jump under the finger |
+| 146 | Servings are set in the profile only, the week has no choice per dish. Open weeks follow it, past weeks keep theirs | Requested by the user |
 | 141 | A chosen recipe stays even if it is incomplete, shares its name with another or is rated 1-2. Only the diet profile removes it | The household picked it on purpose |
 | 142 | A rated recipe shows its stars instead of a badge (replaces "Letztes Mal lecker" of 89) | Says more in the same room |
 | 143 | "Have it" on a recipe or the list puts a full pack into the pantry (changes 95, 98 and 104). "Reicht noch" in the pantry still sets the estimate of 95. Oil and white wine vinegar count as 750 ml bottles | "140 ml vinegar" looked made up; a bottle is what stands at home |

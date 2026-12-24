@@ -68,7 +68,8 @@ public sealed class WeekPlan
 
     /// <summary>
     /// Computes the proposals again if the settings, the mix, the menu, what may be proposed or the dishes of earlier
-    /// weeks have changed. Chosen dishes stay in their places as long as they may be proposed. False: nothing changed.
+    /// weeks have changed. Chosen dishes stay in their places as long as they may be proposed. Every dish is cooked for
+    /// the household's servings. False: nothing changed.
     /// </summary>
     public bool Refresh(ProposalRequest request, IReadOnlyList<WeekPlan>? earlier = null)
     {
@@ -80,18 +81,25 @@ public sealed class WeekPlan
             History = HistoryAfter(request.History, before),
         };
         var basis = BasisOf(request, before);
-        if (basis == Basis) return false;
+        var servings = request.Household.Settings.DefaultServings;
+        if (basis == Basis)
+        {
+            // plans stored while a dish could have servings of its own
+            if (Dishes.All(d => d.Servings == servings)) return false;
+            Dishes = [.. Dishes.Select(d => d with { Servings = servings })];
+            return true;
+        }
 
         var chosen = Dishes.Where(d => d.IsChosen).ToList();
         var proposals = Planning.Proposals.For(request with { Kept = [.. chosen.Select(d => d.RecipeId)] });
         var picked = proposals.Picked.Select(r => r.Id).ToHashSet();
         List<PlannedDish> kept = [.. chosen.Where(d => picked.Contains(d.RecipeId))];
-        var servings = request.Household.Settings.DefaultServings;
         List<PlannedDish> dishes =
         [
             .. proposals.Picked.Where(r => kept.All(d => d.RecipeId != r.Id)).Select(r => new PlannedDish(r.Id, servings)),
         ];
-        foreach (var dish in kept) dishes.Insert(Math.Min(Dishes.Index().First(d => d.Item == dish).Index, dishes.Count), dish);
+        foreach (var dish in kept) dishes.Insert(Math.Min(Dishes.Index().First(d => d.Item == dish).Index, dishes.Count),
+            dish with { Servings = servings });
 
         Mix = [.. request.Mix];
         Proposals = [.. proposals.Picked.Concat(proposals.Others).Select(r => r.Id)];
@@ -133,15 +141,7 @@ public sealed class WeekPlan
         }
 
         old ??= Dishes.LastOrDefault(d => !d.IsChosen) ?? throw new DomainException(DomainError.WeekFull);
-        Replace(old, new PlannedDish(recipe.Id, old.Servings) { IsChosen = true });
-    }
-
-    public void ChangeServings(Guid recipeId, int servings)
-    {
-        if (servings is < 1 or > HouseholdSettings.MaxServings)
-            throw new DomainException(DomainError.ServingsOutOfRange);
-        var dish = DishOf(recipeId);
-        Replace(dish, dish with { Servings = servings, IsChosen = true });
+        Replace(old, new PlannedDish(recipe.Id, settings.DefaultServings) { IsChosen = true });
     }
 
     /// <summary>A skipped dish does not count as cooked.</summary>

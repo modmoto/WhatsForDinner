@@ -227,8 +227,7 @@ span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 .tile { display: flex; flex-direction: column; overflow: hidden; }
 .tile .card-text { padding: .875rem var(--pad); }
 .tile-actions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: auto; padding: 0 var(--pad) var(--pad); }
-.tile-actions > :is(a, button, select) { flex: 1 1 auto; padding-inline: .5rem; font-size: .875rem; }
-.tile-actions > select { flex-basis: 7.5rem; padding-right: 1.5rem; background-position: right .375rem center; font-size: 1rem; }
+.tile-actions > :is(a, button) { flex: 1 1 auto; padding-inline: .5rem; font-size: .875rem; }
 
 .tile .state { position: absolute; top: .625rem; right: .625rem; padding: .1875rem .625rem; border-radius: 1rem; background: var(--amber-soft); color: var(--amber); font-size: .75rem; font-weight: 700; }
 .tile .state.chosen { background: var(--leaf-soft); color: var(--leaf); }

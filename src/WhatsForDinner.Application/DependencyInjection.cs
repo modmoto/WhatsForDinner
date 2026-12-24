@@ -46,7 +46,6 @@ public static class DependencyInjection
         services.AddScoped<GetOpenWeeks>();
         services.AddScoped<GetWeekPlan>();
         services.AddScoped<PlanDish>();
-        services.AddScoped<ChangeDishServings>();
         services.AddScoped<SkipDish>();
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();

@@ -147,7 +147,7 @@ public class WeekPlanFlowTests
         Assert.Empty(skipped.Proposals);
         Assert.Null(await Get.ExecuteAsync(id, new IsoWeek(2026, 40), Ct));
         Assert.Equal(DomainError.WeekOver, (await Assert.ThrowsAsync<DomainException>(
-            () => new ChangeDishServings(Open, _plans).ExecuteAsync(id, This, dish, 3, Ct))).Error);
+            () => new ChangeMixOfWeek(Open, _plans).ExecuteAsync(id, This, null, Ct))).Error);
     }
 
     [Fact]

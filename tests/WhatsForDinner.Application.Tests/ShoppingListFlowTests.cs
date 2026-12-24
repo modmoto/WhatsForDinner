@@ -33,6 +33,9 @@ public class ShoppingListFlowTests
 
     private GetShoppingList Get => new(Plan, Load, _ticks);
 
+    private Task ChangeServingsAsync(Guid id, int servings) =>
+        new ChangeHouseholdSettings(_households, new GetHousehold(_households)).ExecuteAsync(id, 3, servings, null, ct: Ct);
+
     private TickShoppingItem Tick => new(Get, _ticks, _plans, Load, _pantry, _clock);
 
     [Fact]
@@ -42,11 +45,11 @@ public class ShoppingListFlowTests
         Assert.Equal(60, await MintAsync(id)); // three dishes for 2 with 10 g per serving
         var dishes = (await Plan.ExecuteAsync(id, This, Ct))!.Dishes;
 
-        await new ChangeDishServings(Open, _plans).ExecuteAsync(id, This, dishes[0].Recipe.Id, 4, Ct);
-        Assert.Equal(80, await MintAsync(id));
+        await ChangeServingsAsync(id, 4);
+        Assert.Equal(120, await MintAsync(id));
 
         await new SkipDish(Plan, Open, _plans, _clock).ExecuteAsync(id, This, dishes[1].Recipe.Id, true, Ct);
-        Assert.Equal(60, await MintAsync(id));
+        Assert.Equal(80, await MintAsync(id));
     }
 
     [Fact]

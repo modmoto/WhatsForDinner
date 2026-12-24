@@ -1,5 +1,4 @@
 using WhatsForDinner.Application.Ports;
-using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
@@ -20,8 +19,6 @@ public sealed record WeekPlanView(
     IReadOnlyList<ProposalView> Proposals, IReadOnlyList<DishWish> Mix, bool HasOwnMix,
     IReadOnlyList<DishWish> UnfilledWishes, int MissingDishes, int Hidden)
 {
-    public static readonly IReadOnlyList<int> ServingChoices = [.. Enumerable.Range(1, HouseholdSettings.MaxServings)];
-
     internal static WeekPlanView OfPast(WeekPlan plan, IEnumerable<Recipe> recipes, bool hasMenu) =>
         new(plan.Week, true, hasMenu, DishesOf(plan, VisibleTo(plan, recipes)), [], plan.Mix, plan.HasOwnMix,
             plan.UnfilledWishes, 0, 0);
@@ -92,18 +89,6 @@ public sealed class PlanDish(OpenWeekPlan open, IWeekPlanRepository plans, IReci
         await plans.SaveAsync(current.Plan, ct);
         // again: a recipe that was not proposed changes what the other dishes are computed from
         return WeekPlanView.Of(await open.ExecuteAsync(householdId, week, ct));
-    }
-}
-
-public sealed class ChangeDishServings(OpenWeekPlan open, IWeekPlanRepository plans)
-{
-    public async Task<WeekPlanView> ExecuteAsync(
-        Guid householdId, IsoWeek week, Guid recipeId, int servings, CancellationToken ct = default)
-    {
-        var current = await open.ExecuteAsync(householdId, week, ct);
-        current.Plan.ChangeServings(recipeId, servings);
-        await plans.SaveAsync(current.Plan, ct);
-        return WeekPlanView.Of(current);
     }
 }
 

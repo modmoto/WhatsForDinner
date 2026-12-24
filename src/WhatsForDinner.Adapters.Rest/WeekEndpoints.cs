@@ -39,12 +39,6 @@ internal static class WeekEndpoints
             Result(await plan.ExecuteAsync(current.Id, new IsoWeek(year, number), recipeId, body.InsteadOf, ct), links,
                 await badges.ExecuteAsync(current.Id, ct)));
 
-        dish.MapPut("/servings", async (int year, int number, Guid recipeId, DishServingsDto body,
-                CurrentHousehold current, ChangeDishServings change, GetRecipeBadges badges, RecipeFileLinks links,
-                CancellationToken ct) =>
-            ToDto(await change.ExecuteAsync(current.Id, new IsoWeek(year, number), recipeId, body.Servings, ct), links,
-                await badges.ExecuteAsync(current.Id, ct)));
-
         dish.MapPut("/skipped", async (int year, int number, Guid recipeId, SkippedDto body,
                 CurrentHousehold current, SkipDish skip, GetRecipeBadges badges, RecipeFileLinks links,
                 CancellationToken ct) =>
@@ -67,6 +61,5 @@ internal static class WeekEndpoints
                 [.. a.Wishes.Select(w => w.ToString())])),
         ],
         [.. view.Mix.Select(w => w.ToString())], view.HasOwnMix,
-        [.. view.UnfilledWishes.Select(w => w.ToString())], view.MissingDishes, view.Hidden,
-        WeekPlanView.ServingChoices);
+        [.. view.UnfilledWishes.Select(w => w.ToString())], view.MissingDishes, view.Hidden);
 }

@@ -322,13 +322,38 @@ public class WeekPlanTests
         for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
         var plan = Plan();
         plan.Add(_menu[4], Request(), plan.Dishes[1].RecipeId);
-        plan.ChangeServings(plan.Dishes[1].RecipeId, 4);
         InMenu("Favorite", history: new() { IsFavorite = true });
 
         Assert.True(plan.Refresh(Request()));
 
         Assert.Equal(["Favorite", "Dish 5", "Dish 1"], Picked(plan));
-        Assert.Equal(new PlannedDish(plan.Dishes[1].RecipeId, 4) { IsChosen = true }, plan.Dishes[1]);
+        Assert.Equal(new PlannedDish(plan.Dishes[1].RecipeId, 2) { IsChosen = true }, plan.Dishes[1]);
+    }
+
+    [Fact]
+    public void Every_dish_follows_the_households_servings()
+    {
+        for (var i = 1; i <= 3; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+        plan.Choose(plan.Dishes[0].RecipeId);
+        _household.Change(new HouseholdSettings(3, 4, null));
+
+        Assert.True(plan.Refresh(Request()));
+
+        Assert.All(plan.Dishes, d => Assert.Equal(4, d.Servings));
+    }
+
+    [Fact]
+    public void Servings_of_its_own_in_a_stored_plan_are_dropped()
+    {
+        for (var i = 1; i <= 3; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+        var stored = WeekPlan.Restore(plan.HouseholdId, plan.Week, plan.Mix, false, plan.Proposals,
+            [.. plan.Dishes.Select(d => d with { Servings = 5 })], plan.UnfilledWishes, plan.Basis);
+
+        Assert.True(stored.Refresh(Request()));
+
+        Assert.Equal(plan.Dishes, stored.Dishes);
     }
 
     [Fact]
@@ -353,7 +378,7 @@ public class WeekPlanTests
     {
         for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
         var plan = Plan();
-        plan.ChangeServings(plan.Dishes[2].RecipeId, 4);
+        plan.Choose(plan.Dishes[2].RecipeId);
         _household.Change(new HouseholdSettings(1, 2, null));
 
         plan.Refresh(Request());
@@ -389,7 +414,7 @@ public class WeekPlanTests
         InMenu("Rice");
         InMenu("Beef", Of("beef", 200));
         var plan = Plan();
-        plan.ChangeServings(_menu[0].Id, 4);
+        plan.Choose(_menu[0].Id);
 
         plan.Change([DishWish.Fish, DishWish.Meat], Request());
 
@@ -446,7 +471,6 @@ public class WeekPlanTests
         plan.Add(_menu[5], Request(), _menu[4].Id);
         Assert.Equal(["Dish 1", "Dish 6", "Dish 4"], Picked(plan));
         Assert.Equal(DomainError.DishNotPlanned, Error(() => plan.Add(_menu[6], Request(), _menu[4].Id)));
-        Assert.Equal(DomainError.ServingsOutOfRange, Error(() => plan.ChangeServings(_menu[0].Id, 9)));
     }
 
     [Fact]

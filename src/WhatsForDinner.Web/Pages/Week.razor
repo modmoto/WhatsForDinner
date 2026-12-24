@@ -143,15 +143,6 @@
                     <span class="state @(dish.IsChosen ? "chosen" : "")">@(dish.IsChosen ? "Ausgewählt" : "Vorschlag")</span>
                 </a>
                 <div class="tile-actions">
-                    <select aria-label="Portionen" disabled="@_busy"
-                            @onchange="@(e => ChangeServingsAsync(recipe.Id, e))">
-                        @foreach (var choice in plan.ServingChoices)
-                        {
-                            <option value="@choice" selected="@(choice == dish.Servings)">
-                                @choice @(choice == 1 ? "Portion" : "Portionen")
-                            </option>
-                        }
-                    </select>
                     @if (!dish.IsChosen)
                     {
                         <button type="button" disabled="@_busy" aria-label="@recipe.Name behalten"
@@ -236,11 +227,6 @@ else if (!_failed)
         _week = weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? weeks.FirstOrDefault();
         _plan = _week is null ? null : Api.LastPlan(_week);
     }
-
-    private Task ChangeServingsAsync(Guid recipeId, ChangeEventArgs e) =>
-        int.TryParse(e.Value?.ToString(), out var servings)
-            ? ChangeAsync(week => Api.ChangeServingsAsync(week, recipeId, servings))
-            : Task.CompletedTask;
 
     private Task SkipAsync(Guid recipeId, bool isSkipped) =>
         ChangeAsync(week => Api.SkipDishAsync(week, recipeId, isSkipped));

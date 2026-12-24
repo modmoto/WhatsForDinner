@@ -152,12 +152,12 @@ public sealed record BookletDto(IReadOnlyList<int> Weeks, string Url);
 /// <summary>
 /// Proposals: what to choose from, planned dishes included, empty for a week that is over. HasOwnMix false: Mix is the general
 /// one of the household. UnfilledWishes: wishes of the mix no dish could be found for. MissingDishes: how many fewer
-/// than the dishes per week could be planned. Hidden: dishes of the menu the diet profile does not allow. ServingChoices: what a dish can be cooked for.
+/// than the dishes per week could be planned. Hidden: dishes of the menu the diet profile does not allow.
 /// </summary>
 public sealed record WeekPlanDto(
     int Year, int Week, bool IsOver, bool HasMenu, IReadOnlyList<PlannedDishDto> Dishes,
     IReadOnlyList<ProposalDto> Proposals, IReadOnlyList<string> Mix, bool HasOwnMix,
-    IReadOnlyList<string> UnfilledWishes, int MissingDishes, int Hidden, IReadOnlyList<int> ServingChoices);
+    IReadOnlyList<string> UnfilledWishes, int MissingDishes, int Hidden);
 
 /// <summary>Wishes: which wishes of a mix the recipe fulfils.</summary>
 public sealed record ProposalDto(RecipeCardDto Recipe, IReadOnlyList<string> Wishes);
@@ -167,8 +167,6 @@ public sealed record PlannedDishDto(RecipeCardDto Recipe, int Servings, bool IsS
 
 /// <summary>InsteadOf: the dish to give up; needed if the answer without it is the error WeekFull.</summary>
 public sealed record PlanDishDto(Guid? InsteadOf);
-
-public sealed record DishServingsDto(int Servings);
 
 public sealed record SkippedDto(bool IsSkipped);
 

@@ -117,7 +117,6 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("servings", """{"servings":3}""", "DishNotPlanned")]
     [InlineData("skipped", """{"isSkipped":true}""", "DishNotPlanned")]
     public async Task Refuses_to_change_a_dish_that_is_not_planned(string action, string body, string code)
     {
