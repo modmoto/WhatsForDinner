@@ -47,6 +47,13 @@ public sealed class HelloFreshRecipeSource : IRecipeSource
         return MenuPage.Parse(await response.Content.ReadAsStringAsync(ct), isoWeek);
     }
 
+    public async Task<IReadOnlyList<ArchiveRecipe>> FetchArchiveAsync(CancellationToken ct = default)
+    {
+        using var response = await GetAsync(new Uri($"{Site}/sitemap_recipe_pages.xml"), ct)
+            ?? throw new InvalidDataException("HelloFresh has no sitemap of recipes.");
+        return Sitemap.Parse(await response.Content.ReadAsStringAsync(ct));
+    }
+
     public async Task<SourceRecipe?> FetchRecipeAsync(Uri page, CancellationToken ct = default)
     {
         using var response = await GetAsync(page, ct);

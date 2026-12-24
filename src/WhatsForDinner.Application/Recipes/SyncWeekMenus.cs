@@ -14,6 +14,7 @@ public sealed class SyncWeekMenus(
     IRecipeRepository recipes,
     IWeekMenuRepository menus,
     IRecipeFiles files,
+    RecipeImport import,
     ISyncRunRepository runs,
     IClock clock,
     ILogger<SyncWeekMenus> log)
@@ -148,45 +149,10 @@ public sealed class SyncWeekMenus(
             ?? throw new InvalidDataException($"No recipe at {entry.Page}");
         _run = _run with { PagesRead = _run.PagesRead + 1 };
 
-        var stored = await recipes.FindBySourceAsync(page.RecipeId, ct);
-        if (stored is not null && page.Content.HasLost(stored.Recipe.Content))
-            throw new InvalidDataException($"The page has less than what is stored: {entry.Page}");
+        var imported = await import.StoreAsync(page, () => _run = _run with { NewRecipes = _run.NewRecipes + 1 }, ct);
+        if (imported.IsChanged) _run = _run with { ChangedRecipes = _run.ChangedRecipes + 1 };
 
-        var recipe = stored?.Recipe;
-        if (recipe is null)
-        {
-            // stored before the downloads, so the files belong to the same recipe if one of them fails
-            recipe = Recipe.Create(new HelloFreshSource(page.RecipeId), page.Content.WithFilesOnly(new HashSet<string>()));
-            await recipes.SaveAsync(new SyncedRecipe(recipe, null, []), ct);
-            _run = _run with { NewRecipes = _run.NewRecipes + 1 };
-        }
-
-        var there = await DownloadAsync(recipe.Id, page, stored, ct);
-        recipe.Change(page.Content.WithFilesOnly(there.Select(f => f.Name).ToHashSet()));
-        var changed = await recipes.SaveAsync(new SyncedRecipe(recipe, page.UpdatedAt, there, source.ParserVersion), ct);
-        if (changed && stored is not null) _run = _run with { ChangedRecipes = _run.ChangedRecipes + 1 };
-
-        return entry with { RecipeId = recipe.Id, FetchedAt = clock.Now };
-    }
-
-    /// <summary>Loads what is new, changed or gone, and returns the files that are there afterwards.</summary>
-    private async Task<IReadOnlyList<SourceFile>> DownloadAsync(
-        Guid recipeId, SourceRecipe page, SyncedRecipe? stored, CancellationToken ct)
-    {
-        var there = new List<SourceFile>();
-        foreach (var file in page.Files)
-        {
-            var unchanged = stored is not null && stored.UpdatedAt == page.UpdatedAt && stored.Files.Contains(file);
-            if (!unchanged || !await files.ExistsAsync(recipeId, file.Name, ct))
-            {
-                await using var content = await source.OpenFileAsync(file.Url, ct);
-                if (content is not null) await files.SaveAsync(recipeId, file.Name, content, ct);
-            }
-
-            if (await files.ExistsAsync(recipeId, file.Name, ct)) there.Add(file);
-        }
-
-        return there;
+        return entry with { RecipeId = imported.Id, FetchedAt = clock.Now };
     }
 
     /// <summary>One failure does not stop the run, many in a row do: then the source has probably changed.</summary>

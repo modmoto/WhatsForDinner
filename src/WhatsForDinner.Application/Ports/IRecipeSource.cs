@@ -15,6 +15,9 @@ public sealed record SourceFile(string Name, Uri Url);
 public sealed record SourceRecipe(
     string RecipeId, RecipeContent Content, IReadOnlyList<SourceFile> Files, DateTimeOffset? UpdatedAt);
 
+/// <summary>A recipe of the source's list of all recipes. RecipeId null: the address does not tell it.</summary>
+public sealed record ArchiveRecipe(Uri Page, string? RecipeId, DateTimeOffset? ChangedAt);
+
 /// <summary>The source does not want to be asked (any more). Whoever gets this stops.</summary>
 public sealed class SourceRefusedException(string message) : Exception(message);
 
@@ -26,6 +29,9 @@ public interface IRecipeSource
 
     /// <summary>The dishes of an ISO week, empty if the source has no menu for it.</summary>
     Task<IReadOnlyList<MenuDish>> FetchMenuAsync(int year, int week, CancellationToken ct = default);
+
+    /// <summary>All recipes the source has, also old ones.</summary>
+    Task<IReadOnlyList<ArchiveRecipe>> FetchArchiveAsync(CancellationToken ct = default);
 
     /// <summary>Null: there is no recipe at this address.</summary>
     Task<SourceRecipe?> FetchRecipeAsync(Uri page, CancellationToken ct = default);

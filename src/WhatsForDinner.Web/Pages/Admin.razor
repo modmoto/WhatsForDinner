@@ -47,6 +47,30 @@ else
         }
     }
 
+    <h2>Rezeptarchiv</h2>
+    <p class="muted">
+        Holt alle Rezepte von HelloFresh mit Bildern und PDF-Karten. Das braucht etwa 40 GB und dauert mehrere Tage.
+        Es startet nur hier und macht nach dem Stoppen dort weiter, wo es war.
+    </p>
+    @if (_archive is { } archive)
+    {
+        <p>@ArchiveText(archive)</p>
+        @if (archive.Total > 0)
+        {
+            <progress max="@archive.Total" value="@(archive.Done + archive.Gone + archive.Failed)"></progress>
+            <p class="muted">
+                @(archive.Done + archive.Gone + archive.Failed) von @archive.Total ·
+                gespeichert: @archive.Done · ohne Rezept: @archive.Gone · Fehler: @archive.Failed
+            </p>
+        }
+        <p class="muted">
+            Frei auf dem Server: @Gigabytes(archive.FreeBytes). Das Archiv stoppt unter @Gigabytes(archive.KeepFreeBytes).
+        </p>
+        <button type="button" disabled="@(_busy || !archive.CanStart)" @onclick="StartArchiveAsync">Archiv starten</button>
+        <button type="button" class="secondary" disabled="@(_busy || !archive.CanStop)" @onclick="StopArchiveAsync">Stoppen</button>
+        <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
+    }
+
     <h2>Unbekannte Zutaten</h2>
     <p class="muted">Diese Namen aus den Rezepten fehlen im Zutatenkatalog.</p>
     @if (_ingredients is { } ingredients)
@@ -91,6 +115,7 @@ else
     private string? _message;
     private SyncStatusDto? _status;
     private UnknownIngredientsDto? _ingredients;
+    private ArchiveStatusDto? _archive;
 
     protected override async Task OnInitializedAsync()
     {
@@ -104,6 +129,7 @@ else
     private Task RefreshAsync() => RunAsync(async () =>
     {
         _status = await Api.SyncStatusAsync();
+        _archive = await Api.ArchiveStatusAsync();
         _ingredients = await Api.UnknownIngredientsAsync();
     });
 
@@ -114,6 +140,24 @@ else
         "Refused" => $"Abgebrochen am {Time(run.FinishedAt)}: HelloFresh hat eine Anfrage abgelehnt.",
         _ => $"Wegen Fehlern abgebrochen am {Time(run.FinishedAt)}.",
     };
+
+    private static string ArchiveText(ArchiveStatusDto archive) => archive.State switch
+    {
+        "NeverStarted" => "Noch nie gestartet.",
+        "Running" => $"Läuft. Zuletzt {Time(archive.UpdatedAt)}.",
+        "Stopped" => $"Gestoppt am {Time(archive.UpdatedAt)}.",
+        "Done" => $"Fertig am {Time(archive.UpdatedAt)}.",
+        "Refused" => $"Abgebrochen am {Time(archive.UpdatedAt)}: HelloFresh hat eine Anfrage abgelehnt.",
+        "DiskFull" => $"Abgebrochen am {Time(archive.UpdatedAt)}: Zu wenig Platz auf dem Server.",
+        _ => $"Wegen Fehlern abgebrochen am {Time(archive.UpdatedAt)}.",
+    };
+
+    private static string Gigabytes(long bytes) =>
+        (bytes / 1e9).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " GB";
+
+    private Task StartArchiveAsync() => RunAsync(async () => _archive = await Api.StartArchiveSyncAsync());
+
+    private Task StopArchiveAsync() => RunAsync(async () => _archive = await Api.StopArchiveSyncAsync());
 
     private static string Time(DateTimeOffset? time) => time?.ToLocalTime().ToString("dd.MM.yyyy, HH:mm 'Uhr'") ?? "";
 

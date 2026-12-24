@@ -54,6 +54,15 @@ Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them 
 |---|---|
 | `Files:Path` | `WhatsForDinner/files` in the local app data folder; in the container `/data/files` (volume) |
 
+## Recipe archive
+
+The admin page starts and stops the sync of all HelloFresh recipes; it never starts by itself. It runs in the sync
+process for days (about 40 GB) and goes on where it ended.
+
+| Setting (env: `Archive__…`) | Default |
+|---|---|
+| `Archive:KeepFreeGigabytes` | `5`: it stops when less is free on the disk of the files (compose: `ARCHIVE_KEEP_FREE_GB`) |
+
 ## Ingredient catalogue
 
 `src/WhatsForDinner.Adapters.Ingredients/ingredients.jsonl`: one JSON object per line and ingredient, blank lines are allowed.

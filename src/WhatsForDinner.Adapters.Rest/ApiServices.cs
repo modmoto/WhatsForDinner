@@ -4,6 +4,7 @@ using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rewe;
 using WhatsForDinner.Application;
+using WhatsForDinner.Application.Recipes;
 
 namespace WhatsForDinner.Adapters.Rest;
 
@@ -13,7 +14,7 @@ public static class ApiServices
     {
         var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new MongoOptions();
         builder.Services
-            .AddApplication()
+            .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddBasket()
             .AddStrictJson()
             .AddIngredients()

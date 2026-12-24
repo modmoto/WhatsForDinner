@@ -107,6 +107,21 @@ internal static class Endpoints
             return Results.Accepted();
         });
 
+        admin.MapGet("/archive", async (GetArchiveStatus status, CancellationToken ct) =>
+            ToDto(await status.ExecuteAsync(ct)));
+
+        admin.MapPost("/archive/start", async (StartArchiveSync start, GetArchiveStatus status, CancellationToken ct) =>
+        {
+            await start.ExecuteAsync(ct);
+            return ToDto(await status.ExecuteAsync(ct));
+        });
+
+        admin.MapPost("/archive/stop", async (StopArchiveSync stop, GetArchiveStatus status, CancellationToken ct) =>
+        {
+            await stop.ExecuteAsync(ct);
+            return ToDto(await status.ExecuteAsync(ct));
+        });
+
         admin.MapGet("/unknown-ingredients", async (GetUnknownIngredients get, CancellationToken ct) =>
             ToDto(await get.ExecuteAsync(ct)));
 
@@ -137,6 +152,10 @@ internal static class Endpoints
 
     private static SyncRunDto ToDto(SyncRun r) => new(r.StartedAt, r.FinishedAt, r.State.ToString(), r.Weeks, r.Dishes,
         r.PagesRead, r.NewRecipes, r.ChangedRecipes, r.Failures, r.Failed);
+
+    private static ArchiveStatusDto ToDto(ArchiveStatus s) => new(s.Sync.State.ToString(), s.CanStart, s.CanStop,
+        s.Sync.StartedAt, s.Sync.UpdatedAt, s.Counts.Total, s.Counts.Done, s.Counts.Failed, s.Counts.Gone,
+        s.FreeBytes, s.KeepFreeBytes);
 
     private static UnknownIngredientsDto ToDto(UnknownIngredients u) =>
         new(u.Names, [.. u.Unknown.Select(i => new UnknownIngredientDto(i.Name, i.MissingParts, i.Recipes))]);

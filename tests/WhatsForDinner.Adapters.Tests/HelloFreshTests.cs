@@ -284,6 +284,32 @@ public class HelloFreshTests
         Assert.True(TimeProvider.System.GetElapsedTime(started) > interval * 0.8);
     }
 
+    [Fact]
+    public async Task The_sitemap_lists_the_recipes_without_those_of_the_market()
+    {
+        const string id = "0123456789abcdef01234567";
+        _site.Answers["https://www.hellofresh.de/sitemap_recipe_pages.xml"] = () => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent($"""
+                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+                  <url><loc>https://www.hellofresh.de/recipes/moon-soup-{id}</loc><lastmod>2026-01-02</lastmod></url>
+                  <url><loc>https://www.hellofresh.de/recipes/market/moon-milk-{id}</loc></url>
+                  <url><loc>https://elsewhere.test/recipes/star-soup-{id}</loc></url>
+                  <url><loc>https://www.hellofresh.de/recipes/star-pie</loc></url>
+                </urlset>
+                """),
+        };
+
+        var listed = await Source.FetchArchiveAsync(Ct);
+
+        Assert.Equal(
+            [
+                (new Uri($"https://www.hellofresh.de/recipes/moon-soup-{id}"), id, new DateTimeOffset(2026, 1, 2, 0, 0, 0, TimeSpan.Zero)),
+                (new Uri("https://www.hellofresh.de/recipes/star-pie"), null, (DateTimeOffset?)null),
+            ],
+            listed.Select(r => (r.Page, r.RecipeId, r.ChangedAt)));
+    }
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private async Task<SourceRecipe> FetchAsync(object recipe)

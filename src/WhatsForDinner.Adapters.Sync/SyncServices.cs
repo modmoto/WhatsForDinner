@@ -5,6 +5,7 @@ using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Application;
+using WhatsForDinner.Application.Recipes;
 
 namespace WhatsForDinner.Adapters.Sync;
 
@@ -14,7 +15,7 @@ public static class SyncServices
     {
         var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new MongoOptions();
         builder.Services
-            .AddApplication()
+            .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddSync()
             .AddHelloFresh()
             .AddIngredients()

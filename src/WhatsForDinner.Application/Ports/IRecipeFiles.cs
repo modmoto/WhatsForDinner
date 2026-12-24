@@ -10,4 +10,7 @@ public interface IRecipeFiles
 
     /// <summary>Null: there is no such file. The caller disposes the stream.</summary>
     Task<Stream?> OpenReadAsync(Guid recipeId, string name, CancellationToken ct = default);
+
+    /// <summary>What is left on the disk that holds the files.</summary>
+    long FreeBytes();
 }

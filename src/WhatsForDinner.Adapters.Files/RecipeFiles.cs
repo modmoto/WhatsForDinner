@@ -48,6 +48,13 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles
     public Task<Stream?> OpenReadAsync(Guid recipeId, string name, CancellationToken ct = default) =>
         Task.FromResult<Stream?>(PathOf(recipeId, name) is { } path && File.Exists(path) ? File.OpenRead(path) : null);
 
+    public long FreeBytes()
+    {
+        Directory.CreateDirectory(_root);
+        // on Unix any folder names its own disk, on Windows only the drive letter counts
+        return new DriveInfo(OperatingSystem.IsWindows() ? Path.GetPathRoot(_root)! : _root).AvailableFreeSpace;
+    }
+
     /// <summary>Null: the name could leave the recipe's folder or is otherwise not allowed.</summary>
     private string? PathOf(Guid recipeId, string name) =>
         name.Length is > 0 and <= 200 && name[0] != '.' && !name.AsSpan().ContainsAnyExcept(Allowed)

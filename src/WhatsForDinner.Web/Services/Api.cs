@@ -204,6 +204,19 @@ public sealed class Api(HttpClient http)
 
     public async Task RequestSyncAsync() => (await http.PostAsync("api/admin/sync", null)).EnsureSuccessStatusCode();
 
+    public Task<ArchiveStatusDto?> ArchiveStatusAsync() => http.GetFromJsonAsync<ArchiveStatusDto>("api/admin/archive");
+
+    public Task<ArchiveStatusDto> StartArchiveSyncAsync() => ArchiveActionAsync("start");
+
+    public Task<ArchiveStatusDto> StopArchiveSyncAsync() => ArchiveActionAsync("stop");
+
+    private async Task<ArchiveStatusDto> ArchiveActionAsync(string action)
+    {
+        using var response = await http.PostAsync($"api/admin/archive/{action}", null);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ArchiveStatusDto>())!;
+    }
+
     public Task<UnknownIngredientsDto?> UnknownIngredientsAsync() =>
         http.GetFromJsonAsync<UnknownIngredientsDto>("api/admin/unknown-ingredients");
 

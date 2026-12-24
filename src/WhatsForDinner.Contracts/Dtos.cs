@@ -60,6 +60,14 @@ public sealed record SyncRunDto(
     DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string State, int Weeks, int Dishes, int PagesRead,
     int NewRecipes, int ChangedRecipes, int Failures, IReadOnlyList<string> Failed);
 
+/// <summary>
+/// The sync of all recipes. State: NeverStarted, Running, Stopped, Done, Refused, Failed or DiskFull. Total: listed
+/// recipes, Done of them read, Gone without a recipe at their address.
+/// </summary>
+public sealed record ArchiveStatusDto(
+    string State, bool CanStart, bool CanStop, DateTimeOffset? StartedAt, DateTimeOffset? UpdatedAt, int Total, int Done,
+    int Failed, int Gone, long FreeBytes, long KeepFreeBytes);
+
 /// <summary>Names: how many different ones the recipes use, the unknown ones included.</summary>
 public sealed record UnknownIngredientsDto(int Names, IReadOnlyList<UnknownIngredientDto> Unknown);
 

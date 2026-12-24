@@ -34,8 +34,18 @@ public sealed class WeekMenuSyncJob(SyncWeekMenus sync)
     public Task RunAsync(CancellationToken ct) => sync.ExecuteAsync(ct);
 }
 
+/// <summary>One part of the archive sync; it enqueues the next one itself, so other jobs get their turn between.</summary>
+public sealed class ArchiveSyncJob(SyncArchive sync)
+{
+    [AutomaticRetry(Attempts = 0)]
+    public Task RunAsync(Guid run, CancellationToken ct) => sync.ExecuteAsync(run, ct);
+}
+
 /// <summary>Enqueues work for the sync process. The API process never runs jobs itself.</summary>
 internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
 {
     public void RequestWeekMenuSync() => jobs.Enqueue<WeekMenuSyncJob>(j => j.RunAsync(CancellationToken.None));
+
+    public void RequestArchiveSync(Guid run) =>
+        jobs.Enqueue<ArchiveSyncJob>(j => j.RunAsync(run, CancellationToken.None));
 }

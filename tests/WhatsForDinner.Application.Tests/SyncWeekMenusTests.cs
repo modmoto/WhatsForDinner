@@ -17,7 +17,7 @@ public class SyncWeekMenusTests
     private readonly FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 30, 4, 0, 0, TimeSpan.Zero) };
 
     private Task<SyncRun> SyncAsync() =>
-        new SyncWeekMenus(_source, _recipes, _menus, _files, _runs, _clock, NullLogger<SyncWeekMenus>.Instance)
+        new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files), _runs, _clock, NullLogger<SyncWeekMenus>.Instance)
             .ExecuteAsync(Ct);
 
     [Fact]
@@ -220,20 +220,31 @@ public class SyncWeekMenusTests
         Assert.Equal(asks ? 1 : 0, queue.Requests);
     }
 
-    private sealed class FakeClock : IClock
+    internal sealed class FakeClock : IClock
     {
-        public DateTimeOffset Now { get; set; }
+        private DateTimeOffset _now;
+
+        /// <summary>How much time passes with every look at the clock.</summary>
+        public TimeSpan Step { get; set; }
+
+        public DateTimeOffset Now
+        {
+            get => _now += Step;
+            set => _now = value;
+        }
     }
 
     private sealed class FakeQueue : ISyncQueue
     {
         public int Requests { get; private set; }
 
+        public void RequestArchiveSync(Guid run) => throw new NotSupportedException();
+
         public void RequestWeekMenuSync() => Requests++;
     }
 
     /// <summary>Each dish's page address ends with its id. Ids starting with "gone" have no page.</summary>
-    private sealed class FakeSource : IRecipeSource
+    internal sealed class FakeSource : IRecipeSource
     {
         public Dictionary<(int, int), string[]> Menus { get; } = [];
         public Dictionary<string, string> Versions { get; } = [];
@@ -243,8 +254,18 @@ public class SyncWeekMenusTests
         public bool WithoutCard { get; set; }
         public bool WithoutIngredients { get; set; }
         public string? Refuses { get; set; }
+        public bool Fails { get; set; }
         public int Pages { get; private set; }
         public int Downloads { get; private set; }
+
+        public List<ArchiveRecipe> Archive { get; } = [];
+        public int Lists { get; private set; }
+
+        public Task<IReadOnlyList<ArchiveRecipe>> FetchArchiveAsync(CancellationToken ct = default)
+        {
+            Lists++;
+            return Task.FromResult<IReadOnlyList<ArchiveRecipe>>([.. Archive]);
+        }
 
         public void Week(int year, int week, params string[] dishes) => Menus[(year, week)] = dishes;
 
@@ -261,6 +282,7 @@ public class SyncWeekMenusTests
         {
             Pages++;
             var id = page.Segments[^1];
+            if (Fails) throw new HttpRequestException("500");
             if (id == Refuses) throw new SourceRefusedException("429");
             if (id.StartsWith("gone")) return Task.FromResult<SourceRecipe?>(null);
 

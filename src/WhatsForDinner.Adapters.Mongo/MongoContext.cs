@@ -27,6 +27,8 @@ internal sealed class MongoContext
         SentNoteLines = db.GetCollection<SentNoteLineDoc>("sentNoteLines");
         RecipeRecords = db.GetCollection<RecipeRecordDoc>("recipeRecords");
         PantryItems = db.GetCollection<PantryItemDoc>("pantryItems");
+        ArchiveSyncs = db.GetCollection<ArchiveSyncDoc>("archiveSync");
+        ArchivePages = db.GetCollection<ArchivePageDoc>("archivePages");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -47,6 +49,10 @@ internal sealed class MongoContext
 
     public IMongoCollection<PantryItemDoc> PantryItems { get; }
 
+    public IMongoCollection<ArchiveSyncDoc> ArchiveSyncs { get; }
+
+    public IMongoCollection<ArchivePageDoc> ArchivePages { get; }
+
     public async Task EnsureIndexesAsync()
     {
         // unique: a recipe of the source is stored once; own recipes have no such id
@@ -57,6 +63,8 @@ internal sealed class MongoContext
                 Unique = true,
                 PartialFilterExpression = Builders<RecipeDoc>.Filter.Type(d => d.SourceRecipeId, BsonType.String),
             }));
+        await ArchivePages.Indexes.CreateOneAsync(new CreateIndexModel<ArchivePageDoc>(
+            Builders<ArchivePageDoc>.IndexKeys.Ascending(d => d.State)));
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));

@@ -240,6 +240,10 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 107 | A later week raises the question "Noch genug da?" only if one of its dishes needs the item | What is used up as planned needs no question |
 | 108 | Estimates are shown rounded with "ca.", counted amounts as entered | They must not look more exact than they are |
 | 109 | The pantry takes g, kg, ml, l, pieces and packs, no spoons | That is what one reads off at home |
+| 110 | The archive sync is started and stopped on the admin page only; a restart of the sync process resumes a running one. Each start reads the sitemap again, then only what is new, changed (`lastmod`), failed or read by an older parser | It needs about 40 GB and the server's disk is unverified |
+| 111 | It works in parts of 5 minutes, each queueing the next, in the same single worker as the menu sync and through the same source | One request per second over both; a menu sync waits a few minutes, not days |
+| 112 | It stops when less than `Archive:KeepFreeGigabytes` (5) is free on the disk of the files, on a 403 or 429, or after 10 failures in a row | A full disk would also stop the database |
+| 113 | A recipe already stored in the current version with all its files is not asked for again | Menu recipes are not loaded twice |
 
 ## Plan
 
@@ -373,6 +377,9 @@ Technical:
   phone sent meanwhile.
 - How to get REWE and Aldi prices: in the user's browser, for example with an extension. Blocks against server requests
   are not circumvented.
+- The archive sync (7.1) has only read a few recipes. Check the server's free disk space, then start it on the admin
+  page; duration and size are estimates.
+- Archive recipes are not proposed for a week, only the menus of the last weeks are (56).
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
   measured).
 - The files volume is not backed up. Own recipe photos (7.3) need it.

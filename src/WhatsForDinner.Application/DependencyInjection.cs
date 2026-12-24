@@ -10,8 +10,9 @@ namespace WhatsForDinner.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services, ArchiveOptions? archive = null)
     {
+        services.AddSingleton(archive ?? new ArchiveOptions());
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<RecipeFileLinks>();
         services.AddScoped<EnterHousehold>();
@@ -27,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<ChangeDietProfile>();
         services.AddScoped<RequestWeekMenuSync>();
         services.AddScoped<GetLatestSyncRun>();
+        services.AddScoped<StartArchiveSync>();
+        services.AddScoped<StopArchiveSync>();
+        services.AddScoped<ResumeArchiveSync>();
+        services.AddScoped<GetArchiveStatus>();
         services.AddScoped<GetUnknownIngredients>();
         services.AddScoped<GetIngredients>();
         services.AddScoped<GetWeekRecipes>();
@@ -58,7 +63,9 @@ public static class DependencyInjection
     /// <summary>Only for the sync process, which has the sources.</summary>
     public static IServiceCollection AddSync(this IServiceCollection services)
     {
+        services.AddScoped<RecipeImport>();
         services.AddScoped<SyncWeekMenus>();
+        services.AddScoped<SyncArchive>();
         return services;
     }
 }

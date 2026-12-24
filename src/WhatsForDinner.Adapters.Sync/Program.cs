@@ -24,6 +24,10 @@ if (!app.Environment.IsDevelopment())
     await scope.ServiceProvider.GetRequiredService<RequestWeekMenuSync>().ExecuteIfDueAsync();
 }
 
+// an archive sync that was running goes on; it is never started here
+using (var scope = app.Services.CreateScope())
+    await scope.ServiceProvider.GetRequiredService<ResumeArchiveSync>().ExecuteAsync();
+
 // Dashboard: local requests only (Hangfire default)
 app.MapHangfireDashboard("/hangfire");
 

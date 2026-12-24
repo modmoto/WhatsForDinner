@@ -93,6 +93,10 @@ internal sealed class InMemoryRecipeFiles : IRecipeFiles
 
     public void Lose() => _files.Clear();
 
+    public long Free { get; set; } = 100_000_000_000;
+
+    public long FreeBytes() => Free;
+
     public Task SaveAsync(Guid recipeId, string name, Stream content, CancellationToken ct = default)
     {
         _files.Add((recipeId, name));
@@ -104,4 +108,46 @@ internal sealed class InMemoryRecipeFiles : IRecipeFiles
 
     public Task<Stream?> OpenReadAsync(Guid recipeId, string name, CancellationToken ct = default) =>
         Task.FromResult<Stream?>(_files.Contains((recipeId, name)) ? new MemoryStream() : null);
+}
+
+internal sealed class InMemoryArchiveRepository : IArchiveRepository
+{
+    private readonly Dictionary<Uri, ArchivePage> _pages = [];
+
+    public ArchiveSync Sync { get; private set; } = ArchiveSync.None;
+
+    public IReadOnlyCollection<ArchivePage> Pages => _pages.Values;
+
+    public Task<ArchiveSync> LoadAsync(CancellationToken ct = default) => Task.FromResult(Sync);
+
+    public Task SaveAsync(ArchiveSync sync, CancellationToken ct = default)
+    {
+        Sync = sync;
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> UpdateAsync(ArchiveSync sync, CancellationToken ct = default)
+    {
+        if (Sync.Run != sync.Run || Sync.State != ArchiveState.Running) return Task.FromResult(false);
+        Sync = sync;
+        return Task.FromResult(true);
+    }
+
+    public Task<IReadOnlyList<ArchivePage>> AllPagesAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<ArchivePage>>([.. _pages.Values]);
+
+    public Task SavePagesAsync(IReadOnlyList<ArchivePage> pages, CancellationToken ct = default)
+    {
+        foreach (var page in pages) _pages[page.Page] = page;
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<ArchivePage>>(
+            [.. _pages.Values.Where(p => p.State == ArchivePageState.Pending).Take(count)]);
+
+    public Task<ArchiveCounts> CountAsync(CancellationToken ct = default) =>
+        Task.FromResult(new ArchiveCounts(_pages.Count, _pages.Values.Count(p => p.State == ArchivePageState.Done),
+            _pages.Values.Count(p => p.State == ArchivePageState.Failed),
+            _pages.Values.Count(p => p.State == ArchivePageState.Gone)));
 }

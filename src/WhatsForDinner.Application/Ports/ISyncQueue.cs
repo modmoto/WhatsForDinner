@@ -4,4 +4,7 @@ namespace WhatsForDinner.Application.Ports;
 public interface ISyncQueue
 {
     void RequestWeekMenuSync();
+
+    /// <summary>The next part of the archive sync of this run.</summary>
+    void RequestArchiveSync(Guid run);
 }
