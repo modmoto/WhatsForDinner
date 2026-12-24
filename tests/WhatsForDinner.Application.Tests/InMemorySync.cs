@@ -24,6 +24,15 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
         return Task.FromResult(changed);
     }
 
+    public Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<IngredientName>>(
+        [
+            .. _recipes.Values
+                .SelectMany(r => r.Recipe.Content.Ingredients.Select(i => i.Name).Distinct())
+                .CountBy(name => name)
+                .Select(n => new IngredientName(n.Key, n.Value)),
+        ]);
+
     // as a database does: changing a loaded recipe changes nothing stored
     private static SyncedRecipe? Copy(SyncedRecipe? r) =>
         r is null ? null : r with { Recipe = Recipe.Restore(r.Recipe.Id, r.Recipe.Source, r.Recipe.Content) };

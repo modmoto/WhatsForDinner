@@ -1,6 +1,7 @@
 using Hangfire;
 using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.HelloFresh;
+using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Application;
@@ -14,6 +15,7 @@ builder.Services
     .AddApplication()
     .AddSync()
     .AddHelloFresh()
+    .AddIngredients()
     .AddMongo(mongo)
     .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
     .AddMongoSyncQueue(mongo);

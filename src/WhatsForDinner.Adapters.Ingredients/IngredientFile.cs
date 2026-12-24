@@ -1,0 +1,71 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Adapters.Ingredients;
+
+/// <summary>The seed file: one JSON object per line, one line per ingredient.</summary>
+internal static class IngredientFile
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        RespectNullableAnnotations = true,
+        Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
+    };
+
+    private sealed record Line
+    {
+        public required string Id { get; init; }
+        public required string Name { get; init; }
+        public required IngredientKind Kind { get; init; }
+        public required Aisle Aisle { get; init; }
+        public string[] Aliases { get; init; } = [];
+        public bool Staple { get; init; }
+        public string? Pack { get; init; }
+        public string? Substitute { get; init; }
+    }
+
+    public static IngredientCatalogue ReadShipped()
+    {
+        using var file = typeof(IngredientFile).Assembly.GetManifestResourceStream("ingredients.jsonl")!;
+        using var reader = new StreamReader(file);
+        return Read(reader.ReadToEnd());
+    }
+
+    /// <exception cref="InvalidCatalogueException">Names every unreadable line, or else every broken rule.</exception>
+    public static IngredientCatalogue Read(string text)
+    {
+        List<Ingredient> ingredients = [];
+        List<string> problems = [];
+        foreach (var (index, line) in text.Split('\n').Index())
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            try { ingredients.Add(ToIngredient(JsonSerializer.Deserialize<Line>(line, Json) ?? throw new JsonException("empty"))); }
+            catch (Exception e) when (e is JsonException or FormatException or DomainException)
+            {
+                problems.Add($"line {index + 1}: {e.Message}");
+            }
+        }
+
+        return problems.Count > 0 ? throw new InvalidCatalogueException(problems) : new IngredientCatalogue(ingredients);
+    }
+
+    private static Ingredient ToIngredient(Line line) => new(line.Id, line.Name)
+    {
+        Aliases = line.Aliases,
+        Kind = line.Kind,
+        Aisle = line.Aisle,
+        IsStaple = line.Staple,
+        Pack = line.Pack is null ? null : ToAmount(line.Pack),
+        SubstituteId = line.Substitute,
+    };
+
+    private static Amount ToAmount(string pack) =>
+        pack.Split(' ') is [var value, var unit]
+        && decimal.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            ? new Amount(number, Unit.Of(unit))
+            : throw new FormatException($"the pack '{pack}' is not written like '500 g'");
+}

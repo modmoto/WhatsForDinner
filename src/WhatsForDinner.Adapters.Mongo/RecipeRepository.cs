@@ -1,6 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Recipes;
 
@@ -78,6 +79,17 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         var result = await context.Recipes.ReplaceOneAsync(
             d => d.Id == recipe.Recipe.Id, ToDoc(recipe), new ReplaceOptions { IsUpsert = true }, ct);
         return result.UpsertedId is not null || result.ModifiedCount > 0;
+    }
+
+    public async Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default)
+    {
+        var names = await context.Recipes.AsQueryable()
+            .SelectMany(r => r.Ingredients, (r, i) => new { r.Id, i.Name })
+            .Distinct() // a recipe can name an ingredient twice
+            .GroupBy(x => x.Name)
+            .Select(g => new { Name = g.Key, Recipes = g.Count() })
+            .ToListAsync(ct);
+        return [.. names.Select(n => new IngredientName(n.Name, n.Recipes))];
     }
 
     private static RecipeDoc ToDoc(SyncedRecipe synced)

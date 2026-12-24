@@ -29,6 +29,8 @@ button.secondary { border: 1px solid var(--line); background: #fff; color: var(-
 .row { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .list { list-style: none; padding: 0; }
 .list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.list .wide { flex-basis: 100%; }
+summary { min-height: var(--tap); padding: .6rem 0; cursor: pointer; }
 
 /* new version ready (js/update.js) */
 #update-ui {

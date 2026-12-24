@@ -52,6 +52,9 @@ internal static class Endpoints
             return Results.Accepted();
         });
 
+        admin.MapGet("/unknown-ingredients", async (GetUnknownIngredients get, CancellationToken ct) =>
+            ToDto(await get.ExecuteAsync(ct)));
+
         // lets this browser open /hangfire for a while
         admin.MapPost("/dashboard-session", async (HttpContext context) =>
         {
@@ -65,4 +68,7 @@ internal static class Endpoints
 
     private static SyncRunDto ToDto(SyncRun r) => new(r.StartedAt, r.FinishedAt, r.State.ToString(), r.Weeks, r.Dishes,
         r.PagesRead, r.NewRecipes, r.ChangedRecipes, r.Failures, r.Failed);
+
+    private static UnknownIngredientsDto ToDto(UnknownIngredients u) =>
+        new(u.Names, [.. u.Unknown.Select(i => new UnknownIngredientDto(i.Name, i.MissingParts, i.Recipes))]);
 }

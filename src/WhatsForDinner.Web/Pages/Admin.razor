@@ -47,6 +47,32 @@ else
         }
     }
 
+    <h2>Unbekannte Zutaten</h2>
+    <p class="muted">Diese Namen aus den Rezepten fehlen im Zutatenkatalog.</p>
+    @if (_ingredients is { } ingredients)
+    {
+        <p>@ingredients.Unknown.Count von @ingredients.Names Namen sind unbekannt.</p>
+        @if (ingredients.Unknown.Count > 0)
+        {
+            <details>
+                <summary>Namen anzeigen</summary>
+                <ul class="list">
+                    @foreach (var unknown in ingredients.Unknown)
+                    {
+                        <li>
+                            <span>@unknown.Name</span>
+                            <span class="muted">@unknown.Recipes @(unknown.Recipes == 1 ? "Rezept" : "Rezepte")</span>
+                            @if (unknown.MissingParts is not [var only] || only != unknown.Name)
+                            {
+                                <span class="muted wide">Es fehlt: @string.Join(", ", unknown.MissingParts)</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    }
+
     <h2>Aufträge</h2>
     <p class="muted">Das Hangfire-Dashboard ist eine Stunde lang offen.</p>
     <button type="button" class="secondary" disabled="@_busy" @onclick="DashboardAsync">Auftragsübersicht öffnen</button>
@@ -64,6 +90,7 @@ else
     private bool _busy;
     private string? _message;
     private SyncStatusDto? _status;
+    private UnknownIngredientsDto? _ingredients;
 
     protected override async Task OnInitializedAsync()
     {
@@ -74,7 +101,11 @@ else
         if (_admin) await RefreshAsync();
     }
 
-    private Task RefreshAsync() => RunAsync(async () => _status = await Api.SyncStatusAsync());
+    private Task RefreshAsync() => RunAsync(async () =>
+    {
+        _status = await Api.SyncStatusAsync();
+        _ingredients = await Api.UnknownIngredientsAsync();
+    });
 
     private static string StateText(SyncRunDto run) => run.State switch
     {

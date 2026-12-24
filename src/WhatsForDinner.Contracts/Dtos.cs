@@ -14,3 +14,9 @@ public sealed record SyncStatusDto(SyncRunDto? Latest);
 public sealed record SyncRunDto(
     DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string State, int Weeks, int Dishes, int PagesRead,
     int NewRecipes, int ChangedRecipes, int Failures, IReadOnlyList<string> Failed);
+
+/// <summary>Names: how many different ones the recipes use, the unknown ones included.</summary>
+public sealed record UnknownIngredientsDto(int Names, IReadOnlyList<UnknownIngredientDto> Unknown);
+
+/// <summary>MissingParts: what the catalogue lacks, only a part of the name for "A/B".</summary>
+public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> MissingParts, int Recipes);

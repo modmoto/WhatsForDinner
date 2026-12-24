@@ -1,0 +1,107 @@
+using WhatsForDinner.Domain.Common;
+
+namespace WhatsForDinner.Domain.Recipes;
+
+/// <summary>What an ingredient is made of; a mixture counts as its strictest part, broth and gelatine as meat.</summary>
+public enum IngredientKind
+{
+    /// <summary>Everything without an animal in it, also salt and water.</summary>
+    Plant,
+
+    /// <summary>From a living animal: milk, eggs, honey.</summary>
+    OtherAnimal,
+
+    /// <summary>Also shellfish and sauces made of fish.</summary>
+    Fish,
+
+    Meat,
+}
+
+/// <summary>Where the shop has it, in the order one walks through.</summary>
+public enum Aisle
+{
+    /// <summary>Fruit, vegetables, potatoes, fresh herbs.</summary>
+    Produce,
+
+    /// <summary>Bread, rolls, wraps.</summary>
+    Bakery,
+
+    /// <summary>Fresh meat and sausages.</summary>
+    Meat,
+
+    /// <summary>Fresh fish and seafood.</summary>
+    Fish,
+
+    /// <summary>Milk, cream, cheese, butter, eggs.</summary>
+    Dairy,
+
+    /// <summary>Tofu, meat substitutes, fresh pasta and dough, chilled dips.</summary>
+    Chilled,
+
+    Frozen,
+
+    /// <summary>Dry pasta, rice, grains, dry pulses.</summary>
+    PastaAndGrains,
+
+    /// <summary>Tinned vegetables, pulses and fish, pickles, tomato paste, coconut milk.</summary>
+    CansAndJars,
+
+    /// <summary>Oil, vinegar, soy sauce, mustard, ketchup, curry paste, broth.</summary>
+    SaucesAndOils,
+
+    /// <summary>Salt, dried herbs, spices and their mixes.</summary>
+    Spices,
+
+    /// <summary>Flour, sugar, starch, nuts, seeds, dried fruit.</summary>
+    Baking,
+
+    /// <summary>Honey, jam, nut butter, cereals.</summary>
+    Spreads,
+
+    Snacks,
+
+    /// <summary>Also wine and juice for cooking.</summary>
+    Drinks,
+
+    /// <summary>Never on a list, such as water.</summary>
+    NotBought,
+}
+
+/// <summary>An ingredient as one buys it. Recipes name it in many ways, the catalogue knows which.</summary>
+public sealed class Ingredient
+{
+    public Ingredient(string? id, string? name)
+    {
+        var trimmed = name?.Trim() ?? "";
+        if (trimmed.Length == 0) throw new DomainException(DomainError.IngredientNameMissing);
+        (Id, Name) = (id?.Trim() ?? "", trimmed);
+    }
+
+    /// <summary>Never changes, because pantries and diet profiles refer to it; the name may.</summary>
+    public string Id { get; }
+
+    /// <summary>What the shopping list says.</summary>
+    public string Name { get; }
+
+    /// <summary>Other names recipes use for it.</summary>
+    public IReadOnlyList<string> Aliases { get; init; } = [];
+
+    public required IngredientKind Kind { get; init; }
+    public required Aisle Aisle { get; init; }
+
+    /// <summary>Bought in a pack that lasts for several dishes.</summary>
+    public bool IsStaple { get; init; }
+
+    /// <summary>Content of a usual pack. Null: not known.</summary>
+    public Amount? Pack { get; init; }
+
+    /// <summary>Id of the ingredient to buy instead, because no shop has this one.</summary>
+    public string? SubstituteId { get; init; }
+
+    public bool Suits(Diet diet) => diet switch
+    {
+        Diet.Vegan => Kind is IngredientKind.Plant,
+        Diet.Vegetarian => Kind is IngredientKind.Plant or IngredientKind.OtherAnimal,
+        _ => throw new ArgumentOutOfRangeException(nameof(diet)),
+    };
+}

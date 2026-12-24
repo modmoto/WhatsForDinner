@@ -24,6 +24,7 @@
   </Folder>
   <Project Path="src/WhatsForDinner.Adapters.Files/WhatsForDinner.Adapters.Files.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.HelloFresh/WhatsForDinner.Adapters.HelloFresh.csproj" />
+  <Project Path="src/WhatsForDinner.Adapters.Ingredients/WhatsForDinner.Adapters.Ingredients.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj" />

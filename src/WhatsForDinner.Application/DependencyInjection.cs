@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<ChangeHouseholdSettings>();
         services.AddScoped<RequestWeekMenuSync>();
         services.AddScoped<GetLatestSyncRun>();
+        services.AddScoped<GetUnknownIngredients>();
         return services;
     }
 

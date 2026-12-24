@@ -98,7 +98,8 @@ household id.
 |---|---|---|
 | `IRecipeSource` | `Adapters.HelloFresh` | Weekly menus, recipe list, recipe data, files |
 | `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
-| `IRecipeRepository`, `IIngredientRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
+| `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
+| `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
 | `IBasketHandover` | `Adapters.Rewe` | Builds the form that the browser sends to REWE |
 | `IPriceSource` (later) | one adapter per shop | Prices |
 
@@ -122,7 +123,7 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 12 | Last write wins, no concurrency checks | Few users, low volume |
 | 13 | All data belongs to the household, never to a person | Everyone works on the same data |
 | 14 | Weekly menus are synced first, the archive of about 12,300 recipes later | About 100 current, complete dishes per week in minutes instead of days |
-| 15 | Own `Ingredient` catalogue; names are assigned once from a seed file, unknown names show up in the admin page | Merging, aisles, diet, pantry and shop search all need it |
+| 15 | Own `Ingredient` catalogue; names are assigned from a seed file, unknown names show up in the admin page | Merging, aisles, diet, pantry and shop search all need it |
 | 16 | The shopping list is calculated, not stored | It cannot get out of step with week and pantry |
 | 17 | Data goes to Apple Notes one way and is only appended | The household's own entries are never overwritten |
 | 18 | Test fixtures hold made-up recipes in HelloFresh's format | No copied content in the repo |
@@ -147,6 +148,10 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 37 | A recipe page is read again after 7 days or when a file is missing; files are loaded when new, changed or missing | The update time is only known from the page |
 | 38 | An empty or unreadable menu, or a page that lost its ingredients, steps or picture, keeps what is stored | A changed page format must not wipe data |
 | 39 | A 403 or 429 ends the run, nothing is retried; 10 failures in a row end it too | No circumvention; then the format has probably changed |
+| 40 | The catalogue is only the seed file in `Adapters.Ingredients`, not in MongoDB. Recipes keep the source's names; the ingredient is looked up when needed | One truth: a corrected entry applies to all recipes at once, nothing to migrate |
+| 41 | Every ingredient has a fixed id of its own | Pantry and diet profile refer to it, names can be corrected |
+| 42 | "A/B" becomes two ingredients unless the catalogue knows the whole name. If one part is unknown, the name counts as unknown | Some names with a slash are one product; the diet filter must not miss a part |
+| 43 | A mixture has the kind of its strictest part. A substitute must suit every diet the original suits | Errs on the safe side |
 
 ## Plan
 
@@ -266,6 +271,9 @@ Technical:
   for some with Thermomix steps or double meat). Alternatives: only dishes with a page of their own, or another public
   source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
+- For 3.1 and 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
+  density or a weight per spoon.
+- For 3.1: the source gives one amount for "A/B" together, not one for each.
 - The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 

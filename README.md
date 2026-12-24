@@ -54,6 +54,32 @@ Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them 
 |---|---|
 | `Files:Path` | `WhatsForDinner/files` in the local app data folder; in the container `/data/files` (volume) |
 
+## Ingredient catalogue
+
+`src/WhatsForDinner.Adapters.Ingredients/ingredients.jsonl`: one JSON object per line and ingredient, blank lines are allowed.
+The admin page lists the names from recipes that are missing. `dotnet test` checks the file and names every mistake; the
+app does not start with a broken one. A change needs a new build and applies to all recipes at once.
+
+```json
+{"id":"zwiebel-rot","name":"Rote Zwiebel","aliases":["rote Zwiebeln"],"kind":"Plant","aisle":"Produce"}
+{"id":"olivenoel","name":"Olivenöl","kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"500 ml"}
+{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","substitute":"cajun-gewuerz"}
+```
+
+| Field | Rule |
+|---|---|
+| `id` | a-z, 0-9 and hyphens. Never change or reuse it, households' data refers to it |
+| `name` | German, as the shopping list shows it |
+| `aliases` | Other names in recipes. Case, punctuation and spacing make no difference. A name belongs to one ingredient only |
+| `kind` | `Plant` (also salt, water), `OtherAnimal` (milk, egg, honey), `Fish` (also seafood), `Meat` (also broth, gelatine). In doubt the stricter one |
+| `aisle` | One of `Aisle` (`src/WhatsForDinner.Domain/Recipes/Ingredient.cs`). `NotBought` never gets on a list |
+| `staple` | `true` if a pack lasts for several dishes; needs `pack`. Leave it out otherwise |
+| `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
+| `substitute` | `id` of what to buy instead of a HelloFresh product, such as its spice mixes. It must suit the same diets |
+
+- Same product in the shopping trolley = same ingredient. Cut, size, "geröstet", "gewachst" or "Bio" make no new one.
+- "A/B" is split by itself, so add A and B. Only if it is one product, add the whole name as an alias.
+
 ## PWA
 
 The service worker only caches in the published build. Test offline:

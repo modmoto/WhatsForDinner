@@ -1,0 +1,111 @@
+using System.Text;
+
+namespace WhatsForDinner.Domain.Recipes;
+
+/// <summary>
+/// The ingredients behind a name of a recipe: several for "A/B", none if nothing is known. UnknownParts are the names
+/// the catalogue lacks; as long as there are any, nothing may be concluded from the ingredients found.
+/// </summary>
+public sealed record IngredientMatch(IReadOnlyList<Ingredient> Ingredients, IReadOnlyList<string> UnknownParts)
+{
+    public bool IsComplete => UnknownParts.Count == 0;
+}
+
+public sealed class InvalidCatalogueException(IReadOnlyList<string> problems)
+    : Exception(string.Join(Environment.NewLine, problems))
+{
+    public IReadOnlyList<string> Problems { get; } = problems;
+}
+
+/// <summary>All ingredients we know, and which one a recipe means by a name.</summary>
+public sealed class IngredientCatalogue
+{
+    private readonly Dictionary<string, Ingredient> _byId = [];
+    private readonly Dictionary<string, Ingredient> _byName = [];
+
+    /// <exception cref="InvalidCatalogueException">Names every problem, not only the first.</exception>
+    public IngredientCatalogue(IEnumerable<Ingredient> ingredients)
+    {
+        All = [.. ingredients];
+        List<string> problems = [];
+        foreach (var ingredient in All)
+        {
+            if (!IsId(ingredient.Id))
+                problems.Add($"'{ingredient.Id}' ({ingredient.Name}): an id has only a-z, 0-9 and single hyphens");
+            if (!_byId.TryAdd(ingredient.Id, ingredient)) problems.Add($"'{ingredient.Id}': the id is used twice");
+            foreach (var name in ingredient.Aliases.Prepend(ingredient.Name))
+            {
+                var key = KeyOf(name);
+                if (key.Length == 0)
+                    problems.Add($"'{ingredient.Id}': the name '{name}' has no letters");
+                else if (!_byName.TryAdd(key, ingredient) && _byName[key] != ingredient)
+                    problems.Add($"'{ingredient.Id}': the name '{name}' already belongs to '{_byName[key].Id}'");
+            }
+        }
+
+        problems.AddRange(All.SelectMany(ProblemsOf));
+        if (problems.Count > 0) throw new InvalidCatalogueException(problems);
+    }
+
+    public IReadOnlyList<Ingredient> All { get; }
+
+    public Ingredient? Find(string id) => _byId.GetValueOrDefault(id);
+
+    /// <summary>What the shop sells for it: its substitute, or the ingredient itself.</summary>
+    public Ingredient ToBuy(Ingredient ingredient) =>
+        ingredient.SubstituteId is { } id ? _byId[id] : ingredient;
+
+    /// <summary>The whole name comes first, so a product with a slash in its name can be one ingredient.</summary>
+    public IngredientMatch Match(string name)
+    {
+        if (_byName.TryGetValue(KeyOf(name), out var whole)) return new([whole], []);
+
+        List<Ingredient> found = [];
+        List<string> unknown = [];
+        foreach (var part in name.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!_byName.TryGetValue(KeyOf(part), out var ingredient)) unknown.Add(part);
+            else if (!found.Contains(ingredient)) found.Add(ingredient);
+        }
+
+        return found.Count + unknown.Count == 0 ? new([], [name]) : new(found, unknown);
+    }
+
+    private IEnumerable<string> ProblemsOf(Ingredient ingredient)
+    {
+        if (ingredient.IsStaple && ingredient.Pack is null)
+            yield return $"'{ingredient.Id}': a staple needs a pack";
+        if (ingredient.IsStaple && ingredient.Aisle == Aisle.NotBought)
+            yield return $"'{ingredient.Id}': a staple is bought, so it needs another aisle";
+        if (ingredient.Pack is { } pack && pack.Unit != Unit.Gram && pack.Unit != Unit.Milliliter && pack.Unit != Unit.Piece)
+            yield return $"'{ingredient.Id}': a pack is measured in g, ml or piece, not in '{pack.Unit}'";
+
+        if (ingredient.SubstituteId is not { } id) yield break;
+        if (Find(id) is not { } substitute)
+        {
+            yield return $"'{ingredient.Id}': there is no substitute '{id}'";
+            yield break;
+        }
+
+        if (substitute.SubstituteId is not null || substitute.Aisle == Aisle.NotBought)
+            yield return $"'{ingredient.Id}': the substitute '{id}' is nothing a shop sells itself";
+        if (Enum.GetValues<Diet>().Any(diet => ingredient.Suits(diet) && !substitute.Suits(diet)))
+            yield return $"'{ingredient.Id}': the substitute '{id}' suits fewer diets";
+    }
+
+    private static bool IsId(string id) =>
+        id.Length > 0 && id.Split('-').All(part => part.Length > 0 && part.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9'));
+
+    /// <summary>Case, punctuation and spacing make no difference: "Petersilie, glatt" is "petersilie glatt".</summary>
+    private static string KeyOf(string name)
+    {
+        var key = new StringBuilder(name.Length);
+        foreach (var c in name.Normalize(NormalizationForm.FormC))
+        {
+            if (char.IsLetterOrDigit(c)) key.Append(char.ToLowerInvariant(c));
+            else if (key.Length > 0 && key[^1] != ' ') key.Append(' ');
+        }
+
+        return key.ToString().TrimEnd();
+    }
+}

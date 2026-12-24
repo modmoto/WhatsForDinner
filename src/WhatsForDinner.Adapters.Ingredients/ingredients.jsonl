@@ -1,0 +1,24 @@
+{"id":"wasser","name":"Wasser","kind":"Plant","aisle":"NotBought"}
+{"id":"salz","name":"Salz","kind":"Plant","aisle":"Spices","staple":true,"pack":"500 g"}
+{"id":"pfeffer","name":"Pfeffer","aliases":["schwarzer Pfeffer"],"kind":"Plant","aisle":"Spices","staple":true,"pack":"50 g"}
+{"id":"pflanzenoel","name":"Pflanzenöl","aliases":["Öl","Sonnenblumenöl","Rapsöl"],"kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"1000 ml"}
+{"id":"olivenoel","name":"Olivenöl","aliases":["Olivenöl extra vergine"],"kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"500 ml"}
+{"id":"weissweinessig","name":"Weißweinessig","kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"500 ml"}
+{"id":"sojasosse","name":"Sojasoße","aliases":["Sojasauce"],"kind":"Plant","aisle":"SaucesAndOils","staple":true,"pack":"150 ml"}
+{"id":"rinderbruehe","name":"Rinderbrühe","kind":"Meat","aisle":"SaucesAndOils","staple":true,"pack":"100 g"}
+{"id":"zucker","name":"Zucker","kind":"Plant","aisle":"Baking","staple":true,"pack":"1000 g"}
+{"id":"honig","name":"Honig","kind":"OtherAnimal","aisle":"Spreads","staple":true,"pack":"500 g"}
+{"id":"butter","name":"Butter","kind":"OtherAnimal","aisle":"Dairy","staple":true,"pack":"250 g"}
+{"id":"ei","name":"Ei","aliases":["Eier"],"kind":"OtherAnimal","aisle":"Dairy","pack":"10 piece"}
+{"id":"knoblauch","name":"Knoblauch","aliases":["Knoblauchzehe","Knoblauchzehen"],"kind":"Plant","aisle":"Produce"}
+{"id":"zwiebel","name":"Zwiebel","aliases":["Zwiebeln"],"kind":"Plant","aisle":"Produce"}
+{"id":"zwiebel-rot","name":"Rote Zwiebel","aliases":["rote Zwiebeln"],"kind":"Plant","aisle":"Produce"}
+{"id":"karotte","name":"Karotte","aliases":["Karotten","Möhre","Möhren"],"kind":"Plant","aisle":"Produce"}
+{"id":"limette","name":"Limette","aliases":["Limetten","Limette, gewachst"],"kind":"Plant","aisle":"Produce"}
+{"id":"petersilie","name":"Petersilie","aliases":["Petersilie, glatt","glatte Petersilie"],"kind":"Plant","aisle":"Produce"}
+{"id":"zitronenthymian","name":"Zitronenthymian","kind":"Plant","aisle":"Produce"}
+{"id":"bacon","name":"Bacon","aliases":["Bacon (Scheiben)","Bacon (Streifen)"],"kind":"Meat","aisle":"Meat"}
+{"id":"garnelen","name":"Garnelen","aliases":["Großgarnelen"],"kind":"Fish","aisle":"Fish"}
+{"id":"jasminreis","name":"Jasminreis","kind":"Plant","aisle":"PastaAndGrains"}
+{"id":"cajun-gewuerz","name":"Cajun-Gewürz","kind":"Plant","aisle":"Spices","staple":true,"pack":"50 g"}
+{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","substitute":"cajun-gewuerz"}

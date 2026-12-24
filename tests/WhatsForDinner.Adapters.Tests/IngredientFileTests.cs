@@ -1,0 +1,63 @@
+using WhatsForDinner.Adapters.Ingredients;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Adapters.Tests;
+
+public class IngredientFileTests
+{
+    [Fact]
+    public void The_shipped_file_is_valid() => Assert.NotEmpty(IngredientFile.ReadShipped().All);
+
+    [Fact]
+    public void HelloFresh_mixes_have_a_substitute_from_the_shop() =>
+        Assert.All(
+            IngredientFile.ReadShipped().All.Where(i => i.Aliases.Prepend(i.Name).Any(n => n.Contains("Hello "))),
+            i => Assert.True(i.SubstituteId is not null, $"'{i.Id}' needs a substitute"));
+
+    [Fact]
+    public void Water_is_never_bought_and_salt_pepper_and_oil_are_staples()
+    {
+        var catalogue = IngredientFile.ReadShipped();
+
+        Assert.Equal(Aisle.NotBought, Assert.Single(catalogue.Match("Wasser").Ingredients).Aisle);
+        Assert.All(["Salz", "Pfeffer", "Öl", "Olivenöl"],
+            name => Assert.True(Assert.Single(catalogue.Match(name).Ingredients).IsStaple, name));
+    }
+
+    [Fact]
+    public void Reads_all_fields()
+    {
+        var catalogue = IngredientFile.Read("""
+            {"id":"moon-salt","name":"Moon salt","aliases":["Salt of the moon"],"kind":"Plant","aisle":"Spices","staple":true,"pack":"500 g"}
+
+            {"id":"star-mix","name":"Star mix","kind":"OtherAnimal","aisle":"Spices","substitute":"moon-salt"}
+            """);
+
+        var salt = catalogue.Find("moon-salt")!;
+        Assert.Equal(("Moon salt", IngredientKind.Plant, Aisle.Spices, true, new Amount(500, Unit.Gram)),
+            (salt.Name, salt.Kind, salt.Aisle, salt.IsStaple, salt.Pack));
+        Assert.Equal(["Salt of the moon"], salt.Aliases);
+        Assert.Equal(salt, catalogue.ToBuy(catalogue.Find("star-mix")!));
+    }
+
+    [Theory]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Moon"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":3,"aisle":"Meat"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","colour":"red"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","aliases":null}""")]
+    [InlineData("""{"id":"a","name":" ","kind":"Plant","aisle":"Meat"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","pack":"1,5 kg"}""")]
+    [InlineData("""{"id":"a","name":"A","kind":"Plant","aisle":"Meat","pack":"0 g"}""")]
+    [InlineData("null")]
+    [InlineData("no json")]
+    public void Names_every_line_it_cannot_read(string line)
+    {
+        const string good = """{"id":"b","name":"B","kind":"Plant","aisle":"Meat"}""";
+
+        var problems = Assert.Throws<InvalidCatalogueException>(
+            () => IngredientFile.Read(string.Join('\n', good, line, good, line))).Problems;
+
+        Assert.Equal(["line 2", "line 4"], problems.Select(p => p.Split(':')[0]));
+    }
+}
