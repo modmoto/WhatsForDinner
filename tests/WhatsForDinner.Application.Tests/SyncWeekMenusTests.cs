@@ -80,6 +80,24 @@ public class SyncWeekMenusTests
     }
 
     [Fact]
+    public async Task Other_ingredients_make_a_new_recipe_and_keep_the_old_one()
+    {
+        _source.Week(2026, 53, "soup");
+        await SyncAsync();
+        var old = Assert.Single(_recipes.All).Recipe.Id;
+        _clock.Now += SyncWeekMenus.RefreshAfter;
+        _source.Week(2027, 1, "soup");
+        _source.Ingredient = "Water";
+
+        await SyncAsync();
+
+        Assert.Equal(2, _recipes.All.Count);
+        var entry = Assert.Single(_menus[2027, 1].Entries);
+        Assert.NotEqual(old, entry.RecipeId);
+        Assert.Equal("Salt", (await _recipes.FindAsync(old, Ct))!.Recipe.Content.Ingredients[0].Name);
+    }
+
+    [Fact]
     public async Task A_newer_parser_reads_a_page_again_at_once_but_no_file()
     {
         _source.Week(2026, 53, "soup");
@@ -284,6 +302,7 @@ public class SyncWeekMenusTests
         public bool BrokenMenus { get; set; }
         public bool WithoutCard { get; set; }
         public bool WithoutIngredients { get; set; }
+        public string Ingredient { get; set; } = "Salt";
         public string? Refuses { get; set; }
         public bool Fails { get; set; }
         public int Pages { get; private set; }
@@ -322,7 +341,7 @@ public class SyncWeekMenusTests
             {
                 Picture = "picture.jpg",
                 Card = "card.pdf",
-                Ingredients = WithoutIngredients ? [] : [new RecipeIngredient("Salt", new Dictionary<int, Amount>())],
+                Ingredients = WithoutIngredients ? [] : [new RecipeIngredient(Ingredient, new Dictionary<int, Amount>())],
             };
             SourceFile[] files =
             [

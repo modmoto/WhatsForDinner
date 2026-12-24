@@ -13,6 +13,7 @@ public class SearchRecipesTests
     private readonly InMemoryRecipeRepository _recipes = new();
     private readonly InMemoryHouseholdRepository _households = new();
     private readonly SyncWeekMenusTests.FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 24, 12, 0, 0, TimeSpan.Zero) };
+    private readonly InMemoryRecipeRecordRepository _records = new();
     private readonly RecipeShelf _shelf;
 
     public SearchRecipesTests() => _shelf = new RecipeShelf(_clock);
@@ -20,7 +21,7 @@ public class SearchRecipesTests
     private SearchRecipes Search =>
         new(_shelf, _recipes, new InMemoryIngredientRepository(), new GetHousehold(_households),
             new LoadPantry(new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), _recipes,
-                new InMemoryIngredientRepository(), _clock));
+                new InMemoryIngredientRepository(), _clock), _records);
 
     private async Task<Household> HouseholdAsync() => await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
 
@@ -93,6 +94,21 @@ public class SearchRecipesTests
         Assert.Equal(1, (await FindAsync()).Total);
         _clock.Now += RecipeShelf.KeptFor;
         Assert.Equal(2, (await FindAsync()).Total);
+    }
+
+    [Fact]
+    public async Task Shows_one_version_of_a_dish_the_rated_one_else_the_newest()
+    {
+        await StoredAsync("Moon soup", headline: "old", source: new HelloFreshSource("a"));
+        await StoredAsync("Doppelt Moon soup", headline: "double", source: new HelloFreshSource("b"));
+        await StoredAsync("Moon soup", ingredient: "Water", headline: "other dish", source: new HelloFreshSource("c"));
+
+        Assert.Equal(["double", "other dish"], (await FindAsync()).Recipes.Select(r => r.Content.Headline).Order());
+
+        var rated = _recipes.All.Single(r => r.Recipe.Content.Headline == "old").Recipe.Id;
+        await _records.SaveAsync(new RecipeRecord((await HouseholdAsync()).Id, rated) { Rating = 5 }, Ct);
+
+        Assert.Equal(["old", "other dish"], (await FindAsync()).Recipes.Select(r => r.Content.Headline).Order());
     }
 
     private async Task StoredAsync(string name, string ingredient = "Salt", string? headline = null,

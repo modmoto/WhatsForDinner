@@ -73,8 +73,8 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
 
 **Proposals**
-1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2. The same name is
-   proposed once.
+1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2. The same name
+   (without "doppelt", "Große Portion") is proposed once.
 2. Score: in HelloFresh's menu of that week, favorite, rated 4-5, own recipe not proposed in the last four weeks; far
    behind if cooked in the last six weeks. Equally good: more staples at home first, then the menu's order.
 3. Pick the N dishes of the week: the mix wishes first, one dish per wish, then the rest. At most a quarter of the
@@ -316,6 +316,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 165 | REWE gets garlic as "Zehen" | A bare number would be bulbs |
 | 166 | The archive holds the recipes HelloFresh made in the last 24 months (the start of their id is the time) | Enough to choose from; older pages are many and often repeats |
 | 167 | While the app is away (502, 503, 504, no connection) the sync asks again for up to 3 minutes | A deployment must not end the archive sync |
+| 168 | A dish is the same name (without "doppelt", "Große Portion") with at least 80 % the same ingredient names. The search shows one: own, else rated or marked, else newest. The week's proposals show a name once | Many versions of one dish; the step texts are rewritten too often to compare |
+| 169 | No version is deleted. If a page read again has less than 80 % the same ingredients, it is stored as a new recipe and the old one stays | Ratings belong to what was cooked |
 
 ## Plan
 

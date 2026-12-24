@@ -23,7 +23,7 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
     public Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Guid>>(
         [
-            .. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource && r.ParserVersion < parserVersion)
+            .. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource { IsReplaced: false } && r.ParserVersion < parserVersion)
                 .Select(r => r.Recipe.Id),
         ]);
 

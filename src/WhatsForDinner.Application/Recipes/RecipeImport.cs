@@ -15,6 +15,14 @@ public sealed class RecipeImport(IRecipeSource source, IRecipeRepository recipes
         if (stored is not null && page.Content.HasLost(stored.Recipe.Content))
             throw new InvalidDataException($"The page has less than what is stored: {page.RecipeId}");
 
+        // a newer parser may read names differently, that is no new dish
+        if (stored is not null && stored.ParserVersion == source.ParserVersion
+            && !Dish.HasSameIngredients(stored.Recipe.Content, page.Content))
+        {
+            await recipes.SaveAsync(stored with { Recipe = stored.Recipe.AsReplaced() }, ct);
+            stored = null;
+        }
+
         var recipe = stored?.Recipe;
         if (recipe is null)
         {

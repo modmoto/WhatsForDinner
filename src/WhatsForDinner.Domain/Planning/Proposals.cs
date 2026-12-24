@@ -63,12 +63,12 @@ public sealed record Proposals(
                 .OrderByDescending(c => c.Score).ThenByDescending(c => c.StaplesAtHome)
                 .DistinctBy(c => c.Recipe.Id),
         ];
-        // of those with the same name, the ones that are kept win
-        var names = all.Where(c => request.Kept.Contains(c.Recipe.Id)).Select(c => c.Recipe.Content.Name)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // of the versions of a dish, the ones that are kept win
+        var names = all.Where(c => request.Kept.Contains(c.Recipe.Id)).Select(c => Dish.NameOf(c.Recipe.Content.Name))
+            .ToHashSet();
         return
         [
-            .. all.Where(c => request.Kept.Contains(c.Recipe.Id) || names.Add(c.Recipe.Content.Name)),
+            .. all.Where(c => request.Kept.Contains(c.Recipe.Id) || names.Add(Dish.NameOf(c.Recipe.Content.Name))),
         ];
     }
 }

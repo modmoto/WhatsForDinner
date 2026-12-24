@@ -30,6 +30,7 @@ internal sealed class RecipeDoc
     public DateTimeOffset? UpdatedAt { get; set; }
     public List<FileDoc> Files { get; set; } = [];
     public int ParserVersion { get; set; }
+    public bool IsReplaced { get; set; }
 }
 
 internal sealed class IngredientDoc
@@ -98,7 +99,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
     }
 
     public async Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
-        ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId).FirstOrDefaultAsync(ct));
+        ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId && d.IsReplaced != true).FirstOrDefaultAsync(ct));
 
     public async Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default)
     {
@@ -106,6 +107,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         // "not at least" also finds documents without the field
         return await context.Recipes
             .Find(filter.Type(d => d.SourceRecipeId, BsonType.String)
+                & filter.Ne(d => d.IsReplaced, true)
                 & filter.Not(filter.Gte(d => d.ParserVersion, parserVersion)))
             .Project(d => d.Id)
             .ToListAsync(ct);
@@ -141,6 +143,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
             Id = recipe.Id,
             SourceRecipeId = (recipe.Source as HelloFreshSource)?.RecipeId,
             HouseholdId = (recipe.Source as HouseholdSource)?.HouseholdId,
+            IsReplaced = recipe.Source is HelloFreshSource { IsReplaced: true },
             Name = content.Name,
             Headline = content.Headline,
             Picture = content.Picture,
@@ -183,7 +186,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         if (d is null) return null;
 
         RecipeSource source = d.SourceRecipeId is { } id
-            ? new HelloFreshSource(id)
+            ? new HelloFreshSource(id, d.IsReplaced)
             : new HouseholdSource(d.HouseholdId!.Value);
         var content = new RecipeContent(d.Name)
         {

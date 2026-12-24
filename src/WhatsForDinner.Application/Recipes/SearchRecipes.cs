@@ -1,6 +1,7 @@
 using System.Globalization;
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Pantry;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
@@ -16,11 +17,11 @@ public sealed record CategoryCount(string Name, int Recipes);
 public sealed record RecipeCategories(IReadOnlyList<CategoryCount> Categories, IReadOnlyList<CategoryCount> Cuisines);
 
 /// <summary>
-/// All recipes the household can see and its diet profile allows, the household's own first of those with the same
-/// name. Recipes of the source that cannot be cooked from are left out.
+/// All recipes the household can see and its diet profile allows, one of each dish: its own, else the version it rated
+/// or marked, else the newest. Recipes of the source that cannot be cooked from are left out.
 /// </summary>
 public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, IIngredientRepository ingredients,
-    GetHousehold households, LoadPantry load)
+    GetHousehold households, LoadPantry load, IRecipeRecordRepository records)
 {
     public const int PageSize = 24;
 
@@ -76,12 +77,16 @@ public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, 
         var found = all.Where(r => r.IsVisibleTo(householdId) && search.Finds(r.Content)).ToList();
         var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
         var catalogue = await ingredients.LoadAsync(ct);
-        List<Recipe> allowed =
-        [
-            .. found.Where(r => profile.Allows(r.Content, catalogue))
-                .DistinctBy(r => r.Content.Name, StringComparer.OrdinalIgnoreCase),
-        ];
-        var names = found.Select(r => r.Content.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-        return (allowed, names - allowed.Count);
+        var judged = (await records.ListAsync(householdId, ct))
+            .Where(r => r.Rating is not null || r.IsFavorite).Select(r => r.RecipeId).ToHashSet();
+        var preferred = found
+            .OrderByDescending(r => r.Source is HouseholdSource)
+            .ThenByDescending(r => judged.Contains(r.Id))
+            .ThenBy(r => r.Source is HelloFreshSource { IsReplaced: true })
+            // the source's ids start with the time they were made
+            .ThenByDescending(r => (r.Source as HelloFreshSource)?.RecipeId, StringComparer.Ordinal)
+            .ToList();
+        var allowed = Dish.OneEach(preferred.Where(r => profile.Allows(r.Content, catalogue)));
+        return (allowed, Dish.OneEach(preferred).Count - allowed.Count);
     }
 }
