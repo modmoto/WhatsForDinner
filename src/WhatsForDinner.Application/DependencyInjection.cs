@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();
         services.AddScoped<TickShoppingItem>();
+        services.AddScoped<MarkSentToNote>();
         return services;
     }
 

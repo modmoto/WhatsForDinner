@@ -24,6 +24,7 @@ internal sealed class MongoContext
         Households = db.GetCollection<HouseholdDoc>("households");
         WeekPlans = db.GetCollection<WeekPlanDoc>("weekPlans");
         ShoppingTicks = db.GetCollection<ShoppingTickDoc>("shoppingTicks");
+        SentNoteLines = db.GetCollection<SentNoteLineDoc>("sentNoteLines");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -37,6 +38,8 @@ internal sealed class MongoContext
     public IMongoCollection<WeekPlanDoc> WeekPlans { get; }
 
     public IMongoCollection<ShoppingTickDoc> ShoppingTicks { get; }
+
+    public IMongoCollection<SentNoteLineDoc> SentNoteLines { get; }
 
     public async Task EnsureIndexesAsync()
     {
@@ -55,5 +58,7 @@ internal sealed class MongoContext
             Builders<WeekPlanDoc>.IndexKeys.Ascending(d => d.HouseholdId).Descending(d => d.Year).Descending(d => d.Week)));
         await ShoppingTicks.Indexes.CreateOneAsync(new CreateIndexModel<ShoppingTickDoc>(
             Builders<ShoppingTickDoc>.IndexKeys.Ascending(d => d.HouseholdId).Ascending(d => d.Year).Ascending(d => d.Week)));
+        await SentNoteLines.Indexes.CreateOneAsync(new CreateIndexModel<SentNoteLineDoc>(
+            Builders<SentNoteLineDoc>.IndexKeys.Ascending(d => d.HouseholdId).Ascending(d => d.Year).Ascending(d => d.Week)));
     }
 }

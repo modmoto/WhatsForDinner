@@ -117,6 +117,15 @@ public sealed class Api(HttpClient http)
         return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
     }
 
+    public async Task<Saved<ShoppingListDto>> NoteSentAsync(WeekDto week, IReadOnlyList<NoteLineDto> lines)
+    {
+        using var response = await http.PostAsJsonAsync($"{Url(week)}/shopping-list/note-sent", new NoteSentDto(lines));
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<ShoppingListDto>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
+    }
+
     public Task<SyncStatusDto?> SyncStatusAsync() => http.GetFromJsonAsync<SyncStatusDto>("api/admin/sync");
 
     public async Task RequestSyncAsync() => (await http.PostAsync("api/admin/sync", null)).EnsureSuccessStatusCode();

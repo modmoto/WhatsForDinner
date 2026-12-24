@@ -17,6 +17,7 @@ public class ShoppingListFlowTests
     private readonly InMemoryHouseholdRepository _households = new();
     private readonly InMemoryWeekPlanRepository _plans = new();
     private readonly InMemoryShoppingTickRepository _ticks = new();
+    private readonly InMemorySentNoteLineRepository _sent = new();
     private readonly Clock _clock = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -26,7 +27,9 @@ public class ShoppingListFlowTests
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 
-    private GetShoppingList Get => new(Plan, new InMemoryIngredientRepository(), _ticks);
+    private GetShoppingList Get => new(Plan, new InMemoryIngredientRepository(), _ticks, _sent);
+
+    private MarkSentToNote Send => new(Get, _sent, _plans);
 
     private TickShoppingItem Tick => new(Get, _ticks, _plans);
 
@@ -88,6 +91,28 @@ public class ShoppingListFlowTests
 
         Assert.Equal(swapped, await DishesAsync(id));
     }
+
+    [Fact]
+    public async Task The_note_gets_only_what_it_does_not_hold_and_the_dishes_stay()
+    {
+        var id = await EnterAsync();
+        var first = (await Get.ExecuteAsync(id, This, Ct))!;
+        Assert.False(Assert.Single(first.NotInNote).IsMore);
+
+        var sent = await Send.ExecuteAsync(id, This, AllOf(first), Ct);
+        Assert.Empty(sent!.NotInNote);
+        var dishes = await DishesAsync(id);
+        await NewMenuAsync();
+        Assert.Equal(dishes, await DishesAsync(id));
+
+        await new ChangeDishServings(Open, _plans).ExecuteAsync(id, This, dishes[0], 4, Ct);
+        var more = Assert.Single((await Get.ExecuteAsync(id, This, Ct))!.NotInNote);
+        Assert.True(more.IsMore);
+        Assert.Equal(20, Assert.Single(more.Item.Amounts).Value);
+    }
+
+    private static Dictionary<string, IReadOnlyList<Amount>> AllOf(ShoppingListView view) =>
+        view.List.Items.ToDictionary(i => i.Key, i => i.Amounts);
 
     private async Task<Guid[]> DishesAsync(Guid id) =>
         [.. (await Plan.ExecuteAsync(id, This, Ct))!.Dishes.Select(d => d.Recipe.Id)];

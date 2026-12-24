@@ -94,7 +94,7 @@ public sealed record WeekMixDto(IReadOnlyList<string>? Mix);
 /// </summary>
 public sealed record ShoppingListDto(
     int Year, int Week, bool IsOver, IReadOnlyList<ShoppingItemDto> Items, IReadOnlyList<ShoppingItemDto> Staples,
-    string Text);
+    string Text, NoteDto? Note = null);
 
 /// <summary>
 /// Aisle: a value of the domain's Aisle; null: unknown ingredient, named as in the recipe. Amounts: stand side by side
@@ -103,6 +103,17 @@ public sealed record ShoppingListDto(
 /// </summary>
 public sealed record ShoppingItemDto(
     string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick);
+
+/// <summary>
+/// For the Apple note. NewText: the lines it has not got yet, empty if none. HasSent: it got something of this week.
+/// Open: all open items, to be sent back once NewText or the whole text was handed over. Null in a list kept on the
+/// device by an older version.
+/// </summary>
+public sealed record NoteDto(string NewText, bool HasSent, IReadOnlyList<NoteLineDto> Open);
+
+public sealed record NoteLineDto(string Key, IReadOnlyList<AmountDto> Amounts);
+
+public sealed record NoteSentDto(IReadOnlyList<NoteLineDto> Lines);
 
 /// <summary>Key: of the item. Tick: Bought, HaveIt or null for open again.</summary>
 public sealed record ShoppingTickDto(string Key, string? Tick);

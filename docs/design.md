@@ -45,7 +45,7 @@ Code and docs use the English term, the UI the German one.
 | Households | `Household` | Haushalt | Members, invitations, settings (dishes per week, servings, mix), diet profile |
 | Households | `RecipeRecord` | – | Per household and recipe: rating, favorite, times cooked, last cooked |
 | Planning | `WeekPlan` | Woche | Per household and ISO week: proposals, picked dishes with servings, mix of this week |
-| Shopping | `ShoppingList` | Einkaufsliste | Calculated from week and pantry; only ticks are stored |
+| Shopping | `ShoppingList` | Einkaufsliste | Calculated from week and pantry; only ticks and what went to the Apple note are stored |
 | Pantry | `PantryItem` | Vorrat | Per household and ingredient: remaining amount, pack size, last confirmed |
 
 A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for several dishes. Its price later counts as
@@ -116,7 +116,7 @@ household id.
 |---|---|---|
 | `IRecipeSource` | `Adapters.HelloFresh` | Weekly menus, recipe list, recipe data, files |
 | `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
-| `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
+| `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `ISentNoteLineRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
 | `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
 | `IBasketHandover` | `Adapters.Rewe` | Builds the form that the browser sends to REWE |
 | `IPriceSource` (later) | one adapter per shop | Prices |
@@ -197,6 +197,11 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 68 | The first item ticked as "bought" makes all dishes of the week chosen; "have it" does not, taking the tick back changes nothing | The daily menu sync must not swap dishes after shopping |
 | 69 | Copy and share are handled in plain JavaScript in the click on the button; without `navigator.share` there is no share button | A way through .NET could lose the tap that Safari asks for |
 | 70 | The device keeps the two lists seen last and shows them without a connection, read only; signing out removes them | Shops with bad reception; ticking offline would need merging later |
+| 71 | The server keeps per household and week what was handed to the Apple note; open items not handed over are sent, staples under their heading as in the copied text | The note is shared, so what one phone sent the other must not send again |
+| 72 | A merged amount that grew sends only the difference as a new line marked "zusätzlich"; a smaller amount or a removed item sends nothing | The note is only appended to; its lines then add up to what is needed |
+| 73 | Lines count as sent with the tap; "send all again" asks first | The app cannot know whether the shortcut ran |
+| 74 | Sending to the note makes all dishes of the week chosen, like the first "bought" | What stands in the note gets bought |
+| 75 | The shortcut is called `WhatsForDinner Einkauf`, set up by hand on each iPhone with a guide in the app | A ready-made iCloud link needs a tested shortcut first |
 
 ## Plan
 
@@ -258,7 +263,7 @@ Done when the household has shopped one real week with it.
 | Task | Content | Model |
 |---|---|---|
 | 4.1 | Test the Apple shortcut with a shared note on iPhone and Mac (needs the user) | Sonnet |
-| 4.2 | Button for Apple Notes with setup help; sends only lines not sent yet. Dropped if 4.1 fails | Sonnet |
+| 4.2 | Button for Apple Notes with setup help; sends only lines not sent yet. Built before 4.1, removed again if that fails | Sonnet |
 | 4.3 | Test the REWE form with a whole week, signed in, on a phone; check the terms of use | Opus |
 | 4.4 | REWE button | Sonnet |
 
@@ -305,8 +310,21 @@ Can move to any place after M3, the UI holds no logic.
 
 ## Open points
 
+Test of the Apple note (task 4.1, needs the user; 4.2 is built but never ran on a device):
+
+1. Set up the shortcut with the guide on the shopping page. Do the action and variable names in the guide match?
+2. Tap "In Apple Notizen" in the installed PWA. Does the shortcut run and the text arrive at the end of the shared note?
+3. Is every item on its own line, also with umlauts, "+" and the staples heading?
+4. Can you get back to the app, and does it offer nothing to send then?
+5. Add a serving, send again: does only the "zusätzlich" line arrive?
+6. Does the other iPhone see the note, and does its app offer nothing to send?
+7. Without the shortcut (other name): only an error of Shortcuts, "Alles nochmal senden" repairs it?
+8. Can the action write into a section (iOS 27)? If so, describe it in the guide.
+
 Technical:
 
+- An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
+  phone sent meanwhile.
 - How to get REWE and Aldi prices: in the user's browser, for example with an extension. Blocks against server requests
   are not circumvented.
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not

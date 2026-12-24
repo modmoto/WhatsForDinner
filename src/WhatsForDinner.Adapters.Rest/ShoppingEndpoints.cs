@@ -20,6 +20,14 @@ internal static class ShoppingEndpoints
                 TickShoppingItem tick, CancellationToken ct) =>
             Result(await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
                 body.Tick is null ? null : Endpoints.Parse<TickState>(body.Tick, DomainError.TickUnknown), ct)));
+
+        list.MapPost("/note-sent", async (int year, int number, NoteSentDto body, CurrentHousehold current,
+                MarkSentToNote mark, CancellationToken ct) =>
+            Result(await mark.ExecuteAsync(current.Id, new IsoWeek(year, number),
+                body.Lines.GroupBy(l => l.Key).ToDictionary(g => g.Key,
+                    g => (IReadOnlyList<Amount>)
+                        [.. g.SelectMany(l => l.Amounts).Select(a => new Amount(a.Value, Unit.Of(a.Unit)))]),
+                ct)));
     }
 
     private static IResult Result(ShoppingListView? view) =>
@@ -30,27 +38,42 @@ internal static class ShoppingEndpoints
         ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsStaple).Select(ToDto)];
         ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsStaple).Select(ToDto)];
         return new ShoppingListDto(view.Week.Year, view.Week.Week, view.IsOver, items, staples,
-            ShoppingText.For(items, staples));
+            ShoppingText.For(items, staples), ToNote(view, [.. items, .. staples]));
+    }
+
+    private static NoteDto ToNote(ShoppingListView view, IEnumerable<ShoppingItemDto> all)
+    {
+        var lines = view.NotInNote;
+        var text = ShoppingText.For(
+            lines.Where(l => !l.Item.IsStaple).Select(l => ToDto(l.Item)),
+            lines.Where(l => l.Item.IsStaple).Select(l => ToDto(l.Item)),
+            lines.Where(l => l.IsMore).Select(l => l.Item.Key).ToHashSet());
+        return new NoteDto(text, view.Sent.Count > 0,
+            [.. all.Where(i => i.Tick is null).Select(i => new NoteLineDto(i.Key, i.Amounts))]);
     }
 
     private static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),
         [.. item.Amounts.Select(a => new AmountDto(a.Value, a.Unit.Code))], item.IsUsedToTaste, item.Tick?.ToString());
 }
 
-/// <summary>The list as text to paste into a note: one line per open item.</summary>
+/// <summary>
+/// The list as text for a note: one line per open item. More: keys of items whose amounts come on top of an earlier line.
+/// </summary>
 internal static class ShoppingText
 {
     private const string StaplesHeading = "Hast du wahrscheinlich:";
 
-    public static string For(IEnumerable<ShoppingItemDto> items, IEnumerable<ShoppingItemDto> staples)
+    public static string For(IEnumerable<ShoppingItemDto> items, IEnumerable<ShoppingItemDto> staples,
+        IReadOnlySet<string>? more = null)
     {
-        var open = string.Join('\n', Lines(items));
-        var openStaples = string.Join('\n', Lines(staples));
+        var open = string.Join('\n', Lines(items, more));
+        var openStaples = string.Join('\n', Lines(staples, more));
         if (openStaples.Length == 0) return open;
         return (open.Length == 0 ? "" : $"{open}\n\n") + $"{StaplesHeading}\n{openStaples}";
     }
 
-    private static IEnumerable<string> Lines(IEnumerable<ShoppingItemDto> items) =>
+    private static IEnumerable<string> Lines(IEnumerable<ShoppingItemDto> items, IReadOnlySet<string>? more) =>
         items.Where(i => i.Tick is null)
-            .Select(i => i.Amounts.Count == 0 ? i.Name : $"{i.Name}: {AmountTexts.Of(i.Amounts)}");
+            .Select(i => (i.Amounts.Count == 0 ? i.Name : $"{i.Name}: {AmountTexts.Of(i.Amounts)}")
+                + (more?.Contains(i.Key) == true ? " zusätzlich" : ""));
 }
