@@ -1,4 +1,7 @@
 using System.Globalization;
+using PdfSharp;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
 using QuestPDF;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -24,31 +27,24 @@ internal sealed class BookletPrinter : IBookletPrinter
 
     public byte[] Print(Booklet booklet)
     {
-        // merging works on files only
-        var folder = Directory.CreateTempSubdirectory("booklet");
-        try
+        using var pdf = new PdfDocument();
+        Append(pdf, Cover(booklet));
+        foreach (var dish in booklet.Weeks.SelectMany(w => w.Dishes).DistinctBy(d => d.RecipeId))
         {
-            var parts = 0;
-            string Save(byte[] pdf)
-            {
-                var path = Path.Combine(folder.FullName, $"{parts++}.pdf");
-                File.WriteAllBytes(path, pdf);
-                return path;
-            }
-
-            var cover = Save(Cover(booklet));
-            var recipes = booklet.Weeks.SelectMany(w => w.Dishes).DistinctBy(d => d.RecipeId)
-                .Select(d => Save(d.Card ?? Page(d))).ToList();
-            if (recipes.Count == 0) return File.ReadAllBytes(cover);
-
-            var merged = Path.Combine(folder.FullName, "booklet.pdf");
-            recipes.Aggregate(DocumentOperation.LoadFile(cover), (pdf, part) => pdf.MergeFile(part)).Save(merged);
-            return File.ReadAllBytes(merged);
+            // printed on both sides, every recipe starts on a sheet of its own
+            if (pdf.PageCount % 2 != 0) pdf.AddPage().Size = PdfSharp.PageSize.A4;
+            Append(pdf, dish.Card ?? Page(dish));
         }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
+
+        var bytes = new MemoryStream();
+        pdf.Save(bytes);
+        return bytes.ToArray();
+    }
+
+    private static void Append(PdfDocument pdf, byte[] part)
+    {
+        using var source = PdfReader.Open(new MemoryStream(part), PdfDocumentOpenMode.Import);
+        foreach (var page in source.Pages) pdf.AddPage(page);
     }
 
     private static byte[] Cover(Booklet booklet) => Document.Create(document => document.Page(page =>

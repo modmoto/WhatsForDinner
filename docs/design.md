@@ -272,8 +272,6 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
 | 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN), always with an exit in Germany, whose network it shares | HelloFresh refuses the server's address |
-| 136 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns | One file to print; merging needs no work in the browser |
-| 137 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
 | 138 | The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "WhatsForDinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
 | 139 | Dishes are chosen in the recipes ("Woche" tab for one week; "Diese Woche"/"Nächste Woche" on all other cards and the recipe page). The swap page and "Tauschen"/"Auslassen" are gone (replaces 60); "Entfernen" leaves a free place and can be undone | One way to fill a week instead of two odd ones |
@@ -281,6 +279,8 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 141 | A chosen recipe stays even if it is incomplete, shares its name with another or is rated 1-2. Only the diet profile removes it | The household picked it on purpose |
 | 142 | A rated recipe shows its stars instead of a badge (replaces "Letztes Mal lecker" of 89) | Says more in the same room |
 | 143 | "Have it" on a recipe or the list puts a full pack into the pantry (changes 95, 98 and 104). "Reicht noch" in the pantry still sets the estimate of 95. Oil and white wine vinegar count as 750 ml bottles | "140 ml vinegar" looked made up; a bottle is what stands at home |
+| 144 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns. Blank pages (PDFsharp) let every recipe start on a front, for printing on both sides | One file to print; merging needs no work in the browser |
+| 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 
 ## Plan
 
@@ -411,8 +411,7 @@ Test of the REWE button (task 4.3, needs the user; so far tested as a guest on a
 
 Technical:
 
-- The PDF booklet was not printed or tried on an iPhone. Printed on both sides, a recipe can start on the back of the
-  one before.
+- The PDF booklet was not printed or tried on an iPhone.
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
   phone sent meanwhile.
 - How to get REWE and Aldi prices: in the user's browser, for example with an extension.

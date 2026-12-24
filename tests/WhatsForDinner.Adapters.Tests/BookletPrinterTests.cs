@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PdfSharp.Pdf.IO;
 using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
@@ -17,15 +18,18 @@ public sealed class BookletPrinterTests
 
     private static Booklet Of(params BookletDish[] dishes) => new([new BookletWeek(new IsoWeek(2026, 52), dishes)]);
 
-    // the page objects are not compressed
-    private static int Pages(byte[] pdf) =>
-        System.Text.RegularExpressions.Regex.Count(System.Text.Encoding.Latin1.GetString(pdf), @"/Type\s*/Page\b");
+    private static int Pages(byte[] pdf)
+    {
+        using var document = PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import);
+        return document.PageCount;
+    }
 
     [Fact]
-    public void Cover_cards_and_own_pages_follow_each_other()
+    public void Every_recipe_starts_on_the_front_of_a_sheet()
     {
         var card = Printer.Print(Of(Dish("Karte A"), Dish("Karte B")));
-        Assert.Equal(3, Pages(card));
+        // cover, blank, A, blank, B
+        Assert.Equal(5, Pages(card));
 
         var shared = Dish("Mit Karte", card);
         var booklet = Printer.Print(new Booklet(
@@ -34,8 +38,8 @@ public sealed class BookletPrinterTests
             new BookletWeek(new IsoWeek(2026, 53), [shared]),
         ]));
 
-        // cover, the card's three pages once, one own page
-        Assert.Equal(5, Pages(booklet));
+        // cover, blank, the card's five pages once, blank, one own page
+        Assert.Equal(9, Pages(booklet));
     }
 
     [Fact]
