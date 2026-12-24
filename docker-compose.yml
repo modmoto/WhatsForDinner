@@ -11,6 +11,8 @@ services:
       - Auth__Authority=https://${IDENTITY_BASE_URI:-identity.modmoto.dev}
       # recipe pictures and PDF cards; the image prepares /data/files for the app user
       - Files__Path=${FILES_PATH:-/data/files}
+      # false: the jobs run elsewhere (deploy/home), this server only queues them
+      - Sync__Enabled=${SYNC_ENABLED:-true}
       # the archive sync stops when less than this is free on the disk of the files
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
     volumes:

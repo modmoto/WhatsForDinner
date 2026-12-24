@@ -125,6 +125,18 @@ dotnet artifacts/app/WhatsForDinner.Adapters.Rest.dll --contentRoot artifacts/ap
 
 Open the page once, stop the server, reload.
 
+## Sync at home
+
+HelloFresh refuses the production server, so the jobs run on a machine at home (`SYNC_ENABLED=false` on the server).
+`deploy/home` connects to the server's database through SSH and uploads new files with `rsync`.
+
+1. Create a key without passphrase, add it on the server, keep the server's key in a `known_hosts` file.
+2. Copy `deploy/home/env.example` to `deploy/home/.env` and fill it in.
+3. `docker compose up -d --build` in `deploy/home`; again after each release, so both run the same version.
+
+The SSH user must be allowed to write into the files volume (usually `root`). The disk check of the archive looks at
+the home machine, which keeps a copy of all files (about 40 GB).
+
 ## Release (Azure DevOps)
 
 One Docker image for the app (port 80) and the sync process. The sync only listens inside the container (`SYNC_URLS`).

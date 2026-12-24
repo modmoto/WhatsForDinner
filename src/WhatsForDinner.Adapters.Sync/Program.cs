@@ -12,21 +12,24 @@ builder.AddSyncServices();
 var app = builder.Build();
 await app.Services.EnsureMongoIndexesAsync();
 
-// daily at 04:00 UTC
-var jobs = app.Services.GetRequiredService<IRecurringJobManager>();
-jobs.RemoveIfExists("sync-greetings"); // of the removed example, still in existing databases
-jobs.AddOrUpdate<WeekMenuSyncJob>(WeekMenuSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(4));
-
-// and at a start if the last run is old, unfinished or missing, so a new or wiped database has data at once
-if (!app.Environment.IsDevelopment())
+if (app.Configuration.RunsJobs())
 {
-    using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<RequestWeekMenuSync>().ExecuteIfDueAsync();
-}
+    // daily at 04:00 UTC
+    var jobs = app.Services.GetRequiredService<IRecurringJobManager>();
+    jobs.RemoveIfExists("sync-greetings"); // of the removed example, still in existing databases
+    jobs.AddOrUpdate<WeekMenuSyncJob>(WeekMenuSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(4));
 
-// an archive sync that was running goes on; it is never started here
-using (var scope = app.Services.CreateScope())
-    await scope.ServiceProvider.GetRequiredService<ResumeArchiveSync>().ExecuteAsync();
+    // and at a start if the last run is old, unfinished or missing, so a new or wiped database has data at once
+    if (!app.Environment.IsDevelopment())
+    {
+        using var scope = app.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<RequestWeekMenuSync>().ExecuteIfDueAsync();
+    }
+
+    // an archive sync that was running goes on; it is never started here
+    using (var scope = app.Services.CreateScope())
+        await scope.ServiceProvider.GetRequiredService<ResumeArchiveSync>().ExecuteAsync();
+}
 
 // Dashboard: local requests only (Hangfire default)
 app.MapHangfireDashboard("/hangfire");

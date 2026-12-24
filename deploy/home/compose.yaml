@@ -1,0 +1,50 @@
+# The sync at home, for a server that HelloFresh refuses. Start: docker compose up -d --build
+# Not named docker-compose.yml: the pipeline would ship it to the server.
+name: whats-for-dinner-home
+
+services:
+  sync:
+    build:
+      context: ../..
+    restart: unless-stopped
+    working_dir: /app/sync
+    entrypoint: ["dotnet", "WhatsForDinner.Adapters.Sync.dll", "--urls", "http://127.0.0.1:5090"]
+    environment:
+      - Mongo__ConnectionString=mongodb://admin:${DB_SECRET:?}@tunnel:27017/?authSource=admin&directConnection=true
+    volumes:
+      - files:/data/files
+    depends_on:
+      - tunnel
+
+  # the server's database, reachable through SSH only
+  tunnel:
+    build:
+      context: .
+      dockerfile: ssh.Dockerfile
+    restart: unless-stopped
+    command: >-
+      ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o StrictHostKeyChecking=yes
+      -i /ssh/key -o UserKnownHostsFile=/ssh/known_hosts
+      -L 0.0.0.0:27017:localhost:${SERVER_DB_PORT:-6000} ${SERVER:?}
+    volumes:
+      - ${SSH_KEY:?}:/ssh/key:ro
+      - ${SSH_KNOWN_HOSTS:?}:/ssh/known_hosts:ro
+
+  # copies new pictures and PDF cards to the server; never deletes there
+  upload:
+    build:
+      context: .
+      dockerfile: ssh.Dockerfile
+    restart: unless-stopped
+    command: ["sh", "/upload.sh"]
+    environment:
+      - SERVER=${SERVER:?}
+      - SERVER_FILES=${SERVER_FILES:-/var/lib/docker/volumes/files-whats-for-dinner-prod/_data}
+    volumes:
+      - files:/data/files:ro
+      - ./upload.sh:/upload.sh:ro
+      - ${SSH_KEY:?}:/ssh/key:ro
+      - ${SSH_KNOWN_HOSTS:?}:/ssh/known_hosts:ro
+
+volumes:
+  files:
