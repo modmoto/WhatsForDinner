@@ -216,9 +216,8 @@ public class HelloFreshTests
     {
         _site.Answers[Page] = () => new(status);
 
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => Source.FetchRecipeAsync(new Uri(Page), Ct));
+        await Assert.ThrowsAsync<SourceRefusedException>(() => Source.FetchRecipeAsync(new Uri(Page), Ct));
 
-        Assert.Equal(status, error.StatusCode);
         Assert.Single(_site.Asked);
     }
 

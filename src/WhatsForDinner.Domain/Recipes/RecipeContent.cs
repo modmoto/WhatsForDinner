@@ -43,4 +43,31 @@ public sealed class RecipeContent
 
     public IReadOnlyList<string> Cuisines { get; init; } = [];
     public IReadOnlyList<string> Categories { get; init; } = [];
+
+    /// <summary>True if ingredients, steps or the picture of the earlier content are gone altogether.</summary>
+    public bool HasLost(RecipeContent earlier) =>
+        (earlier.Ingredients.Count > 0 && Ingredients.Count == 0)
+        || (earlier.Steps.Count > 0 && Steps.Count == 0)
+        || (earlier.Picture is not null && Picture is null);
+
+    /// <summary>The same content, naming only the files that are there.</summary>
+    public RecipeContent WithFilesOnly(IReadOnlySet<string> files)
+    {
+        string? Kept(string? file) => file is not null && files.Contains(file) ? file : null;
+
+        return new RecipeContent(Name)
+        {
+            Headline = Headline,
+            Picture = Kept(Picture),
+            Card = Kept(Card),
+            CookingTime = CookingTime,
+            CaloriesPerServing = CaloriesPerServing,
+            Ingredients = Ingredients,
+            Steps = [.. Steps.Select(s => new RecipeStep(s.Text, Kept(s.Picture)))],
+            Allergens = Allergens,
+            Diet = Diet,
+            Cuisines = Cuisines,
+            Categories = Categories,
+        };
+    }
 }

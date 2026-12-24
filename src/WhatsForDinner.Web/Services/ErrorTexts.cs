@@ -1,5 +1,4 @@
 using WhatsForDinner.Domain.Common;
-using WhatsForDinner.Domain.Greetings;
 using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Web.Services;
@@ -12,8 +11,6 @@ public static class ErrorTexts
     public static string For(string? code) => Enum.TryParse<DomainError>(code, out var error)
         ? error switch
         {
-            DomainError.GreetingNameMissing => "Bitte gib einen Namen ein.",
-            DomainError.GreetingNameTooLong => $"Ein Name hat höchstens {Greeting.MaxNameLength} Zeichen.",
             DomainError.DishesPerWeekOutOfRange =>
                 $"Wähle 1 bis {HouseholdSettings.MaxDishesPerWeek} Gerichte pro Woche.",
             DomainError.ServingsOutOfRange => $"Wähle 1 bis {HouseholdSettings.MaxServings} Portionen.",

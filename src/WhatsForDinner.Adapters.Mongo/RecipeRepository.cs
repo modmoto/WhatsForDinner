@@ -1,0 +1,155 @@
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver;
+using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Adapters.Mongo;
+
+internal sealed class RecipeDoc
+{
+    public Guid Id { get; set; }
+
+    /// <summary>Set for HelloFresh recipes, otherwise the household is.</summary>
+    public string? SourceRecipeId { get; set; }
+
+    public Guid? HouseholdId { get; set; }
+    public string Name { get; set; } = "";
+    public string? Headline { get; set; }
+    public string? Picture { get; set; }
+    public string? Card { get; set; }
+    public TimeSpan? CookingTime { get; set; }
+    public int? CaloriesPerServing { get; set; }
+    public List<IngredientDoc> Ingredients { get; set; } = [];
+    public List<StepDoc> Steps { get; set; } = [];
+    public AllergensDoc? Allergens { get; set; }
+    public Diet? Diet { get; set; }
+    public List<string> Cuisines { get; set; } = [];
+    public List<string> Categories { get; set; } = [];
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public List<FileDoc> Files { get; set; } = [];
+}
+
+internal sealed class IngredientDoc
+{
+    public string Name { get; set; } = "";
+    public List<AmountDoc> Amounts { get; set; } = [];
+}
+
+internal sealed class AmountDoc
+{
+    public int Servings { get; set; }
+
+    [BsonRepresentation(BsonType.Decimal128)]
+    public decimal Value { get; set; }
+
+    public string Unit { get; set; } = "";
+}
+
+internal sealed class StepDoc
+{
+    public string Text { get; set; } = "";
+    public string? Picture { get; set; }
+}
+
+internal sealed class AllergensDoc
+{
+    public List<Allergen> Contained { get; set; } = [];
+    public List<Allergen> Traces { get; set; } = [];
+    public bool HasUnspecifiedTraces { get; set; }
+}
+
+internal sealed class FileDoc
+{
+    public string Name { get; set; } = "";
+    public string Url { get; set; } = "";
+}
+
+internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
+{
+    public async Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
+        ToDomain(await context.Recipes.Find(d => d.Id == id).FirstOrDefaultAsync(ct));
+
+    public async Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
+        ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId).FirstOrDefaultAsync(ct));
+
+    public async Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
+    {
+        var result = await context.Recipes.ReplaceOneAsync(
+            d => d.Id == recipe.Recipe.Id, ToDoc(recipe), new ReplaceOptions { IsUpsert = true }, ct);
+        return result.UpsertedId is not null || result.ModifiedCount > 0;
+    }
+
+    private static RecipeDoc ToDoc(SyncedRecipe synced)
+    {
+        var (recipe, content) = (synced.Recipe, synced.Recipe.Content);
+        return new RecipeDoc
+        {
+            Id = recipe.Id,
+            SourceRecipeId = (recipe.Source as HelloFreshSource)?.RecipeId,
+            HouseholdId = (recipe.Source as HouseholdSource)?.HouseholdId,
+            Name = content.Name,
+            Headline = content.Headline,
+            Picture = content.Picture,
+            Card = content.Card,
+            CookingTime = content.CookingTime,
+            CaloriesPerServing = content.CaloriesPerServing,
+            Ingredients =
+            [
+                .. content.Ingredients.Select(i => new IngredientDoc
+                {
+                    Name = i.Name,
+                    Amounts =
+                    [
+                        .. i.Amounts.Select(a => new AmountDoc
+                            { Servings = a.Key, Value = a.Value.Value, Unit = a.Value.Unit.Code }),
+                    ],
+                }),
+            ],
+            Steps = [.. content.Steps.Select(s => new StepDoc { Text = s.Text, Picture = s.Picture })],
+            Allergens = content.Allergens is not { } allergens
+                ? null
+                : new AllergensDoc
+                {
+                    Contained = [.. allergens.Contained.Order()],
+                    Traces = [.. allergens.Traces.Order()],
+                    HasUnspecifiedTraces = allergens.HasUnspecifiedTraces,
+                },
+            Diet = content.Diet,
+            Cuisines = [.. content.Cuisines],
+            Categories = [.. content.Categories],
+            UpdatedAt = synced.UpdatedAt,
+            Files = [.. synced.Files.Select(f => new FileDoc { Name = f.Name, Url = f.Url.AbsoluteUri })],
+        };
+    }
+
+    private static SyncedRecipe? ToDomain(RecipeDoc? d)
+    {
+        if (d is null) return null;
+
+        RecipeSource source = d.SourceRecipeId is { } id
+            ? new HelloFreshSource(id)
+            : new HouseholdSource(d.HouseholdId!.Value);
+        var content = new RecipeContent(d.Name)
+        {
+            Headline = d.Headline,
+            Picture = d.Picture,
+            Card = d.Card,
+            CookingTime = d.CookingTime,
+            CaloriesPerServing = d.CaloriesPerServing,
+            Ingredients =
+            [
+                .. d.Ingredients.Select(i => new RecipeIngredient(
+                    i.Name, i.Amounts.ToDictionary(a => a.Servings, a => new Amount(a.Value, Unit.Of(a.Unit))))),
+            ],
+            Steps = [.. d.Steps.Select(s => new RecipeStep(s.Text, s.Picture))],
+            Allergens = d.Allergens is { } a ? new(a.Contained, a.Traces, a.HasUnspecifiedTraces) : null,
+            Diet = d.Diet,
+            Cuisines = d.Cuisines,
+            Categories = d.Categories,
+        };
+        return new SyncedRecipe(
+            Recipe.Restore(d.Id, source, content), d.UpdatedAt,
+            [.. d.Files.Select(f => new SourceFile(f.Name, new Uri(f.Url)))]);
+    }
+}

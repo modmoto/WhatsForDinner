@@ -142,6 +142,11 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 32 | "To taste" is an ingredient without an amount; unknown units keep the source's name | Nothing is guessed or lost |
 | 33 | Files are served by signed links, valid for 1-2 hours; the key is random per process | An `<img>` sends no token; no secret to manage, a restart only voids open links |
 | 34 | File names are ASCII letters, digits, `-`, `_` and `.` | No path can leave the recipe's folder |
+| 35 | **Assumption, user to confirm:** a menu dish that redirects to another version is stored as that version's page shows it (name, picture, ingredients, allergens). Dishes leading to the same version share one recipe; the menu entry keeps the menu's dish id and address | The menu has no ingredients or steps; the kept id allows to decide otherwise later |
+| 36 | The menu sync runs daily at 04:00 UTC and at a start if the last run is missing, unfinished or older than 12 hours | Deployments do not ask HelloFresh again and again, a new database still fills at once |
+| 37 | A recipe page is read again after 7 days or when a file is missing; files are loaded when new, changed or missing | The update time is only known from the page |
+| 38 | An empty or unreadable menu, or a page that lost its ingredients, steps or picture, keeps what is stored | A changed page format must not wipe data |
+| 39 | A 403 or 429 ends the run, nothing is retried; 10 failures in a row end it too | No circumvention; then the format has probably changed |
 
 ## Plan
 
@@ -257,9 +262,9 @@ Technical:
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
   measured).
 - The files volume is not backed up. Own recipe photos (7.3) need it.
-- Most dishes of the menu cannot be read: their address leads to another version of the dish (see Findings). To decide
-  before 1.4: store that version (for some with Thermomix steps or double meat), or only the dishes with a page of
-  their own, or find another public source for the menu's version.
+- To confirm: most menu dishes lead to another version of the dish (see Findings), which is stored instead (decision 35;
+  for some with Thermomix steps or double meat). Alternatives: only dishes with a page of their own, or another public
+  source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
 - The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.

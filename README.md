@@ -14,7 +14,9 @@ App and API (http://localhost:5180):
 dotnet run --project src/WhatsForDinner.Adapters.Rest --launch-profile http
 ```
 
-Sync process (http://localhost:5181, jobs at `/hangfire`):
+Sync process (http://localhost:5181, jobs at `/hangfire`). It reads HelloFresh's weekly menus daily at 04:00 UTC and on
+`POST /sync`; outside Development also at a start if the last run is old or missing. A first run takes a while (one request
+per second):
 
 ```bash
 dotnet run --project src/WhatsForDinner.Adapters.Sync --launch-profile http
@@ -31,7 +33,7 @@ In Rider: use the shared run configs from `.run/`.
 ## Sign-in
 
 OpenID Connect with `modmoto/IdentityServer`; the app is a public client (`whats-for-dinner`, code flow with PKCE), no secret
-anywhere. The API (except `/api/auth-config`, `/api/me`) needs role `premium-whats-for-dinner` or
+anywhere. The API (except `/api/auth-config`) needs role `premium-whats-for-dinner` or
 `admin-whats-for-dinner`; the app shows everyone else a notice instead of the page.
 
 | Setting (env: `Auth__…`) | Default |

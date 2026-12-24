@@ -18,20 +18,30 @@ internal sealed class MongoContext
     public MongoContext(MongoOptions options)
     {
         var db = new MongoClient(options.ConnectionString).GetDatabase(options.Database);
-        Greetings = db.GetCollection<GreetingDoc>("greetings");
+        Recipes = db.GetCollection<RecipeDoc>("recipes");
+        WeekMenus = db.GetCollection<WeekMenuDoc>("weekMenus");
+        SyncRuns = db.GetCollection<SyncRunDoc>("syncRuns");
         Households = db.GetCollection<HouseholdDoc>("households");
     }
 
-    public IMongoCollection<GreetingDoc> Greetings { get; }
+    public IMongoCollection<RecipeDoc> Recipes { get; }
+
+    public IMongoCollection<WeekMenuDoc> WeekMenus { get; }
+
+    public IMongoCollection<SyncRunDoc> SyncRuns { get; }
 
     public IMongoCollection<HouseholdDoc> Households { get; }
 
     public async Task EnsureIndexesAsync()
     {
-        await Greetings.Indexes.CreateManyAsync([
-            new(Builders<GreetingDoc>.IndexKeys.Descending(d => d.CreatedAt)),
-            new(Builders<GreetingDoc>.IndexKeys.Ascending(d => d.Name).Ascending(d => d.Source)),
-        ]);
+        // unique: a recipe of the source is stored once; own recipes have no such id
+        await Recipes.Indexes.CreateOneAsync(new CreateIndexModel<RecipeDoc>(
+            Builders<RecipeDoc>.IndexKeys.Ascending(d => d.SourceRecipeId),
+            new CreateIndexOptions<RecipeDoc>
+            {
+                Unique = true,
+                PartialFilterExpression = Builders<RecipeDoc>.Filter.Type(d => d.SourceRecipeId, BsonType.String),
+            }));
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));

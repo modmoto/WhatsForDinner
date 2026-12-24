@@ -4,8 +4,8 @@ using WhatsForDinner.Application.Ports;
 namespace WhatsForDinner.Adapters.HelloFresh;
 
 /// <summary>
-/// Reads the public pages of hellofresh.de, one request per interval over all calls. A refusal (403, 429) is an
-/// error and is not worked around.
+/// Reads the public pages of hellofresh.de, one request per interval over all calls. A refusal (403, 429) is
+/// reported as such and is not worked around.
 /// </summary>
 public sealed class HelloFreshRecipeSource : IRecipeSource
 {
@@ -76,6 +76,8 @@ public sealed class HelloFreshRecipeSource : IRecipeSource
             using (response)
             {
                 if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone) return null;
+                if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+                    throw new SourceRefusedException($"HelloFresh answered {(int)response.StatusCode} for {url}");
                 if ((int)response.StatusCode is < 300 or >= 400 || response.Headers.Location is not { } location)
                     throw new HttpRequestException(
                         $"HelloFresh answered {(int)response.StatusCode} for {url}", null, response.StatusCode);

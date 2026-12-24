@@ -1,69 +1,6 @@
 @page "/"
-@inject Api Api
-@inject Session Session
 
 <PageTitle>WhatsForDinner – Woche</PageTitle>
 
 <h1>Woche</h1>
 <p class="muted">Hier erscheinen bald die Gerichte der Woche.</p>
-
-<h2>Hallo Welt</h2>
-
-@if (_me is not null)
-{
-    <p class="muted">Der Server kennt dich als @_me.Name@(_me.IsAdmin ? " (Admin)" : "").</p>
-}
-
-<form class="row" @onsubmit="SayHelloAsync">
-    <input @bind="_name" maxlength="@Greeting.MaxNameLength" placeholder="Dein Name" aria-label="Dein Name" />
-    <button type="submit">Hallo sagen</button>
-</form>
-
-@if (_message is not null)
-{
-    <p class="muted" role="status">@_message</p>
-}
-
-<ul class="list">
-    @foreach (var greeting in _greetings)
-    {
-        <li @key="greeting.Id">
-            <span>Hallo @greeting.Name!</span>
-            <span class="muted">@SourceText(greeting.Source) · @greeting.CreatedAt.ToLocalTime().ToString("g")</span>
-        </li>
-    }
-</ul>
-
-@code {
-    private const string Offline = "Keine Verbindung zum Server. Bitte versuche es später erneut.";
-
-    private IReadOnlyList<GreetingDto> _greetings = [];
-    private MeDto? _me;
-    private string _name = "";
-    private string? _message;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await RunAsync(LoadAsync);
-        if (await Session.UserAsync() is not null) await RunAsync(async () => _me = await Api.MeAsync());
-    }
-
-    private static string SourceText(string source) => source == "Sync" ? "Synchronisation" : source;
-
-    private async Task LoadAsync() => _greetings = await Api.GreetingsAsync();
-
-    private Task SayHelloAsync() => RunAsync(async () =>
-    {
-        _message = await Api.SayHelloAsync(_name);
-        if (_message is not null) return;
-        _name = "";
-        await LoadAsync();
-    });
-
-    private async Task RunAsync(Func<Task> action)
-    {
-        _message = null;
-        try { await action(); }
-        catch (HttpRequestException) { _message = Offline; }
-    }
-}

@@ -1,9 +1,7 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using WhatsForDinner.Application.Households;
-using WhatsForDinner.Application.UseCases;
+using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
-using WhatsForDinner.Domain.Greetings;
 using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Adapters.Rest;
@@ -21,15 +19,6 @@ internal static class Endpoints
             .AddEndpointFilter(CurrentHousehold.EnterAsync);
 
         MapHousehold(premium.MapGroup("/household"));
-
-        premium.MapGet("/greetings", async (ListGreetings list, CancellationToken ct) =>
-            (await list.ExecuteAsync(ct)).Select(ToDto));
-
-        premium.MapPost("/greetings", async (SayHelloDto body, SayHello sayHello, CancellationToken ct) =>
-            ToDto(await sayHello.ExecuteAsync(body.Name, ct)));
-
-        api.MapGet("/me", (ClaimsPrincipal user) => new MeDto(user.Identity?.Name, user.IsInRole(Roles.Admin)))
-            .RequireAuthorization();
 
         // signing out also closes the dashboard in this browser; needs no sign-in, it only takes away
         api.MapDelete("/dashboard-session", async (HttpContext context) =>
@@ -54,7 +43,10 @@ internal static class Endpoints
 
     private static void MapAdmin(RouteGroupBuilder admin)
     {
-        admin.MapPost("/sync", (RequestGreetingSync request) =>
+        admin.MapGet("/sync", async (GetLatestSyncRun latest, CancellationToken ct) =>
+            new SyncStatusDto(await latest.ExecuteAsync(ct) is { } run ? ToDto(run) : null));
+
+        admin.MapPost("/sync", (RequestWeekMenuSync request) =>
         {
             request.Execute();
             return Results.Accepted();
@@ -71,5 +63,6 @@ internal static class Endpoints
     private static HouseholdSettingsDto ToDto(HouseholdSettings s) =>
         new(s.DishesPerWeek, s.DefaultServings, s.ProposalCount);
 
-    private static GreetingDto ToDto(Greeting g) => new(g.Id, g.Name, g.Source.ToString(), g.CreatedAt);
+    private static SyncRunDto ToDto(SyncRun r) => new(r.StartedAt, r.FinishedAt, r.State.ToString(), r.Weeks, r.Dishes,
+        r.PagesRead, r.NewRecipes, r.ChangedRecipes, r.Failures, r.Failed);
 }

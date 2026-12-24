@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
-using WhatsForDinner.Application.UseCases;
 
 namespace WhatsForDinner.Application;
 
@@ -15,16 +14,15 @@ public static class DependencyInjection
         services.AddScoped<EnterHousehold>();
         services.AddScoped<GetHousehold>();
         services.AddScoped<ChangeHouseholdSettings>();
-        services.AddScoped<SayHello>();
-        services.AddScoped<ListGreetings>();
-        services.AddScoped<RequestGreetingSync>();
+        services.AddScoped<RequestWeekMenuSync>();
+        services.AddScoped<GetLatestSyncRun>();
         return services;
     }
 
     /// <summary>Only for the sync process, which has the sources.</summary>
     public static IServiceCollection AddSync(this IServiceCollection services)
     {
-        services.AddScoped<SyncGreetings>();
+        services.AddScoped<SyncWeekMenus>();
         return services;
     }
 }

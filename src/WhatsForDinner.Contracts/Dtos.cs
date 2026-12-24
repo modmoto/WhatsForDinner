@@ -1,9 +1,5 @@
 namespace WhatsForDinner.Contracts;
 
-public sealed record GreetingDto(Guid Id, string Name, string Source, DateTimeOffset CreatedAt);
-
-public sealed record SayHelloDto(string? Name);
-
 public sealed record ErrorDto(string Code);
 
 public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyList<string> Scopes);
@@ -11,4 +7,10 @@ public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyL
 /// <summary>ProposalCount null: as many as the menu of the week has.</summary>
 public sealed record HouseholdSettingsDto(int DishesPerWeek, int DefaultServings, int? ProposalCount);
 
-public sealed record MeDto(string? Name, bool IsAdmin);
+/// <summary>Latest null: never run.</summary>
+public sealed record SyncStatusDto(SyncRunDto? Latest);
+
+/// <summary>State: Running, Done, Refused or Failed.</summary>
+public sealed record SyncRunDto(
+    DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string State, int Weeks, int Dishes, int PagesRead,
+    int NewRecipes, int ChangedRecipes, int Failures, IReadOnlyList<string> Failed);

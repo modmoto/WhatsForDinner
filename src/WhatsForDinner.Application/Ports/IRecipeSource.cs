@@ -15,6 +15,9 @@ public sealed record SourceFile(string Name, Uri Url);
 public sealed record SourceRecipe(
     string RecipeId, RecipeContent Content, IReadOnlyList<SourceFile> Files, DateTimeOffset? UpdatedAt);
 
+/// <summary>The source does not want to be asked (any more). Whoever gets this stops.</summary>
+public sealed class SourceRefusedException(string message) : Exception(message);
+
 /// <summary>Where synced recipes come from. Requests are slowed down, so every call can take a while.</summary>
 public interface IRecipeSource
 {

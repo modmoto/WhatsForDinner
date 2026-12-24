@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WhatsForDinner.Application\WhatsForDinner.Application.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.HelloFresh\WhatsForDinner.Adapters.HelloFresh.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Files\WhatsForDinner.Adapters.Files.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Mongo\WhatsForDinner.Adapters.Mongo.csproj" />
   </ItemGroup>

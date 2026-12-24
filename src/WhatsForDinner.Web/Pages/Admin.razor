@@ -23,8 +23,29 @@ else if (!_admin)
 else
 {
     <h2>Synchronisation</h2>
-    <p class="muted">Die Synchronisation läuft täglich. Hier startest du sie zusätzlich.</p>
+    <p class="muted">Die Wochenmenüs werden täglich geholt. Hier startest du die Synchronisation zusätzlich.</p>
     <button type="button" disabled="@_busy" @onclick="SyncAsync">Jetzt synchronisieren</button>
+    <button type="button" class="secondary" disabled="@_busy" @onclick="RefreshAsync">Stand aktualisieren</button>
+
+    @if (_status is not null)
+    {
+        @if (_status.Latest is not { } run)
+        {
+            <p class="muted">Noch nie gelaufen.</p>
+        }
+        else
+        {
+            <p>@StateText(run)</p>
+            <p class="muted">
+                Wochen: @run.Weeks · Gerichte: @run.Dishes · gelesene Seiten: @run.PagesRead<br />
+                Neue Rezepte: @run.NewRecipes · geänderte: @run.ChangedRecipes · Fehler: @run.Failures
+            </p>
+            @if (run.Failed.Count > 0)
+            {
+                <p class="muted">Fehlgeschlagen, zum Beispiel: @string.Join(", ", run.Failed)</p>
+            }
+        }
+    }
 
     <h2>Aufträge</h2>
     <p class="muted">Das Hangfire-Dashboard ist eine Stunde lang offen.</p>
@@ -42,6 +63,7 @@ else
     private bool _admin;
     private bool _busy;
     private string? _message;
+    private SyncStatusDto? _status;
 
     protected override async Task OnInitializedAsync()
     {
@@ -49,7 +71,20 @@ else
         _signedIn = user is not null;
         _admin = user?.IsInRole(Roles.Admin) == true;
         _loaded = true;
+        if (_admin) await RefreshAsync();
     }
+
+    private Task RefreshAsync() => RunAsync(async () => _status = await Api.SyncStatusAsync());
+
+    private static string StateText(SyncRunDto run) => run.State switch
+    {
+        "Running" => $"Läuft seit {Time(run.StartedAt)}.",
+        "Done" => $"Fertig am {Time(run.FinishedAt)}.",
+        "Refused" => $"Abgebrochen am {Time(run.FinishedAt)}: HelloFresh hat eine Anfrage abgelehnt.",
+        _ => $"Wegen Fehlern abgebrochen am {Time(run.FinishedAt)}.",
+    };
+
+    private static string Time(DateTimeOffset? time) => time?.ToLocalTime().ToString("dd.MM.yyyy, HH:mm 'Uhr'") ?? "";
 
     private Task SyncAsync() => RunAsync(async () =>
     {

@@ -1,0 +1,85 @@
+using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Recipes;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Application.Tests;
+
+internal sealed class InMemoryRecipeRepository : IRecipeRepository
+{
+    private readonly Dictionary<Guid, SyncedRecipe> _recipes = [];
+
+    public IReadOnlyCollection<SyncedRecipe> All => _recipes.Values;
+
+    public Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
+        Task.FromResult(Copy(_recipes.GetValueOrDefault(id)));
+
+    public Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
+        Task.FromResult(Copy(
+            _recipes.Values.FirstOrDefault(r => r.Recipe.Source == new HelloFreshSource(sourceRecipeId))));
+
+    public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
+    {
+        var changed = !_recipes.TryGetValue(recipe.Recipe.Id, out var old) || Text(old) != Text(recipe);
+        _recipes[recipe.Recipe.Id] = Copy(recipe)!;
+        return Task.FromResult(changed);
+    }
+
+    // as a database does: changing a loaded recipe changes nothing stored
+    private static SyncedRecipe? Copy(SyncedRecipe? r) =>
+        r is null ? null : r with { Recipe = Recipe.Restore(r.Recipe.Id, r.Recipe.Source, r.Recipe.Content) };
+
+    private static string Text(SyncedRecipe r)
+    {
+        var c = r.Recipe.Content;
+        return string.Join('|', c.Name, c.Picture, c.Card, c.Ingredients.Count, r.UpdatedAt,
+            string.Join(',', c.Steps), string.Join(',', r.Files));
+    }
+}
+
+internal sealed class InMemoryWeekMenuRepository : IWeekMenuRepository
+{
+    private readonly Dictionary<IsoWeek, WeekMenu> _menus = [];
+
+    public WeekMenu this[int year, int week] => _menus[new IsoWeek(year, week)];
+
+    public Task<IReadOnlyList<WeekMenu>> AllAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<WeekMenu>>([.. _menus.Values]);
+
+    public Task SaveAsync(WeekMenu menu, CancellationToken ct = default)
+    {
+        _menus[menu.Week] = menu with { Entries = [.. menu.Entries] };
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class InMemorySyncRunRepository : ISyncRunRepository
+{
+    public SyncRun? Run { get; private set; }
+
+    public Task<SyncRun?> LatestAsync(CancellationToken ct = default) => Task.FromResult(Run);
+
+    public Task SaveAsync(SyncRun run, CancellationToken ct = default)
+    {
+        Run = run;
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class InMemoryRecipeFiles : IRecipeFiles
+{
+    private readonly HashSet<(Guid, string)> _files = [];
+
+    public void Lose() => _files.Clear();
+
+    public Task SaveAsync(Guid recipeId, string name, Stream content, CancellationToken ct = default)
+    {
+        _files.Add((recipeId, name));
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ExistsAsync(Guid recipeId, string name, CancellationToken ct = default) =>
+        Task.FromResult(_files.Contains((recipeId, name)));
+
+    public Task<Stream?> OpenReadAsync(Guid recipeId, string name, CancellationToken ct = default) =>
+        Task.FromResult<Stream?>(_files.Contains((recipeId, name)) ? new MemoryStream() : null);
+}

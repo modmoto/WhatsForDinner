@@ -4,7 +4,7 @@ using Hangfire.Mongo.Migration.Strategies;
 using Hangfire.Mongo.Migration.Strategies.Backup;
 using MongoDB.Driver;
 using WhatsForDinner.Application.Ports;
-using WhatsForDinner.Application.UseCases;
+using WhatsForDinner.Application.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo.Jobs;
 
@@ -25,8 +25,17 @@ internal static class MongoJobStorage
         });
 }
 
+/// <summary>Never retried by Hangfire: a run records its outcome itself, and the next one picks up where it ended.</summary>
+public sealed class WeekMenuSyncJob(SyncWeekMenus sync)
+{
+    public const string Id = "sync-week-menus";
+
+    [AutomaticRetry(Attempts = 0)]
+    public Task RunAsync(CancellationToken ct) => sync.ExecuteAsync(ct);
+}
+
 /// <summary>Enqueues work for the sync process. The API process never runs jobs itself.</summary>
 internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
 {
-    public void RequestGreetingSync() => jobs.Enqueue<SyncGreetings>(s => s.ExecuteAsync(CancellationToken.None));
+    public void RequestWeekMenuSync() => jobs.Enqueue<WeekMenuSyncJob>(j => j.RunAsync(CancellationToken.None));
 }

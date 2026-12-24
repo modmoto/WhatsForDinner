@@ -1,10 +1,10 @@
 using Hangfire;
 using WhatsForDinner.Adapters.Files;
+using WhatsForDinner.Adapters.HelloFresh;
 using WhatsForDinner.Adapters.Mongo;
-using WhatsForDinner.Adapters.Sync;
+using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Application;
-using WhatsForDinner.Application.Ports;
-using WhatsForDinner.Application.UseCases;
+using WhatsForDinner.Application.Recipes;
 
 // Separate process: pulls external data into our database with Hangfire. The API only enqueues.
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +13,7 @@ var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new
 builder.Services
     .AddApplication()
     .AddSync()
-    .AddSingleton<IGreetingSource, FakeGreetingSource>()
+    .AddHelloFresh()
     .AddMongo(mongo)
     .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
     .AddMongoSyncQueue(mongo);
@@ -26,12 +26,16 @@ var app = builder.Build();
 await app.Services.EnsureMongoIndexesAsync();
 
 // daily at 04:00 UTC
-app.Services.GetRequiredService<IRecurringJobManager>()
-    .AddOrUpdate<SyncGreetings>("sync-greetings", s => s.ExecuteAsync(CancellationToken.None), Cron.Daily(4));
+var jobs = app.Services.GetRequiredService<IRecurringJobManager>();
+jobs.RemoveIfExists("sync-greetings"); // of the removed example, still in existing databases
+jobs.AddOrUpdate<WeekMenuSyncJob>(WeekMenuSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(4));
 
-// and once right after a deployment, so a new or wiped database has data at once
+// and at a start if the last run is old, unfinished or missing, so a new or wiped database has data at once
 if (!app.Environment.IsDevelopment())
-    app.Services.GetRequiredService<ISyncQueue>().RequestGreetingSync();
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<RequestWeekMenuSync>().ExecuteIfDueAsync();
+}
 
 // Dashboard: local requests only (Hangfire default)
 app.MapHangfireDashboard("/hangfire");
@@ -42,7 +46,7 @@ app.MapGet("/", () => Results.Text("""
     GET  /hangfire   – jobs
     """));
 
-app.MapPost("/sync", (RequestGreetingSync request) =>
+app.MapPost("/sync", (RequestWeekMenuSync request) =>
 {
     request.Execute();
     return Results.Accepted();

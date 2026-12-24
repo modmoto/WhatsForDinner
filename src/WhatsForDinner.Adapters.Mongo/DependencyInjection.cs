@@ -11,7 +11,9 @@ public static class DependencyInjection
     {
         services.AddSingleton(options);
         services.AddSingleton<MongoContext>();
-        services.AddScoped<IGreetingRepository, GreetingRepository>();
+        services.AddScoped<IRecipeRepository, RecipeRepository>();
+        services.AddScoped<IWeekMenuRepository, WeekMenuRepository>();
+        services.AddScoped<ISyncRunRepository, SyncRunRepository>();
         services.AddScoped<IHouseholdRepository, HouseholdRepository>();
         return services;
     }
