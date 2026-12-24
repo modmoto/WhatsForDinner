@@ -6,7 +6,6 @@
     <File Path="azure-pipelines.yml" />
     <File Path="CLAUDE.md" />
     <File Path="docker-compose.yml" />
-    <File Path="docker-entrypoint.sh" />
     <File Path="Dockerfile" />
     <File Path="build/build-stage.yml" />
     <File Path="deploy/deploy-stage.yml" />

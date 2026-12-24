@@ -263,6 +263,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 130 | A sync run with a problem (refused, failed, disk full, single dishes failed) is a failed job in Hangfire, with the reason; no automatic retry | "Succeeded" hid that something went wrong |
 | 131 | The user has HelloFresh's permission (their statement, 2026-12-24). The client is still not disguised (39). The jobs of both stages run at home (`deploy/home`), the server only queues them; database through SSH, files by `rsync` | HelloFresh refuses the server with 403 and will not change their site |
 | 132 | The sync at home connects to the database directly, stores files through the app's upload API (`Upload__Key`, https) and runs the pipeline's `latest` image, updated by cron. Replaces the SSH tunnel and `rsync` of 131 | No keys on the server, no second copy of the files; same code on both sides. The user accepts an unencrypted database connection |
+| 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 
 ## Plan
 
@@ -438,7 +439,7 @@ Technical:
 - A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - The look was checked in Chrome only, not on an iPhone (rounded system font, icon on the home screen, safe areas).
-- HelloFresh answers the server with 403 (2026-12-24). The sync at home (`deploy/home`) on `lapver` reads and uploads for both stages (first run 2026-12-24; the archive not yet).
+- HelloFresh answers the server with 403 (2026-12-24). The sync at home (`deploy/home`) on `lapver` reads and uploads for both stages (first run 2026-12-24; the archive not yet). Stopped the same day at the user's wish: both stages have the data, no sync runs now.
 - The database ports 6000 and 6001 are open to the internet without TLS.
 
 ## Findings

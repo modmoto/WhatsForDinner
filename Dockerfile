@@ -26,13 +26,12 @@ RUN dotnet publish "src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Syn
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY docker-entrypoint.sh .
 # app (API + Blazor WASM)
 ENV ASPNETCORE_HTTP_PORTS=80
-# sync process: only reachable inside the container, its /sync/* URLs have no login
-ENV SYNC_URLS=http://127.0.0.1:5090
 # recipe pictures and PDF cards; a new volume mounted here takes over the owner
 ENV Files__Path=/data/files
 RUN mkdir -p /data/files && chown $APP_UID /data/files
 USER $APP_UID
-ENTRYPOINT ["bash", "docker-entrypoint.sh"]
+# the sync runs in its own container of this image (deploy/home)
+WORKDIR /app/rest
+ENTRYPOINT ["dotnet", "WhatsForDinner.Adapters.Rest.dll"]

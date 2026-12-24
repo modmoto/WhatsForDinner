@@ -35,9 +35,6 @@ public static class SyncServices
             .UseConsole()
             .UseFilter(console));
         // one worker: requests to external systems stay sequential
-        if (builder.Configuration.RunsJobs()) builder.Services.AddHangfireServer(o => o.WorkerCount = 1);
+        builder.Services.AddHangfireServer(o => o.WorkerCount = 1);
     }
-
-    /// <summary>False where another machine runs the jobs of the same database, as on the server.</summary>
-    public static bool RunsJobs(this IConfiguration configuration) => configuration.GetValue("Sync:Enabled", true);
 }

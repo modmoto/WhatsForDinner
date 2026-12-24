@@ -127,7 +127,7 @@ Open the page once, stop the server, reload.
 
 ## Sync at home
 
-HelloFresh refuses the server, so the jobs of both stages run on a machine at home (`SYNC_ENABLED=false` on the server).
+HelloFresh refuses the server, so the jobs of both stages run on a machine at home.
 `deploy/home` connects to the server's database and stores files through `/api/upload`, protected by
 `FILES_UPLOAD_KEY`. It runs the image the pipeline builds.
 
@@ -139,7 +139,8 @@ The database connection is not encrypted.
 
 ## Release (Azure DevOps)
 
-One Docker image for the app (port 80) and the sync process. The sync only listens inside the container (`SYNC_URLS`).
+One Docker image for the app (port 80) and the sync process. The server runs the app only; the sync runs in its own
+container (see "Sync at home").
 
 ```bash
 docker build -t whats-for-dinner .
