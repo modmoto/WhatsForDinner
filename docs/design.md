@@ -266,6 +266,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
 | 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN), always with an exit in Germany, whose network it shares | HelloFresh refuses the server's address |
+| 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
 
 ## Plan
 

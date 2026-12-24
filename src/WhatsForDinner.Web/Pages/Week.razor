@@ -6,16 +6,58 @@
 
 <h1 class="wide">Woche</h1>
 
-@if (_weeks.Count > 1)
+<div class="week-bar">
+    @if (_weeks.Count > 1)
+    {
+        <nav class="segmented" aria-label="Woche wählen">
+            @for (var i = 0; i < _weeks.Count; i++)
+            {
+                var week = _weeks[i];
+                <a aria-current="@(week == _week ? "page" : null)"
+                   href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+            }
+        </nav>
+    }
+    @if (_plan is not null)
+    {
+        <button type="button" class="secondary" aria-expanded="@(_showWishes ? "true" : "false")"
+                @onclick="() => _showWishes = !_showWishes">
+            Wünsche
+            @if (_plan.Mix.Count > 0)
+            {
+                <span class="count">@_plan.Mix.Count</span>
+            }
+        </button>
+    }
+</div>
+
+@if (_showWishes && _plan is not null)
 {
-    <nav class="segmented" aria-label="Woche wählen">
-        @for (var i = 0; i < _weeks.Count; i++)
+    <div class="panel">
+        <p class="muted">
+            @(_plan.HasOwnMix
+                ? "Gilt nur für diese Woche."
+                : "Die allgemeinen Wünsche des Haushalts. Eine Änderung gilt nur für diese Woche.")
+        </p>
+        @foreach (var wish in AllWishes)
         {
-            var week = _weeks[i];
-            <a aria-current="@(week == _week ? "page" : null)"
-               href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
+            var count = _plan.Mix.Count(w => w == wish);
+            <div class="counter">
+                <span>@RecipeTexts.Wish(wish)</span>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
+                        disabled="@(_busy || count == 0)" @onclick="@(() => RemoveWishAsync(wish))">−</button>
+                <output>@count</output>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
+                        disabled="@_busy" @onclick="@(() => AddWishAsync(wish))">+</button>
+            </div>
         }
-    </nav>
+        @if (_plan.HasOwnMix)
+        {
+            <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => ChangeMixAsync(null))">
+                Allgemeine Wünsche verwenden
+            </button>
+        }
+    </div>
 }
 
 @if (_error is not null)
@@ -29,33 +71,6 @@
     {
         <p class="hint">Kein passendes Gericht gefunden für: @Wishes(plan.UnfilledWishes)</p>
     }
-
-    <details>
-        <summary>Wünsche: @(plan.Mix.Count == 0 ? "keine" : Wishes(plan.Mix))</summary>
-        <p class="muted">
-            @(plan.HasOwnMix
-                ? "Gilt nur für diese Woche."
-                : "Die allgemeinen Wünsche des Haushalts. Eine Änderung gilt nur für diese Woche.")
-        </p>
-        @foreach (var wish in AllWishes)
-        {
-            var count = plan.Mix.Count(w => w == wish);
-            <div class="counter">
-                <span>@RecipeTexts.Wish(wish)</span>
-                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
-                        disabled="@(_busy || count == 0)" @onclick="@(() => RemoveWishAsync(wish))">−</button>
-                <output>@count</output>
-                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
-                        disabled="@_busy" @onclick="@(() => AddWishAsync(wish))">+</button>
-            </div>
-        }
-        @if (plan.HasOwnMix)
-        {
-            <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => ChangeMixAsync(null))">
-                Allgemeine Wünsche verwenden
-            </button>
-        }
-    </details>
 
     @if (!plan.HasMenu)
     {
@@ -128,6 +143,7 @@ else if (!_failed)
     private WeekDto? _week;
     private WeekPlanDto? _plan;
     private bool _busy;
+    private bool _showWishes;
     private bool _failed;
     private string? _error;
 
