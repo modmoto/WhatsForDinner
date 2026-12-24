@@ -43,6 +43,14 @@ public static class RecipeTexts
         }
         : code;
 
+    public static string Diet(string? code) => code switch
+    {
+        null => "Alles",
+        "Vegetarian" => "Vegetarisch",
+        "Vegan" => "Vegan",
+        _ => code,
+    };
+
     public static string Wish(string code) => code switch
     {
         "Meat" => "Fleisch",

@@ -1,6 +1,257 @@
 @page "/profile"
+@using WhatsForDinner.Domain.Households
+@inject Api Api
 
 <PageTitle>WhatsForDinner – Profil</PageTitle>
 
 <h1>Profil</h1>
-<p class="muted">Hier stellst du Ernährung und Allergien ein.</p>
+<p class="muted">Hier stellst du den Haushalt ein.</p>
+
+@if (_message is not null)
+{
+    <p class="hint" role="status">@_message</p>
+}
+@if (_error is not null)
+{
+    <p class="error" role="alert">@_error</p>
+}
+
+@if (!_loaded)
+{
+    if (_failed)
+    {
+        <p role="alert">Das Profil konnte nicht geladen werden. Prüfe deine Verbindung.</p>
+        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+    }
+    else
+    {
+        <p class="muted">Lädt …</p>
+    }
+}
+else
+{
+    <section>
+        <h2>Wochenplan</h2>
+        <label class="field">
+            <span>Gerichte pro Woche</span>
+            <select @bind="_dishesPerWeek" disabled="@_busy">
+                @for (var n = 1; n <= HouseholdSettings.MaxDishesPerWeek; n++)
+                {
+                    <option value="@n">@n</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Portionen pro Gericht</span>
+            <select @bind="_defaultServings" disabled="@_busy">
+                @for (var n = 1; n <= HouseholdSettings.MaxServings; n++)
+                {
+                    <option value="@n">@n @(n == 1 ? "Portion" : "Portionen")</option>
+                }
+            </select>
+        </label>
+        <label class="check">
+            <input type="checkbox" @bind="_allProposals" disabled="@_busy" />
+            Alle Gerichte der Woche als Vorschlag
+        </label>
+        @if (!_allProposals)
+        {
+            <label class="field">
+                <span>Vorschläge pro Woche</span>
+                <input type="number" inputmode="numeric" min="@_dishesPerWeek" @bind="_proposalCount" disabled="@_busy" />
+            </label>
+        }
+        <p class="muted">Allgemeine Wünsche für jede Woche. Eine Woche kann davon abweichen.</p>
+        @foreach (var wish in AllWishes)
+        {
+            var count = _mix.Count(w => w == wish);
+            <div class="counter">
+                <span>@RecipeTexts.Wish(wish)</span>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) weniger"
+                        disabled="@(_busy || count == 0)" @onclick="@(() => ChangeWish(wish, -1))">−</button>
+                <output>@count</output>
+                <button type="button" class="secondary" aria-label="@RecipeTexts.Wish(wish) mehr"
+                        disabled="@_busy" @onclick="@(() => ChangeWish(wish, 1))">+</button>
+            </div>
+        }
+        <button type="button" disabled="@_busy" @onclick="SaveSettingsAsync">Wochenplan speichern</button>
+    </section>
+
+    <section>
+        <h2>Ernährung</h2>
+        <label class="field">
+            <span>Ernährung</span>
+            <select @bind="_diet" disabled="@_busy">
+                <option value="">@RecipeTexts.Diet(null)</option>
+                <option value="Vegetarian">@RecipeTexts.Diet("Vegetarian")</option>
+                <option value="Vegan">@RecipeTexts.Diet("Vegan")</option>
+            </select>
+        </label>
+
+        <fieldset>
+            <legend>Allergien und Unverträglichkeiten</legend>
+            @foreach (var allergen in Allergens)
+            {
+                var code = allergen;
+                <label class="check">
+                    <input type="checkbox" checked="@_allergies.Contains(code)" disabled="@_busy"
+                           @onchange="e => SetAllergy(code, (bool)e.Value!)" />
+                    @RecipeTexts.Allergen(code)
+                </label>
+            }
+        </fieldset>
+        <label class="check">
+            <input type="checkbox" role="switch" @bind="_avoidTraces" disabled="@_busy" />
+            Auch Spuren meiden
+        </label>
+        <p class="hint">Fertige Produkte aus dem Laden können andere Allergene enthalten. Prüfe die Zutatenliste.</p>
+
+        <h2>Nie essen</h2>
+        @if (_neverEat.Count == 0)
+        {
+            <p class="muted">Keine Zutat ausgeschlossen.</p>
+        }
+        <ul class="list">
+            @foreach (var id in _neverEat)
+            {
+                <li @key="id">
+                    <span>@NameOf(id)</span>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="() => RemoveNeverEat(id)">
+                        Entfernen
+                    </button>
+                </li>
+            }
+        </ul>
+        <input type="search" placeholder="Zutat suchen" aria-label="Zutat suchen" @bind="_search" @bind:event="oninput" />
+        <ul class="list">
+            @foreach (var ingredient in Matches)
+            {
+                <li @key="ingredient.Id">
+                    <span>@ingredient.Name</span>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="() => AddNeverEat(ingredient.Id)">
+                        Hinzufügen
+                    </button>
+                </li>
+            }
+        </ul>
+        <button type="button" disabled="@_busy" @onclick="SaveDietAsync">Ernährung speichern</button>
+    </section>
+}
+
+@code {
+    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian", "ReducedCalories"];
+    private static readonly string[] Allergens = Enum.GetNames<WhatsForDinner.Domain.Recipes.Allergen>();
+
+    private IReadOnlyList<IngredientChoiceDto> _ingredients = [];
+    private readonly List<string> _mix = [];
+    private readonly HashSet<string> _allergies = [];
+    private readonly List<string> _neverEat = [];
+    private int _dishesPerWeek;
+    private int _defaultServings;
+    private bool _allProposals;
+    private int _proposalCount;
+    private string _diet = "";
+    private bool _avoidTraces;
+    private string _search = "";
+    private bool _loaded;
+    private bool _failed;
+    private bool _busy;
+    private string? _message;
+    private string? _error;
+
+    private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
+        : IngredientSearch.Find(_ingredients.Where(i => !_neverEat.Contains(i.Id)), _search.Trim());
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        (_failed, _message, _error) = (false, null, null);
+        try
+        {
+            var settings = await Api.HouseholdSettingsAsync();
+            var diet = await Api.DietProfileAsync();
+            _ingredients = await Api.IngredientsAsync();
+            ShowSettings(settings);
+            ShowDiet(diet);
+            _loaded = true;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private void ShowSettings(HouseholdSettingsDto settings)
+    {
+        (_dishesPerWeek, _defaultServings) = (settings.DishesPerWeek, settings.DefaultServings);
+        _allProposals = settings.ProposalCount is null;
+        _proposalCount = settings.ProposalCount ?? settings.DishesPerWeek;
+        _mix.Clear();
+        _mix.AddRange(settings.Mix);
+    }
+
+    private void ShowDiet(DietProfileDto diet)
+    {
+        _diet = diet.Diet ?? "";
+        _allergies.Clear();
+        _allergies.UnionWith(diet.Allergies);
+        _avoidTraces = diet.AvoidTraces;
+        _neverEat.Clear();
+        _neverEat.AddRange(diet.NeverEat);
+    }
+
+    private async Task SaveSettingsAsync()
+    {
+        var proposals = _allProposals ? (int?)null : _proposalCount;
+        await SaveAsync(() => Api.ChangeSettingsAsync(new HouseholdSettingsDto(
+            _dishesPerWeek, _defaultServings, proposals, [.. _mix])), settings => ShowSettings(settings));
+    }
+
+    private async Task SaveDietAsync()
+    {
+        var diet = _diet == "" ? null : _diet;
+        await SaveAsync(() => Api.ChangeDietProfileAsync(new DietProfileDto(
+            diet, [.. _allergies], _avoidTraces, [.. _neverEat])), ShowDiet);
+    }
+
+    private async Task SaveAsync<T>(Func<Task<Saved<T>>> save, Action<T> show)
+    {
+        _busy = true;
+        (_message, _error) = (null, null);
+        try
+        {
+            var saved = await save();
+            if (saved.Value is { } value)
+            {
+                show(value);
+                _message = "Gespeichert.";
+            }
+            else _error = ErrorTexts.For(saved.Error);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.";
+        }
+        finally { _busy = false; }
+    }
+
+    private void ChangeWish(string wish, int change)
+    {
+        if (change > 0) _mix.Add(wish);
+        else _mix.Remove(wish);
+    }
+
+    private void SetAllergy(string allergen, bool on)
+    {
+        if (on) _allergies.Add(allergen);
+        else _allergies.Remove(allergen);
+    }
+
+    private void AddNeverEat(string id)
+    {
+        if (!_neverEat.Contains(id)) _neverEat.Add(id);
+        _search = "";
+    }
+
+    private void RemoveNeverEat(string id) => _neverEat.Remove(id);
+
+    private string NameOf(string id) => _ingredients.FirstOrDefault(i => i.Id == id)?.Name ?? id;
+}

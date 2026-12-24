@@ -7,10 +7,28 @@ namespace WhatsForDinner.Web.Services;
 /// <summary>The plan after a change, or the error code if the change was refused.</summary>
 public sealed record WeekChange(WeekPlanDto? Plan, string? Error);
 
+/// <summary>The saved value, or the error code if the server refused it.</summary>
+public sealed record Saved<T>(T? Value, string? Error);
+
 public sealed class Api(HttpClient http)
 {
     /// <summary>Shown at once when going back to the list, so the browser finds its scroll position again.</summary>
     public WeekRecipesDto? LastWeekRecipes { get; private set; }
+
+    public Task<HouseholdSettingsDto> HouseholdSettingsAsync() =>
+        http.GetFromJsonAsync<HouseholdSettingsDto>("api/household")!;
+
+    public Task<Saved<HouseholdSettingsDto>> ChangeSettingsAsync(HouseholdSettingsDto settings) =>
+        PutAsync<HouseholdSettingsDto, HouseholdSettingsDto>("api/household/settings", settings);
+
+    public Task<DietProfileDto> DietProfileAsync() =>
+        http.GetFromJsonAsync<DietProfileDto>("api/household/diet-profile")!;
+
+    public Task<Saved<DietProfileDto>> ChangeDietProfileAsync(DietProfileDto profile) =>
+        PutAsync<DietProfileDto, DietProfileDto>("api/household/diet-profile", profile);
+
+    public async Task<IReadOnlyList<IngredientChoiceDto>> IngredientsAsync() =>
+        await http.GetFromJsonAsync<IngredientChoiceDto[]>("api/ingredients") ?? [];
 
     public async Task<WeekRecipesDto?> WeekRecipesAsync() =>
         LastWeekRecipes = await http.GetFromJsonAsync<WeekRecipesDto>("api/recipes/menu");
@@ -58,6 +76,24 @@ public sealed class Api(HttpClient http)
             return new WeekChange(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
         response.EnsureSuccessStatusCode();
         return new WeekChange(Keep((await response.Content.ReadFromJsonAsync<WeekPlanDto>())!), null);
+    }
+
+    private async Task<Saved<TResult>> PutAsync<TBody, TResult>(string url, TBody body)
+    {
+        using var response = await http.PutAsJsonAsync(url, body);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<TResult>(default, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        ForgetWeeks();
+        return new Saved<TResult>((await response.Content.ReadFromJsonAsync<TResult>())!, null);
+    }
+
+    /// <summary>A changed profile or setting can hide dishes; the lists are fetched again instead of shown stale.</summary>
+    private void ForgetWeeks()
+    {
+        LastWeekRecipes = null;
+        LastWeeks = null;
+        _plans.Clear();
     }
 
     private WeekPlanDto Keep(WeekPlanDto plan) => _plans[new WeekDto(plan.Year, plan.Week)] = plan;

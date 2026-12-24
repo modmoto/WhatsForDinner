@@ -12,6 +12,12 @@
     {
         <p class="muted">Für diese Woche sind noch keine Rezepte da.</p>
     }
+    @if (week.Hidden > 0)
+    {
+        <p class="hint">
+            @(week.Hidden == 1 ? "Ein Gericht ist" : $"{week.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
+        </p>
+    }
     <ul class="cards">
         @foreach (var recipe in week.Recipes)
         {
