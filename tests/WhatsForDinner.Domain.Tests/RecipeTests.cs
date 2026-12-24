@@ -6,6 +6,11 @@ namespace WhatsForDinner.Domain.Tests;
 public class RecipeTests
 {
     [Fact]
+    public void A_contained_allergen_is_not_also_a_trace() =>
+        Assert.Equal([Allergen.Soy],
+            new RecipeAllergens([Allergen.Milk], [Allergen.Milk, Allergen.Soy], false).TracesOnly);
+
+    [Fact]
     public void Lists_its_ingredients_for_the_chosen_servings()
     {
         var recipe = Recipe.Create(new HelloFreshSource("abc"), new RecipeContent(" Moon soup ")

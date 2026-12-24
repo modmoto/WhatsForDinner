@@ -23,7 +23,11 @@ public sealed class RecipeAllergens(
     IEnumerable<Allergen> contained, IEnumerable<Allergen> traces, bool hasUnspecifiedTraces)
 {
     public IReadOnlySet<Allergen> Contained { get; } = contained.ToHashSet();
+
     public IReadOnlySet<Allergen> Traces { get; } = traces.ToHashSet();
+
+    /// <summary>Traces of allergens that are not contained anyway.</summary>
+    public IEnumerable<Allergen> TracesOnly => Traces.Except(Contained);
 
     /// <summary>The source warns of traces without saying of what.</summary>
     public bool HasUnspecifiedTraces { get; } = hasUnspecifiedTraces;

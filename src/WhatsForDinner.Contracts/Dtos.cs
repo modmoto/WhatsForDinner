@@ -20,3 +20,25 @@ public sealed record UnknownIngredientsDto(int Names, IReadOnlyList<UnknownIngre
 
 /// <summary>MissingParts: what the catalogue lacks, only a part of the name for "A/B".</summary>
 public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> MissingParts, int Recipes);
+
+public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes);
+
+/// <summary>Picture URLs are signed and expire after a while, as all file URLs of a recipe.</summary>
+public sealed record RecipeCardDto(
+    Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories);
+
+/// <summary>Calories are per serving. Allergens null: the source gives no data.</summary>
+public sealed record RecipeDto(
+    Guid Id, string Name, string? Headline, string? PictureUrl, string? CardUrl, int? Minutes, int? Calories,
+    AllergensDto? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
+    IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps);
+
+public sealed record AllergensDto(
+    IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces);
+
+/// <summary>One amount per serving choice; null: to taste.</summary>
+public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts);
+
+public sealed record AmountDto(decimal Value, string Unit);
+
+public sealed record StepDto(string Text, string? PictureUrl);

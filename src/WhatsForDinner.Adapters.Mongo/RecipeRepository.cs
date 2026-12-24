@@ -71,6 +71,12 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
     public async Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
         ToDomain(await context.Recipes.Find(d => d.Id == id).FirstOrDefaultAsync(ct));
 
+    public async Task<IReadOnlyList<Recipe>> ListAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+    {
+        var docs = await context.Recipes.Find(Builders<RecipeDoc>.Filter.In(d => d.Id, ids)).ToListAsync(ct);
+        return [.. docs.Select(d => ToDomain(d)!.Recipe)];
+    }
+
     public async Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
         ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId).FirstOrDefaultAsync(ct));
 

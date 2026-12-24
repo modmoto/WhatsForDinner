@@ -13,6 +13,9 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
     public Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
         Task.FromResult(Copy(_recipes.GetValueOrDefault(id)));
 
+    public Task<IReadOnlyList<Recipe>> ListAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Recipe>>([.. _recipes.Values.Where(r => ids.Contains(r.Recipe.Id)).Select(r => Copy(r)!.Recipe)]);
+
     public Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
         Task.FromResult(Copy(
             _recipes.Values.FirstOrDefault(r => r.Recipe.Source == new HelloFreshSource(sourceRecipeId))));
@@ -53,6 +56,9 @@ internal sealed class InMemoryWeekMenuRepository : IWeekMenuRepository
 
     public Task<IReadOnlyList<WeekMenu>> AllAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<WeekMenu>>([.. _menus.Values]);
+
+    public Task<WeekMenu?> FindAsync(IsoWeek week, CancellationToken ct = default) =>
+        Task.FromResult(_menus.GetValueOrDefault(week));
 
     public Task SaveAsync(WeekMenu menu, CancellationToken ct = default)
     {

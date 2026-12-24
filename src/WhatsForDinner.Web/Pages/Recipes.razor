@@ -1,6 +1,64 @@
 @page "/recipes"
+@inject Api Api
 
 <PageTitle>WhatsForDinner – Rezepte</PageTitle>
 
 <h1>Rezepte</h1>
-<p class="muted">Hier findest du bald alle Rezepte.</p>
+
+@if (_week is { } week)
+{
+    <h2>Diese Woche (KW @week.Week)</h2>
+    @if (week.Recipes.Count == 0)
+    {
+        <p class="muted">Für diese Woche sind noch keine Rezepte da.</p>
+    }
+    <ul class="cards">
+        @foreach (var recipe in week.Recipes)
+        {
+            <li @key="recipe.Id">
+                <a href="recipes/@recipe.Id">
+                    @if (recipe.PictureUrl is not null)
+                    {
+                        <img class="picture" src="@recipe.PictureUrl" alt="" loading="lazy" />
+                    }
+                    <span class="card-text">
+                        <strong>@recipe.Name</strong>
+                        @if (recipe.Headline is not null)
+                        {
+                            <span>@recipe.Headline</span>
+                        }
+                        <span class="muted">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)</span>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+else if (!_failed)
+{
+    <p class="muted">Lädt …</p>
+}
+
+@if (_failed)
+{
+    <p role="alert">Die Rezepte konnten nicht geladen werden. Prüfe deine Verbindung.</p>
+    <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+}
+
+@code {
+    private WeekRecipesDto? _week;
+    private bool _failed;
+
+    protected override Task OnInitializedAsync()
+    {
+        _week = Api.LastWeekRecipes;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _failed = false;
+        try { _week = await Api.WeekRecipesAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = _week is null; }
+    }
+}

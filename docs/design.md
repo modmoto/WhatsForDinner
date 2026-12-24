@@ -152,6 +152,8 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 41 | Every ingredient has a fixed id of its own | Pantry and diet profile refer to it, names can be corrected |
 | 42 | "A/B" becomes two ingredients unless the catalogue knows the whole name. If one part is unknown, the name counts as unknown | Some names with a slash are one product; the diet filter must not miss a part |
 | 43 | A mixture has the kind of its strictest part. A substitute must suit every diet the original suits | Errs on the safe side |
+| 44 | The recipe list shows this week's menu only, each recipe once | Browsing all recipes comes with 7.2 |
+| 45 | The recipe page offers 2, 3 and 4 servings and the household's default; the API sends the amounts of all of them | Switching needs no request and no logic in the UI |
 
 ## Plan
 
@@ -274,6 +276,8 @@ Technical:
 - For 3.1 and 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
   density or a weight per spoon.
 - For 3.1: the source gives one amount for "A/B" together, not one for each.
+- Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
+  servings switch.
 - The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 

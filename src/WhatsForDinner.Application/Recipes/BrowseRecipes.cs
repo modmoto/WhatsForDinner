@@ -1,0 +1,49 @@
+using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Application.Recipes;
+
+public sealed record WeekRecipes(IsoWeek Week, IReadOnlyList<Recipe> Recipes);
+
+/// <summary>The recipes of this week's menu, in the menu's order and each once.</summary>
+public sealed class GetWeekRecipes(IWeekMenuRepository menus, IRecipeRepository recipes, IClock clock)
+{
+    public async Task<WeekRecipes> ExecuteAsync(Guid householdId, CancellationToken ct = default)
+    {
+        var week = IsoWeek.Of(clock.Now);
+        var entries = (await menus.FindAsync(week, ct))?.Entries ?? [];
+        // dishes not read yet have no recipe, and several can lead to the same one
+        Guid[] ids = [.. entries.Select(e => e.RecipeId).OfType<Guid>().Distinct()];
+        var found = (await recipes.ListAsync(ids, ct)).Where(r => r.IsVisibleTo(householdId)).ToDictionary(r => r.Id);
+        return new WeekRecipes(week, [.. ids.Where(found.ContainsKey).Select(id => found[id])]);
+    }
+}
+
+/// <summary>One amount per serving choice; null: to taste.</summary>
+public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts);
+
+/// <summary>Servings: what the household cooks for by default, always one of the choices.</summary>
+public sealed record RecipeView(
+    Recipe Recipe, int Servings, IReadOnlyList<int> ServingChoices, IReadOnlyList<IngredientAmounts> Ingredients);
+
+public sealed class GetRecipe(IRecipeRepository recipes, GetHousehold households)
+{
+    private static readonly int[] UsualServings = [2, 3, 4];
+
+    /// <summary>Null: there is no such recipe for this household.</summary>
+    public async Task<RecipeView?> ExecuteAsync(Guid householdId, Guid recipeId, CancellationToken ct = default)
+    {
+        if ((await recipes.FindAsync(recipeId, ct))?.Recipe is not { } recipe || !recipe.IsVisibleTo(householdId))
+            return null;
+
+        var servings = (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
+        int[] choices = [.. UsualServings.Append(servings).Distinct().Order()];
+        var scaled = choices.Select(recipe.IngredientsFor).ToArray();
+        return new RecipeView(recipe, servings, choices,
+        [
+            .. recipe.Content.Ingredients.Select((ingredient, i) =>
+                new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i].Amount)])),
+        ]);
+    }
+}

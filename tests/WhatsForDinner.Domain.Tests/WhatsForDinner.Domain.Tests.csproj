@@ -19,9 +19,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- the German error texts of the app only need the domain, so they are tested here -->
+  <!-- the German texts of the app only need the domain, so they are tested here -->
   <ItemGroup>
     <Compile Include="..\..\src\WhatsForDinner.Web\Services\ErrorTexts.cs" />
+    <Compile Include="..\..\src\WhatsForDinner.Web\Services\RecipeTexts.cs" />
   </ItemGroup>
 
   <ItemGroup>

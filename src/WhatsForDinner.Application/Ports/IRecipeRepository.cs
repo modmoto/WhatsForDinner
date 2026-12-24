@@ -12,6 +12,9 @@ public interface IRecipeRepository
 {
     Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>Those that exist, in no order.</summary>
+    Task<IReadOnlyList<Recipe>> ListAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
     Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default);
 
     /// <summary>False: exactly this was stored already.</summary>

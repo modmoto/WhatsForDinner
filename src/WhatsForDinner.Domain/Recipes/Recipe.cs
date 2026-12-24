@@ -22,6 +22,8 @@ public sealed class Recipe
     /// <summary>For the persistence adapter.</summary>
     public static Recipe Restore(Guid id, RecipeSource source, RecipeContent content) => new(id, source, content);
 
+    public bool IsVisibleTo(Guid householdId) => Source is not HouseholdSource own || own.HouseholdId == householdId;
+
     public void Change(RecipeContent content) => Content = content;
 
     public IReadOnlyList<ScaledIngredient> IngredientsFor(int servings) =>

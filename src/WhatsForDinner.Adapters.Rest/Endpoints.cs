@@ -19,6 +19,7 @@ internal static class Endpoints
             .AddEndpointFilter(CurrentHousehold.EnterAsync);
 
         MapHousehold(premium.MapGroup("/household"));
+        premium.MapGroup("/recipes").MapRecipes();
 
         // signing out also closes the dashboard in this browser; needs no sign-in, it only takes away
         api.MapDelete("/dashboard-session", async (HttpContext context) =>

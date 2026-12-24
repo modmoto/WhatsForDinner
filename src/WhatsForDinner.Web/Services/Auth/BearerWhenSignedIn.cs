@@ -23,5 +23,6 @@ public sealed class BearerWhenSignedIn(IServiceProvider services) : DelegatingHa
     }
 
     private static bool NeedsSignIn(Uri? uri) =>
-        uri is not null && (uri.AbsolutePath.Contains("/api/admin/") || uri.AbsolutePath.Contains("/api/household"));
+        uri is not null && (uri.AbsolutePath.Contains("/api/admin/") || uri.AbsolutePath.Contains("/api/household")
+            || uri.AbsolutePath.Contains("/api/recipes"));
 }

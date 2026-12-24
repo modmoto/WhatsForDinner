@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<RequestWeekMenuSync>();
         services.AddScoped<GetLatestSyncRun>();
         services.AddScoped<GetUnknownIngredients>();
+        services.AddScoped<GetWeekRecipes>();
+        services.AddScoped<GetRecipe>();
         return services;
     }
 

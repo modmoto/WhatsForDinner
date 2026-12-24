@@ -28,13 +28,19 @@ internal sealed class WeekMenuRepository(MongoContext context) : IWeekMenuReposi
     public async Task<IReadOnlyList<WeekMenu>> AllAsync(CancellationToken ct = default)
     {
         var docs = await context.WeekMenus.Find(_ => true).ToListAsync(ct);
-        return
-        [
-            .. docs.Select(d => new WeekMenu(
-                new IsoWeek(d.Year, d.Week),
-                [.. d.Entries.Select(e => new MenuEntry(e.DishId, e.DishName, new Uri(e.Page), e.RecipeId, e.FetchedAt))])),
-        ];
+        return [.. docs.Select(ToDomain)];
     }
+
+    public async Task<WeekMenu?> FindAsync(IsoWeek week, CancellationToken ct = default)
+    {
+        var id = week.ToString();
+        var doc = await context.WeekMenus.Find(d => d.Id == id).FirstOrDefaultAsync(ct);
+        return doc is null ? null : ToDomain(doc);
+    }
+
+    private static WeekMenu ToDomain(WeekMenuDoc d) => new(
+        new IsoWeek(d.Year, d.Week),
+        [.. d.Entries.Select(e => new MenuEntry(e.DishId, e.DishName, new Uri(e.Page), e.RecipeId, e.FetchedAt))]);
 
     public Task SaveAsync(WeekMenu menu, CancellationToken ct = default)
     {
