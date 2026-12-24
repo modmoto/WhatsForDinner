@@ -1,4 +1,6 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Application.Tests;
 
@@ -30,5 +32,21 @@ public class HouseholdFlowTests
 
         Assert.Equal(94, (await get.ExecuteAsync(anna.Id, Ct)).Settings.ProposalCount);
         Assert.Null((await get.ExecuteAsync(ben.Id, Ct)).Settings.ProposalCount);
+    }
+
+    [Fact]
+    public async Task Refuses_an_unknown_ingredient_unless_the_profile_already_has_it()
+    {
+        var anna = await Enter.ExecuteAsync("anna", Ct);
+        var change = new ChangeDietProfile(_households, new InMemoryIngredientRepository(), new GetHousehold(_households));
+
+        Assert.Equal(DomainError.IngredientUnknown, (await Assert.ThrowsAsync<DomainException>(
+            () => change.ExecuteAsync(anna.Id, new DietProfile(null, [], false, ["gone"]), Ct))).Error);
+
+        anna.Change(new DietProfile(null, [], false, ["gone"]));
+        await _households.SaveAsync(anna, Ct);
+        var changed = await change.ExecuteAsync(anna.Id, new DietProfile(null, [], true, ["gone", "mint"]), Ct);
+
+        Assert.Equal(["gone", "mint"], changed.DietProfile.NeverEat.Order());
     }
 }

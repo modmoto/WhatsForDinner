@@ -12,7 +12,8 @@ internal static class RecipeEndpoints
             CancellationToken ct) =>
         {
             var week = await get.ExecuteAsync(current.Id, ct);
-            return new WeekRecipesDto(week.Week.Year, week.Week.Week, [.. week.Recipes.Select(r => ToCard(r, links))]);
+            return new WeekRecipesDto(week.Week.Year, week.Week.Week, [.. week.Recipes.Select(r => ToCard(r, links))],
+                week.Hidden);
         });
 
         recipes.MapGet("/{id:guid}", async (Guid id, CurrentHousehold current, GetRecipe get, RecipeFileLinks links,

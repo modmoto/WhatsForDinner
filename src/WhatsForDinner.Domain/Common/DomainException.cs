@@ -11,6 +11,9 @@ public enum DomainError
     IngredientNameMissing,
     AmountNotPositive,
     UnitMissing,
+    DietUnknown,
+    AllergenUnknown,
+    IngredientUnknown,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

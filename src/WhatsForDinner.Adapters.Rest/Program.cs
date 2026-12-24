@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new MongoOptions();
 builder.Services
     .AddApplication()
+    .AddStrictJson()
     .AddIngredients()
     .AddMongo(mongo)
     .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())

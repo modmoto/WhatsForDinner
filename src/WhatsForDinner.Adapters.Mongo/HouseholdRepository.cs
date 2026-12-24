@@ -1,6 +1,7 @@
 using MongoDB.Driver;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo;
 
@@ -11,6 +12,17 @@ internal sealed class HouseholdDoc
     public int DishesPerWeek { get; set; }
     public int DefaultServings { get; set; }
     public int? ProposalCount { get; set; }
+
+    /// <summary>Null: never set.</summary>
+    public DietProfileDoc? DietProfile { get; set; }
+}
+
+internal sealed class DietProfileDoc
+{
+    public Diet? Diet { get; set; }
+    public List<Allergen> Allergies { get; set; } = [];
+    public bool AvoidTraces { get; set; }
+    public List<string> NeverEat { get; set; } = [];
 }
 
 internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepository
@@ -44,9 +56,17 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
         DishesPerWeek = household.Settings.DishesPerWeek,
         DefaultServings = household.Settings.DefaultServings,
         ProposalCount = household.Settings.ProposalCount,
+        DietProfile = new DietProfileDoc
+        {
+            Diet = household.DietProfile.Diet,
+            Allergies = [.. household.DietProfile.Allergies.Order()],
+            AvoidTraces = household.DietProfile.AvoidTraces,
+            NeverEat = [.. household.DietProfile.NeverEat.Order()],
+        },
     };
 
     private static Household? ToDomain(HouseholdDoc? d) => d is null
         ? null
-        : Household.Restore(d.Id, d.Members, new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount));
+        : Household.Restore(d.Id, d.Members, new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount),
+            d.DietProfile is { } p ? new(p.Diet, p.Allergies, p.AvoidTraces, p.NeverEat) : DietProfile.Empty);
 }

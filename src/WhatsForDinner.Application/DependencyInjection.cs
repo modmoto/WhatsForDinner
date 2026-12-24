@@ -14,9 +14,11 @@ public static class DependencyInjection
         services.AddScoped<EnterHousehold>();
         services.AddScoped<GetHousehold>();
         services.AddScoped<ChangeHouseholdSettings>();
+        services.AddScoped<ChangeDietProfile>();
         services.AddScoped<RequestWeekMenuSync>();
         services.AddScoped<GetLatestSyncRun>();
         services.AddScoped<GetUnknownIngredients>();
+        services.AddScoped<GetIngredients>();
         services.AddScoped<GetWeekRecipes>();
         services.AddScoped<GetRecipe>();
         return services;

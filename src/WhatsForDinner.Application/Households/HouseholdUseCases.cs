@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Application.Households;
@@ -32,6 +33,23 @@ public sealed class ChangeHouseholdSettings(IHouseholdRepository households, Get
         var settings = new HouseholdSettings(dishesPerWeek, defaultServings, proposalCount);
         var household = await get.ExecuteAsync(householdId, ct);
         household.Change(settings);
+        await households.SaveAsync(household, ct);
+        return household;
+    }
+}
+
+/// <summary>Replaces the whole profile.</summary>
+public sealed class ChangeDietProfile(
+    IHouseholdRepository households, IIngredientRepository ingredients, GetHousehold get)
+{
+    public async Task<Household> ExecuteAsync(Guid householdId, DietProfile profile, CancellationToken ct = default)
+    {
+        var household = await get.ExecuteAsync(householdId, ct);
+        var catalogue = await ingredients.LoadAsync(ct);
+        // an ingredient that left the catalogue must not block every later change
+        if (profile.NeverEat.Except(household.DietProfile.NeverEat).Any(id => catalogue.Find(id) is null))
+            throw new DomainException(DomainError.IngredientUnknown);
+        household.Change(profile);
         await households.SaveAsync(household, ct);
         return household;
     }

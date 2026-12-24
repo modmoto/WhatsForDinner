@@ -7,6 +7,16 @@ public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyL
 /// <summary>ProposalCount null: as many as the menu of the week has.</summary>
 public sealed record HouseholdSettingsDto(int DishesPerWeek, int DefaultServings, int? ProposalCount);
 
+/// <summary>
+/// Diet: Vegetarian, Vegan or null for everything. AvoidTraces: allergies also rule out "may contain traces".
+/// NeverEat: ids of ingredients.
+/// </summary>
+public sealed record DietProfileDto(
+    string? Diet, IReadOnlyList<string> Allergies, bool AvoidTraces, IReadOnlyList<string> NeverEat);
+
+/// <summary>An ingredient to choose; Aliases are other names to find it by.</summary>
+public sealed record IngredientChoiceDto(string Id, string Name, IReadOnlyList<string> Aliases);
+
 /// <summary>Latest null: never run.</summary>
 public sealed record SyncStatusDto(SyncRunDto? Latest);
 
@@ -21,7 +31,8 @@ public sealed record UnknownIngredientsDto(int Names, IReadOnlyList<UnknownIngre
 /// <summary>MissingParts: what the catalogue lacks, only a part of the name for "A/B".</summary>
 public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> MissingParts, int Recipes);
 
-public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes);
+/// <summary>Hidden: how many more the menu has that the diet profile does not allow.</summary>
+public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes, int Hidden);
 
 /// <summary>Picture URLs are signed and expire after a while, as all file URLs of a recipe.</summary>
 public sealed record RecipeCardDto(

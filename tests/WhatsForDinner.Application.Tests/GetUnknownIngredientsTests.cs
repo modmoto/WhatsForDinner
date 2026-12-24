@@ -15,7 +15,7 @@ public class GetUnknownIngredientsTests
         await StoreAsync(recipes, "Moon rice", "Mint/Star herbs", "Mint");
         await StoreAsync(recipes, "Comet cheese", "Moon rice", "Moon rice");
 
-        var result = await new GetUnknownIngredients(recipes, new Catalogue()).ExecuteAsync(Ct);
+        var result = await new GetUnknownIngredients(recipes, new InMemoryIngredientRepository()).ExecuteAsync(Ct);
 
         Assert.Equal(4, result.Names);
         Assert.Equal([("Moon rice", 2), ("Comet cheese", 1), ("Mint/Star herbs", 1)],
@@ -28,10 +28,4 @@ public class GetUnknownIngredientsTests
         {
             Ingredients = [.. ingredients.Select(i => new RecipeIngredient(i, new Dictionary<int, Amount>()))],
         }), null, []), Ct);
-
-    private sealed class Catalogue : IIngredientRepository
-    {
-        public Task<IngredientCatalogue> LoadAsync(CancellationToken ct = default) => Task.FromResult(
-            new IngredientCatalogue([new Ingredient("mint", "Mint") { Kind = IngredientKind.Plant, Aisle = Aisle.Produce }]));
-    }
 }

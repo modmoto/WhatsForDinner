@@ -59,6 +59,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
   suitable.
 - Allergens come from the source. No allergen data = filtered as soon as the household has set an allergy. "May contain
   traces" only filters if switched on.
+- Never eat: filtered if the ingredient, or the substitute bought for it, is on the list. Unknown names do not filter.
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
 
 **Proposals**
@@ -154,6 +155,10 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 43 | A mixture has the kind of its strictest part. A substitute must suit every diet the original suits | Errs on the safe side |
 | 44 | The recipe list shows this week's menu only, each recipe once | Browsing all recipes comes with 7.2 |
 | 45 | The recipe page offers 2, 3 and 4 servings and the household's default; the API sends the amounts of all of them | Switching needs no request and no logic in the UI |
+| 46 | An unknown ingredient does not filter for "never eat" | It is a wish, not a safety rule; otherwise one entry would hide nearly every recipe while the catalogue is small |
+| 47 | A tag "vegetarian" does not decide for a vegan household, the ingredients do. A recipe without ingredients and tag suits no diet | The tag says nothing about vegan; nothing known is not the same as suitable |
+| 48 | "Traces" without naming any allergen counts for every allergy, if traces are switched on | Errs on the safe side |
+| 49 | The list endpoint also gives the number of dishes the diet profile hides (UI: task 2.2); the page of a hidden recipe still opens | An empty list needs an explanation; a week planned before a change keeps working |
 
 ## Plan
 
@@ -278,7 +283,10 @@ Technical:
 - For 3.1: the source gives one amount for "A/B" together, not one for each.
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
-- The household settings have API endpoints but no page yet (task 2.2).
+- The household settings and the diet profile have API endpoints but no page yet (task 2.2).
+- **Safety gap in the allergy filter, to decide before anybody relies on it:** HelloFresh does not declare the allergens
+  of ingredients it expects at home (see Findings), so a dish with butter passes with a milk allergy. Proposal: the
+  catalogue also holds the allergens of an ingredient, and the filter adds them to the source's.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 
 ## Findings
@@ -324,6 +332,8 @@ Technical:
   Fractions carry float noise (`0.30000001192092896`).
 - Allergens: the flag `tracesOf` separates traces; without the flag it is none. 5 of the 30 pages listed wheat but
   not gluten. `maycontaintracesofallergens` is a general warning, once without naming any allergen.
+- Allergens of ingredients expected at home can be missing (89 synced menu recipes, 2026-12-24): of 28 with "Butter", 11
+  have allergen data that does not list milk as contained; of 7 with "Milch" 6. 17 of the 89 have no allergen data.
 - Fields can be missing altogether (`cardLink`, `updatedAt`). `totalTime` was 0 in 4 of the 30, `prepTime` in one.
 - Step texts are HTML (`p`, `span`, `br`), also in `instructionsMarkdown`.
 - Quality of 14 random archive pages: 7 without PDF card, 1 without ingredients and steps, some without tags.

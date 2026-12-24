@@ -20,6 +20,9 @@ public static class ErrorTexts
             DomainError.IngredientNameMissing => "Bitte gib jeder Zutat einen Namen.",
             DomainError.AmountNotPositive => "Eine Menge muss größer als 0 sein.",
             DomainError.UnitMissing => "Bitte gib zu jeder Menge eine Einheit an.",
+            DomainError.DietUnknown => "Diese Ernährungsform gibt es nicht.",
+            DomainError.AllergenUnknown => "Dieses Allergen gibt es nicht.",
+            DomainError.IngredientUnknown => "Diese Zutat gibt es nicht.",
             _ => Unknown,
         }
         : Unknown;

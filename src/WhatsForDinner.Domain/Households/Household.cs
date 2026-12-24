@@ -5,8 +5,8 @@ public sealed class Household
 {
     private readonly List<string> _members;
 
-    private Household(Guid id, IEnumerable<string> members, HouseholdSettings settings) =>
-        (Id, _members, Settings) = (id, [.. members], settings);
+    private Household(Guid id, IEnumerable<string> members, HouseholdSettings settings, DietProfile dietProfile) =>
+        (Id, _members, Settings, DietProfile) = (id, [.. members], settings, dietProfile);
 
     public Guid Id { get; }
 
@@ -15,15 +15,19 @@ public sealed class Household
 
     public HouseholdSettings Settings { get; private set; }
 
+    public DietProfile DietProfile { get; private set; }
+
     public static Household Create(string userId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        return new Household(Guid.NewGuid(), [userId], HouseholdSettings.Default);
+        return new Household(Guid.NewGuid(), [userId], HouseholdSettings.Default, DietProfile.Empty);
     }
 
     /// <summary>For the persistence adapter.</summary>
-    public static Household Restore(Guid id, IEnumerable<string> members, HouseholdSettings settings) =>
-        new(id, members, settings);
+    public static Household Restore(Guid id, IEnumerable<string> members, HouseholdSettings settings,
+        DietProfile dietProfile) => new(id, members, settings, dietProfile);
 
     public void Change(HouseholdSettings settings) => Settings = settings;
+
+    public void Change(DietProfile dietProfile) => DietProfile = dietProfile;
 }
