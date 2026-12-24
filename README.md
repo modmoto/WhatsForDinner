@@ -62,9 +62,9 @@ app does not start with a broken one. A change needs a new build and applies to 
 
 ```json
 {"id":"zwiebel-rot","name":"Rote Zwiebel","aliases":["rote Zwiebeln"],"kind":"Plant","aisle":"Produce","allergens":[]}
-{"id":"olivenoel","name":"Olivenöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"500 ml"}
+{"id":"olivenoel","name":"Olivenöl","kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"500 ml","gramsPerMl":0.92}
 {"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"cajun-gewuerz"}
-{"id":"mayonnaise","name":"Mayonnaise","aliases":["Mayo"],"kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Eggs","Mustard"],"staple":true,"pack":"250 ml"}
+{"id":"mayonnaise","name":"Mayonnaise","aliases":["Mayo"],"kind":"OtherAnimal","aisle":"SaucesAndOils","allergens":["Eggs","Mustard"],"staple":true,"pack":"250 ml","gramsPerMl":0.95}
 ```
 
 | Field | Rule |
@@ -77,6 +77,7 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `allergens` | Required, `[]` if none. See below |
 | `staple` | `true` if a pack lasts for several dishes; needs `pack`. Leave it out otherwise |
 | `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
+| `gramsPerMl` | Rough weight of 1 ml (oil 0.92, honey 1.4, ground spices 0.5, dried herbs 0.2), so spoons, g and ml convert in the pantry. Required for a staple |
 | `substitute` | `id` of what to buy instead of a HelloFresh product, such as its spice mixes. It must suit the same diets |
 
 - Same product in the shopping trolley = same ingredient. Cut, size, "geröstet", "gewachst" or "Bio" make no new one.

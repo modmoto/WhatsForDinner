@@ -25,10 +25,15 @@ public class IngredientFileTests
     }
 
     [Fact]
+    public void Spoons_and_ml_of_every_staple_convert_to_the_unit_of_its_pack() =>
+        Assert.All(IngredientFile.ReadShipped().All.Where(i => i.IsStaple),
+            i => Assert.True(i.GramsPerMilliliter is not null, $"'{i.Id}' needs gramsPerMl"));
+
+    [Fact]
     public void Reads_all_fields()
     {
         var catalogue = IngredientFile.Read("""
-            {"id":"moon-salt","name":"Moon salt","aliases":["Salt of the moon"],"kind":"Plant","aisle":"Spices","allergens":["Milk","Nuts"],"staple":true,"pack":"500 g"}
+            {"id":"moon-salt","name":"Moon salt","aliases":["Salt of the moon"],"kind":"Plant","aisle":"Spices","allergens":["Milk","Nuts"],"staple":true,"pack":"500 g","gramsPerMl":1.2}
 
             {"id":"star-mix","name":"Star mix","kind":"OtherAnimal","aisle":"Spices","allergens":[],"substitute":"moon-salt"}
             """);
@@ -36,6 +41,7 @@ public class IngredientFileTests
         var salt = catalogue.Find("moon-salt")!;
         Assert.Equal(("Moon salt", IngredientKind.Plant, Aisle.Spices, true, new Amount(500, Unit.Gram)),
             (salt.Name, salt.Kind, salt.Aisle, salt.IsStaple, salt.Pack));
+        Assert.Equal(1.2m, salt.GramsPerMilliliter);
         Assert.Equal(["Salt of the moon"], salt.Aliases);
         Assert.Equal([Allergen.Milk, Allergen.Nuts], salt.Allergens);
         Assert.Equal(salt, catalogue.ToBuy(catalogue.Find("star-mix")!));

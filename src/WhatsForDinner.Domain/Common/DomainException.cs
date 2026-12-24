@@ -27,6 +27,10 @@ public enum DomainError
     CannotRemoveYourself,
     MemberUnknown,
     RatingOutOfRange,
+    UnitDoesNotFit,
+    AmountTooLarge,
+    NotForPantry,
+    NotInPantry,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

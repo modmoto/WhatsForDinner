@@ -98,8 +98,22 @@ public sealed class Ingredient
     /// <summary>Content of a usual pack. Null: not known.</summary>
     public Amount? Pack { get; init; }
 
+    /// <summary>Roughly, to compare spoons and ml with g. Null: they do not convert.</summary>
+    public decimal? GramsPerMilliliter { get; init; }
+
     /// <summary>Id of the ingredient to buy instead, because no shop has this one.</summary>
     public string? SubstituteId { get; init; }
+
+    /// <summary>How much an amount is in g, ml or another unit. Null: it does not convert.</summary>
+    public decimal? In(Unit unit, Amount amount)
+    {
+        var converted = amount.Converted;
+        if (converted.Unit == unit) return converted.Value;
+        if (GramsPerMilliliter is not { } density) return null;
+        return converted.Unit == Unit.Milliliter && unit == Unit.Gram ? converted.Value * density
+            : converted.Unit == Unit.Gram && unit == Unit.Milliliter ? converted.Value / density
+            : null;
+    }
 
     public bool Suits(Diet diet) => diet switch
     {

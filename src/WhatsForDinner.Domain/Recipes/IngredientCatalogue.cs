@@ -55,6 +55,10 @@ public sealed class IngredientCatalogue
     public Ingredient ToBuy(Ingredient ingredient) =>
         ingredient.SubstituteId is { } id ? _byId[id] : ingredient;
 
+    /// <summary>What to buy for a name of a recipe, each once. Null: the catalogue does not know all of it.</summary>
+    public IReadOnlyList<Ingredient>? ToBuy(string name) =>
+        Match(name) is { IsComplete: true } match ? [.. match.Ingredients.Select(ToBuy).Distinct()] : null;
+
     /// <summary>The recipe's tag decides if it says enough, otherwise all ingredients have to be known and suit.</summary>
     public bool Suits(RecipeContent recipe, Diet diet) =>
         recipe.Diet == diet || recipe.Diet == Diet.Vegan
@@ -102,6 +106,8 @@ public sealed class IngredientCatalogue
             yield return $"'{ingredient.Id}': a staple is bought, so it needs another aisle";
         if (ingredient.Pack is { } pack && pack.Unit != Unit.Gram && pack.Unit != Unit.Milliliter && pack.Unit != Unit.Piece)
             yield return $"'{ingredient.Id}': a pack is measured in g, ml or piece, not in '{pack.Unit}'";
+        if (ingredient.GramsPerMilliliter <= 0)
+            yield return $"'{ingredient.Id}': gramsPerMl has to be more than 0";
 
         if (ingredient.SubstituteId is not { } id) yield break;
         if (Find(id) is not { } substitute)

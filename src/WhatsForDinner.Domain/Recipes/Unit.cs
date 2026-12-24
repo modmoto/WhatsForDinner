@@ -10,13 +10,15 @@ public sealed record Unit
 
     public static readonly Unit Gram = new("g");
     public static readonly Unit Milliliter = new("ml");
+    public static readonly Unit Kilogram = new("kg");
+    public static readonly Unit Liter = new("l");
     public static readonly Unit Tablespoon = new("tbsp");
     public static readonly Unit Teaspoon = new("tsp");
     public static readonly Unit Piece = new("piece");
     public static readonly Unit Pack = new("pack");
     public static readonly Unit Sprig = new("sprig");
 
-    private static readonly Unit[] Known = [Gram, Milliliter, Tablespoon, Teaspoon, Piece, Pack, Sprig];
+    private static readonly Unit[] Known = [Gram, Milliliter, Kilogram, Liter, Tablespoon, Teaspoon, Piece, Pack, Sprig];
 
     private Unit(string code) => Code = code;
 

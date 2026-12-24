@@ -36,6 +36,10 @@ public static class ErrorTexts
             DomainError.CannotRemoveYourself => "Dich selbst kannst du nicht entfernen.",
             DomainError.MemberUnknown => "Diese Person gehört nicht mehr zum Haushalt.",
             DomainError.RatingOutOfRange => $"Wähle 1 bis {RecipeRecord.MaxRating} Sterne.",
+            DomainError.UnitDoesNotFit => "Gib die Menge in g, kg, ml, l oder Packungen an.",
+            DomainError.AmountTooLarge => "So viel kann nicht zu Hause sein. Prüfe Menge und Einheit.",
+            DomainError.NotForPantry => "Das gehört nicht in den Vorrat.",
+            DomainError.NotInPantry => "Das ist nicht mehr im Vorrat.",
             _ => Unknown,
         }
         : Unknown;

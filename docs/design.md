@@ -46,7 +46,7 @@ Code and docs use the English term, the UI the German one.
 | Households | `RecipeRecord` | – | Per household and recipe: rating, favorite, times cooked, last cooked |
 | Planning | `WeekPlan` | Woche | Per household and ISO week: proposals, picked dishes with servings, mix of this week |
 | Shopping | `ShoppingList` | Einkaufsliste | Calculated from week and pantry; only ticks and what went to the Apple note are stored |
-| Pantry | `PantryItem` | Vorrat | Per household and ingredient: remaining amount, pack size, last confirmed |
+| Pantry | `PantryItem` | Vorrat | Per household and ingredient: last count, what was bought since. The rest is calculated |
 
 A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for several dishes. Its price later counts as
 "stock-up" (UI: Vorratskauf), separate from the cost of the week.
@@ -100,8 +100,9 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 
 **Pantry**
 - Dishes of a week over are subtracted, planned dishes are reserved. Ticking a staple as bought adds its pack.
-- The estimate subtracts 20 % more than the recipe says. The app asks "still there?" when the rest does not cover the
-  planned dishes or falls below a quarter of the pack.
+- The estimate subtracts 20 % more than the recipe says; planned dishes are reserved with the recipe's amount. The app
+  asks "still there?" when the rest does not cover the planned dishes or falls below a quarter of the pack, without a
+  usual pack of what was counted last.
 
 **Household**
 - Created at the first sign-in. Invitation: link, one use, valid for 7 days. Whoever joins leaves the old household;
@@ -218,6 +219,13 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 88 | The diet profile also hides favorites; rating 1-2 does not hide from browsing | As in decision "browsing hides it"; a rating is about proposals |
 | 89 | A card has at most one badge: "Letztes Mal lecker" (rated 4-5), else, if never cooked, "Neu" or "Noch nie gekocht" | More would crowd the card; "Neu" already says it was never cooked |
 | 90 | "Neu" comes from the tag `new` of the dish in the menu of this or a later week | The stored recipe is often another version of the dish without that tag (17 of 94 dishes in W53 have it in the menu) |
+
+| 91 | A `PantryItem` stores only what the household said: the last count and what was bought since. What dishes used is calculated each time from the week plans, week by week | Skipping a dish later gives its amount back by itself; no job has to close weeks |
+| 92 | The catalogue holds a rough weight per ml (`gramsPerMl`) for every staple. The pantry compares spoons, ml and g with it; the shopping list still keeps g and ml side by side (65) | Recipes give oil in spoons and g, butter in spoons, packs are in g or ml. A deviation of a few percent does not matter with 20 % on top |
+| 93 | "To taste" counts as half a teaspoon per dish for a staple | 445 of 468 recipes give salt and pepper that way; without a guess the app would never ask for them |
+| 94 | All dishes of the week in which something was counted use it, also those cooked before | The app does not know the day of a dish; rather ask too early |
+| 95 | "Still there" without an amount sets the estimate to what the planned dishes take plus a quarter of the pack | The question comes back with the next use, not at once |
+| 96 | "2 pieces" or "2 packs" of a staple are two usual packs | That is how one counts bottles at home |
 
 ## Plan
 
@@ -361,8 +369,7 @@ Technical:
   for some with Thermomix steps or double meat). Alternatives: only dishes with a page of their own, or another public
   source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
-- For 6.1: oil comes in g and ml, honey and butter in tbsp, but packs in g or ml. These do not convert without a
-  density or a weight per spoon.
+- `gramsPerMl` and the usual packs in the catalogue are general knowledge, not measured.
 - Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb.
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.

@@ -86,10 +86,9 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
     private static IEnumerable<ShoppingItem> ItemsFor(ScaledIngredient needed, IngredientCatalogue catalogue)
     {
         IReadOnlyList<Amount> amounts = needed.Amount is { } amount ? [amount] : [];
-        var match = catalogue.Match(needed.Name);
-        return match.IsComplete
-            ? match.Ingredients.Select(catalogue.ToBuy).Distinct()
-                .Select(i => new ShoppingItem(i.Id, i.Name, i.Aisle, i.IsStaple, amounts, needed.Amount is null))
+        return catalogue.ToBuy(needed.Name) is { } known
+            ? known.Select(i =>
+                new ShoppingItem(i.Id, i.Name, i.Aisle, i.IsStaple, amounts, needed.Amount is null))
             // the colon keeps it apart from the ids of the catalogue
             : [new($"name:{IngredientCatalogue.KeyOf(needed.Name)}", needed.Name, null, false, amounts,
                 needed.Amount is null)];
