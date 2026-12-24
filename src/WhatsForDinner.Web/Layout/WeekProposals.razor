@@ -6,7 +6,7 @@
 {
     @if (Planner.PlanOf(week) is { } plan)
     {
-        var shown = plan.Proposals.Where(p => Filter is null || p.Wishes.Contains(Filter)).ToList();
+        var shown = Planner.ProposalsFor(week, Filter);
         @if (plan.Hidden > 0)
         {
             <p class="hint">@(plan.Hidden == 1 ? "Ein Gericht ist" : $"{plan.Hidden} Gerichte sind") durch dein Profil ausgeblendet.</p>
@@ -19,7 +19,7 @@
         {
             <EmptyState>Kein Gericht passt zu diesem Filter.</EmptyState>
         }
-        <RecipeList Recipes="[.. shown.Select(p => p.Recipe)]" Address="@Nav.ToBaseRelativePath(Nav.Uri)" OnlyWeek="week" />
+        <RecipeList Recipes="shown" Address="@Nav.ToBaseRelativePath(Nav.Uri)" OnlyWeek="week" Filter="@Filter" />
     }
 }
 @if (Planner.HasFailed)

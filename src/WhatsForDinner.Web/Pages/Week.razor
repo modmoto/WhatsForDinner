@@ -302,7 +302,7 @@ else if (!_failed)
     }
 
     private string RecipeUrl(PlannedDishDto dish) =>
-        $"recipes/{dish.Recipe.Id}?servings={dish.Servings}&back={Uri.EscapeDataString("./" + Nav.ToBaseRelativePath(Nav.Uri))}";
+        $"recipes/{dish.Recipe.Id}?servings={dish.Servings}&week={_week!.Week}&planned=true&back={Uri.EscapeDataString("./" + Nav.ToBaseRelativePath(Nav.Uri))}";
 
     private static string Wishes(IReadOnlyList<string> wishes) => string.Join(", ", wishes.GroupBy(w => w)
         .Select(g => g.Count() > 1 ? $"{g.Count()}× {RecipeTexts.Wish(g.Key)}" : RecipeTexts.Wish(g.Key)));

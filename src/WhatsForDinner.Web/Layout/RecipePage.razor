@@ -1,0 +1,206 @@
+@* Everything about one recipe. Another recipe needs another component (@key). *@
+@inject Api Api
+
+@if (IsCurrent)
+{
+    <PageTitle>WhatsForDinner – @(_recipe?.Name ?? "Rezept")</PageTitle>
+}
+
+@if (_recipe is { } recipe)
+{
+    <RecipePicture Url="@recipe.PictureUrl" Name="@recipe.Name" />
+    <div class="sheet">
+        <header>
+            <div class="title">
+                <h1>@recipe.Name</h1>
+                <p class="facts">
+                    @foreach (var fact in RecipeTexts.FactList(recipe.Minutes, recipe.Calories))
+                    {
+                        <span>@fact</span>
+                    }
+                </p>
+            </div>
+            @if (recipe.Headline is not null)
+            {
+                <p>@recipe.Headline</p>
+            }
+            @if (recipe.IsOwn)
+            {
+                <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
+            }
+            <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" NamesWeek="true" />
+            <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
+                            OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
+        </header>
+        <div class="recipe-body">
+            <div>
+                <section class="panel note">
+                    <h2>Allergene</h2>
+                    @if (recipe.Allergens is not { } allergens)
+                    {
+                        <p>Keine Angaben.</p>
+                    }
+                    else
+                    {
+                        @if (!allergens.FromSource)
+                        {
+                            <p>Keine Angaben @(recipe.IsOwn ? "im Rezept" : "von HelloFresh"). Aus den Zutaten bekannt:</p>
+                        }
+                        @if (allergens.Incomplete)
+                        {
+                            <p>Angaben unvollständig: Das Gericht kann weitere Allergene enthalten.</p>
+                        }
+                        <p><strong>@(allergens.Contained.Count > 0 ? Names(allergens.Contained) : "Keine angegeben.")</strong></p>
+                        @if (allergens.Traces.Count > 0)
+                        {
+                            <p>Spuren möglich: @Names(allergens.Traces)</p>
+                        }
+                        @if (allergens.HasUnspecifiedTraces)
+                        {
+                            <p>Kann Spuren von Allergenen enthalten.</p>
+                        }
+                    }
+                    <p class="muted">Angaben @(recipe.IsOwn ? "aus eurem Rezept" : "von HelloFresh"), ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
+                </section>
+                @if (recipe.Ingredients.Count > 0)
+                {
+                    <section class="panel">
+                        <h2>Zutaten</h2>
+                        <div class="segmented" role="group" aria-label="Portionen">
+                            @for (var i = 0; i < recipe.ServingChoices.Count; i++)
+                            {
+                                var choice = i;
+                                <button type="button" aria-pressed="@(choice == _choice ? "true" : "false")"
+                                        @onclick="@(() => _choice = choice)">
+                                    @recipe.ServingChoices[choice] @(recipe.ServingChoices[choice] == 1 ? "Portion" : "Portionen")
+                                </button>
+                            }
+                        </div>
+                        <ul class="list">
+                            @foreach (var ingredient in recipe.Ingredients)
+                            {
+                                <li class="ingredient">
+                                    <span>@ingredient.Name</span>
+                                    @if (ingredient.Amounts[_choice] is { } amount)
+                                    {
+                                        <span class="amount">@AmountTexts.Of(amount)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="amount muted">@RecipeTexts.ToTaste</span>
+                                    }
+                                    @if (ingredient.IsAtHome is { } isAtHome)
+                                    {
+                                        <button type="button" class="toggle" disabled="@_ticking"
+                                                aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
+                                                @onclick="@(() => TickAsync(ingredient, !isAtHome))">Hab ich</button>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                        @if (_tickFailed)
+                        {
+                            <p class="error" role="alert">Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.</p>
+                        }
+                        <p class="muted">„Hab ich“ legt so viel in den Vorrat, wie das Gericht braucht.</p>
+                    </section>
+                }
+            </div>
+            <div>
+                @if (recipe.Steps.Count > 0)
+                {
+                    <section>
+                        <h2>Zubereitung</h2>
+                        <ol class="method">
+                            @foreach (var step in recipe.Steps)
+                            {
+                                <li>
+                                    @if (step.PictureUrl is not null)
+                                    {
+                                        <img class="picture" src="@step.PictureUrl" alt="" loading="lazy" />
+                                    }
+                                    <p>@step.Text</p>
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+                @if (recipe.CardUrl is not null)
+                {
+                    <a class="button secondary" href="@recipe.CardUrl" target="_blank" rel="noopener">Rezeptkarte als PDF</a>
+                }
+            </div>
+        </div>
+    </div>
+}
+else if (_missing)
+{
+    <RecipePicture />
+    <div class="sheet"><h1>Rezept nicht gefunden</h1></div>
+}
+else if (_failed)
+{
+    <RecipePicture />
+    <div class="sheet">
+        <p role="alert">Das Rezept konnte nicht geladen werden. Prüfe deine Verbindung.</p>
+        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+    </div>
+}
+else
+{
+    <RecipePicture />
+    <div class="sheet"><p class="muted">Lädt …</p></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public int? Servings { get; set; }
+
+    /// <summary>Null: a button for each open week.</summary>
+    [Parameter] public WeekDto? OnlyWeek { get; set; }
+
+    /// <summary>False: loaded ahead, to turn to.</summary>
+    [Parameter] public bool IsCurrent { get; set; }
+
+    private RecipeDto? _recipe;
+    private int _choice;
+    private bool _missing;
+    private bool _failed;
+    private bool _ticking;
+    private bool _tickFailed;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        (_recipe, _missing, _failed) = (null, false, false);
+        try
+        {
+            _recipe = await Api.RecipeAsync(Id, Servings);
+            _missing = _recipe is null;
+            if (_recipe is not null) _choice = _recipe.ServingChoices.ToList().IndexOf(_recipe.Servings);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private async Task TickAsync(IngredientDto ingredient, bool isAtHome)
+    {
+        if (_ticking || _recipe is not { } recipe) return;
+        (_ticking, _tickFailed) = (true, false);
+        try
+        {
+            var tick = new TickIngredientDto(ingredient.Name, recipe.ServingChoices[_choice], isAtHome);
+            // another recipe may have been opened meanwhile
+            if (await Api.TickIngredientAsync(recipe.Id, tick) is { } ticked && _recipe == recipe)
+                _recipe = recipe with
+                {
+                    Ingredients = [.. recipe.Ingredients.Zip(ticked.IsAtHome, (i, has) => i with { IsAtHome = has })],
+                };
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _tickFailed = true; }
+        finally { _ticking = false; }
+    }
+
+    private static string Names(IReadOnlyList<string> allergens) =>
+        string.Join(", ", allergens.Select(RecipeTexts.Allergen));
+}

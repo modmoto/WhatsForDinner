@@ -17,8 +17,11 @@
             @(found.Hidden == 1 ? "Ein Gericht ist" : $"{found.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
         </p>
     }
-    <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query)" Total="found.Total"
-                HasMore="found.HasMore" IsLoading="_loading" LoadMore="@(() => LoadAsync(more: true))" />
+    <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query)" />
+    @if (found.HasMore)
+    {
+        <p><button type="button" class="secondary" disabled="@_loading" @onclick="@(() => LoadAsync(more: true))">Mehr anzeigen</button></p>
+    }
 }
 else if (!_failed)
 {

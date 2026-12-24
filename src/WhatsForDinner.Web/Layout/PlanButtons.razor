@@ -8,7 +8,7 @@
                 aria-label="@Name: für @Planner.NameOf(week)" disabled="@(Planner.IsBusy || Planner.PlanOf(week) is null)"
                 @onclick="@(() => Planner.ToggleAsync(week, RecipeId, Name))">
             <Icon Name="@(isPlanned ? "check" : "plus")" />
-            <span>@(OnlyWeek is not null ? isPlanned ? "Ausgewählt" : "Auswählen" : week == Planner.Weeks[0] ? "Diese Woche" : "Nächste Woche")</span>
+            <span>@(OnlyWeek is not null && !NamesWeek ? isPlanned ? "Ausgewählt" : "Auswählen" : week == Planner.Weeks[0] ? "Diese Woche" : "Nächste Woche")</span>
         </button>
     }
 </div>
@@ -20,4 +20,7 @@
 
     /// <summary>Null: a button for each open week.</summary>
     [Parameter] public WeekDto? OnlyWeek { get; set; }
+
+    /// <summary>The button says which week also when there is only one.</summary>
+    [Parameter] public bool NamesWeek { get; set; }
 }

@@ -74,9 +74,11 @@ public static class RecipeTexts
         _ => code,
     };
 
-    public static string Facts(int? minutes, int? calories) => string.Join(" · ", new[]
+    public static string Facts(int? minutes, int? calories) => string.Join(" · ", FactList(minutes, calories));
+
+    public static IEnumerable<string> FactList(int? minutes, int? calories) => new[]
     {
         minutes is { } m ? $"{m} Min." : null,
         calories is { } c ? $"{c} kcal" : null,
-    }.OfType<string>());
+    }.OfType<string>();
 }

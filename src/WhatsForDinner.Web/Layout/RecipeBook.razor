@@ -1,0 +1,79 @@
+@* A recipe's page; coming from a week, its other recipes are the pages before and after (js/book.js turns them). *@
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+
+@{
+    var (before, after) = Neighbours;
+}
+<div class="book">
+    @foreach (var (id, place) in new[] { (before, "back"), (Id, "now"), (after, "on") })
+    {
+        if (id is not { } page) continue;
+        <article @key="page" class="leaf" data-place="@place" inert="@(page != Id)">
+            <RecipePage Id="page" Servings="@Servings" OnlyWeek="Week" IsCurrent="@(page == Id)" />
+        </article>
+    }
+    <div class="over-picture">
+        @if (Back?.StartsWith("./") == true)
+        {
+            @* history instead of a new visit, so the page before keeps its scroll position *@
+            <a class="back" href="@Back" @onclick="GoBackAsync" @onclick:preventDefault><Icon Name="back" />Zurück</a>
+        }
+        else
+        {
+            <a class="back" href="recipes"><Icon Name="back" />Alle Rezepte</a>
+        }
+        @if (before is { } previous)
+        {
+            <button type="button" class="secondary" data-turn="back" aria-label="Voriges Rezept" @onclick="@(() => TurnTo(previous))">
+                <Icon Name="back" />
+            </button>
+        }
+        @if (after is { } next)
+        {
+            <button type="button" class="secondary" data-turn="on" aria-label="Nächstes Rezept" @onclick="@(() => TurnTo(next))">
+                <Icon Name="next" />
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public string? Back { get; set; }
+    [Parameter] public int? Servings { get; set; }
+
+    /// <summary>ISO number of the week the recipe was opened from; null: from another list.</summary>
+    [Parameter] public int? WeekNumber { get; set; }
+
+    [Parameter] public string? Filter { get; set; }
+
+    /// <summary>Opened from the week's plan, not from its proposals.</summary>
+    [Parameter] public bool IsPlanned { get; set; }
+
+    private WeekDto? Week => WeekNumber is null ? null : Planner.Weeks.FirstOrDefault(w => w.Week == WeekNumber);
+
+    private (Guid? Before, Guid? After) Neighbours
+    {
+        get
+        {
+            if (Week is not { } week) return default;
+            List<Guid> pages = IsPlanned
+                ? [.. (Planner.PlanOf(week)?.Dishes ?? []).Where(d => !d.IsSkipped || d.Recipe.Id == Id).Select(d => d.Recipe.Id)]
+                : [.. Planner.ProposalsFor(week, Filter).Select(r => r.Id)];
+            var index = pages.IndexOf(Id);
+            return index < 0 ? default
+                : (index > 0 ? pages[index - 1] : null, index < pages.Count - 1 ? pages[index + 1] : null);
+        }
+    }
+
+    // replaces the address: "back" leads to the list, not through all pages turned
+    private void TurnTo(Guid recipe) => Nav.NavigateTo($"recipes/{recipe}{new Uri(Nav.Uri).Query}", replace: true);
+
+    private async Task GoBackAsync()
+    {
+        try { await Js.InvokeVoidAsync("history.back"); }
+        catch (JSException) { Nav.NavigateTo(Back!); }
+    }
+}

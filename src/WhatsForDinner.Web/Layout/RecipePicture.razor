@@ -1,0 +1,15 @@
+@* The large picture on top of a recipe's page. *@
+
+@if (Url is not null)
+{
+    <img class="picture hero" src="@Url" alt="@Name" draggable="false" />
+}
+else
+{
+    <span class="picture hero"><Icon Name="plate" /></span>
+}
+
+@code {
+    [Parameter] public string? Url { get; set; }
+    [Parameter] public string? Name { get; set; }
+}
