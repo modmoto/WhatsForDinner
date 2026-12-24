@@ -11,29 +11,20 @@ internal static class RecipeEndpoints
 {
     public static void MapRecipes(this RouteGroupBuilder recipes)
     {
-        recipes.MapGet("/menu", async (CurrentHousehold current, GetWeekRecipes get, GetRecipeBadges badges,
-            RecipeFileLinks links, CancellationToken ct) =>
-        {
-            var week = await get.ExecuteAsync(current.Id, ct);
-            var badge = await badges.ExecuteAsync(current.Id, ct);
-            return new WeekRecipesDto(week.Week.Year, week.Week.Week,
-                [.. week.Recipes.Select(r => ToCard(r, links, badge))], week.Hidden);
-        });
-
         recipes.MapGet("/favorites", async (CurrentHousehold current, GetFavoriteRecipes get, GetRecipeBadges badges,
             RecipeFileLinks links, CancellationToken ct) =>
         {
             var favorites = await get.ExecuteAsync(current.Id, ct);
-            var badge = await badges.ExecuteAsync(current.Id, ct);
-            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, badge))], favorites.Hidden);
+            var mark = await badges.ExecuteAsync(current.Id, ct);
+            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, mark))], favorites.Hidden);
         });
 
         recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, CurrentHousehold current,
             SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
         {
             var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q), page ?? 1, ct);
-            var badge = await badges.ExecuteAsync(current.Id, ct);
-            return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, badge))], found.Total,
+            var mark = await badges.ExecuteAsync(current.Id, ct);
+            return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, mark))], found.Total,
                 found.Hidden, found.HasMore);
         });
 
@@ -72,11 +63,11 @@ internal static class RecipeEndpoints
                 : Results.NotFound());
     }
 
-    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Guid, RecipeBadge?> badge)
+    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Guid, CardMark> mark)
     {
-        var c = recipe.Content;
+        var (c, m) = (recipe.Content, mark(recipe.Id));
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),
-            c.CaloriesPerServing, badge(recipe.Id)?.ToString());
+            c.CaloriesPerServing, m.Badge?.ToString(), m.Rating);
     }
 
     private static IResult Result(RecipeRecord? record) =>

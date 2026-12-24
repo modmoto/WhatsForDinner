@@ -9,7 +9,11 @@ else
     <span class="picture"><Icon Name="plate" /></span>
 }
 <span class="card-text">
-    @if ((Badge ?? RecipeTexts.Badge(Recipe.Badge)) is { } badge)
+    @if (Recipe.Rating is { } stars)
+    {
+        <span class="badge rating" role="img" aria-label="@stars von 5 Sternen">@(new string('★', stars))<span>@(new string('★', 5 - stars))</span></span>
+    }
+    else if (RecipeTexts.Badge(Recipe.Badge) is { } badge)
     {
         <span class="badge">@badge</span>
     }
@@ -23,5 +27,4 @@ else
 
 @code {
     [Parameter, EditorRequired] public RecipeCardDto Recipe { get; set; } = null!;
-    [Parameter] public string? Badge { get; set; }
 }

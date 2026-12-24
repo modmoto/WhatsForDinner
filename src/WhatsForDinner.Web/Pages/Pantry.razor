@@ -130,7 +130,7 @@ else
                 {
                     <p class="muted">@hint</p>
                 }
-                <ul class="list">
+                <ul class="list pantry">
                     @foreach (var item in _items!.Where(i => i.State == state))
                     {
                         @Row(item)
@@ -142,26 +142,22 @@ else
 
     private RenderFragment Row(PantryItemDto item) =>
         @<li @key="item.IngredientId">
-            <strong>@item.Name</strong>
-            <span class="amount">
-                @(item.State == "Empty" ? "leer" : item.Rest is null ? "wohl leer" : (item.IsEstimate ? "ca. " : "") + AmountTexts.Of(item.Rest))
-            </span>
-            @if (item.Planned is { } planned)
-            {
-                <span class="wide muted">Geplante Gerichte brauchen ca. @AmountTexts.Of(planned)</span>
-            }
+            <div class="item-text">
+                <strong>@item.Name</strong>
+                <span>@(item.State == "Empty" ? "leer" : item.Rest is null ? "wohl leer" : (item.IsEstimate ? "ca. " : "") + AmountTexts.Of(item.Rest))@(item.Planned is { } planned ? $" · geplant ca. {AmountTexts.Of(planned)}" : "")</span>
+                @if (item.State == "Low" && _editing != item.IngredientId)
+                {
+                    <button type="button" class="toggle" disabled="@_busy" aria-label="@item.Name: Reicht noch"
+                            @onclick="@(() => SaveAsync(() => Api.ConfirmInPantryAsync(item.IngredientId)))">Reicht noch</button>
+                }
+            </div>
             @if (_editing == item.IngredientId)
             {
                 <div class="wide">@AmountForm</div>
             }
             else
             {
-                <div class="wide row pantry-actions">
-                    @if (item.State == "Low")
-                    {
-                        <button type="button" disabled="@_busy" aria-label="@item.Name: Reicht noch"
-                                @onclick="@(() => SaveAsync(() => Api.ConfirmInPantryAsync(item.IngredientId)))">Reicht noch</button>
-                    }
+                <div class="pantry-row-actions">
                     <button type="button" class="secondary" disabled="@_busy" aria-label="@item.Name: Menge ändern"
                             @onclick="@(() => Edit(item.IngredientId, item.Rest ?? PackOf(item.IngredientId)))">Ändern</button>
                     @if (item.State == "Empty")
@@ -189,6 +185,12 @@ else
                 }
             </select>
         </div>
+        @if (_editing is { } id && PackOf(id) is { } pack)
+        {
+            <button type="button" class="toggle" disabled="@_busy" @onclick="@(() => (_value, _unit) = (pack.Value, pack.Unit))">
+                Volle Packung: @AmountTexts.Of(pack)
+            </button>
+        }
         @if (_error is not null)
         {
             <p class="error" role="alert">@_error</p>

@@ -9,10 +9,10 @@ picks, the app turns the picks into a shopping list.
 
 **Week**
 - Each week holds N dishes (setting, default 3). If nobody does anything, the app has already picked them.
-- Varied proposals with picture to swap from, sensibly sorted. How many is a setting; default: as many as HelloFresh's
+- Varied proposals with picture to choose from, sensibly sorted. How many is a setting; default: as many as HelloFresh's
   menu of that week (about 70-110). Weekly only, no other interval.
 - Mix: wishes such as one meat, one fish, one reduced-calorie dish. Set in general, can be changed for one week.
-- Badges: new recipe, never cooked, liked last time (4-5 stars).
+- On each card: the stars of a rated recipe, else a badge "new" or "never cooked".
 - One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
 **Recipes**
@@ -79,8 +79,12 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 **Week**
 - This week and, from Thursday, the next one can be planned; weeks and days count in Europe/Berlin.
 - Created when it is opened for the first time; no deadline, the plan can always be changed until the week is over.
-- A dish can be swapped for another proposal, its servings changed and it can be marked as skipped. A dish touched
-  like this is chosen.
+- Until the household chooses, the dishes are the app's suggestions; the week page warns about that. Any recipe the
+  diet profile allows can be planned from the recipes, for each open week. A suggestion can also be kept as it is.
+- A planned dish takes the place of a removed one, else a free place, else of the last suggestion. If all dishes are
+  chosen, the app asks which one to give up.
+- A removed dish leaves its place free until another is planned; it is stored as skipped. Changing the servings makes a
+  dish chosen, too.
 - A week has the general mix of the household until it gets one of its own.
 - An open week is computed again when it is opened and the dishes per week, default servings, number of proposals,
   mix, menu, set of suitable recipes or the dishes of an earlier week have changed. Chosen dishes keep their places as
@@ -102,6 +106,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 
 **Pantry**
 - Dishes of a week over are subtracted, planned dishes are reserved. Ticking a staple as bought adds its pack.
+- "Have it" for something the pantry knew nothing about, or thought used up, means a full pack.
 - The estimate subtracts 20 % more than the recipe says; planned dishes are reserved with the recipe's amount. The app
   asks "still there?" when the rest does not cover the planned dishes or falls below a quarter of the pack, without a
   usual pack of what was counted last.
@@ -271,6 +276,11 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 137 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
 | 138 | The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "WhatsForDinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
+| 139 | Dishes are chosen in the recipes ("Woche" tab for one week; "Diese Woche"/"Nächste Woche" on all other cards and the recipe page). The swap page and "Tauschen"/"Auslassen" are gone (replaces 60); "Entfernen" leaves a free place and can be undone | One way to fill a week instead of two odd ones |
+| 140 | The "Woche" tab shows the week's proposals instead of the plain menu (replaces 44), in an order that choosing does not change | The setting for the number of proposals and the wishes apply there; cards must not jump under the finger |
+| 141 | A chosen recipe stays even if it is incomplete, shares its name with another or is rated 1-2. Only the diet profile removes it | The household picked it on purpose |
+| 142 | A rated recipe shows its stars instead of a badge (replaces "Letztes Mal lecker" of 89) | Says more in the same room |
+| 143 | "Have it" on a recipe or the list puts a full pack into the pantry (changes 95, 98 and 104). "Reicht noch" in the pantry still sets the estimate of 95. Oil and white wine vinegar count as 750 ml bottles | "140 ml vinegar" looked made up; a bottle is what stands at home |
 
 ## Plan
 

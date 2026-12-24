@@ -133,6 +133,15 @@ public class PantryTests
     }
 
     [Fact]
+    public void What_is_said_to_be_there_is_a_full_pack_unless_some_was_known()
+    {
+        var unknown = new Stock(PantryItem.New(Guid.NewGuid(), Oil, Unit.Gram), Oil, []);
+
+        Assert.Equal((500, 600), (unknown.AtHome(W52, 149), unknown.AtHome(W52, 600)));
+        Assert.Equal(149, new Stock(Has(Oil, 20, "ml"), Oil, []).AtHome(W52, 149));
+    }
+
+    [Fact]
     public void Enough_of_something_without_a_pack_is_what_the_recipes_say()
     {
         var stock = new Stock(PantryItem.New(Guid.NewGuid(), Rice, Unit.Gram), Rice,

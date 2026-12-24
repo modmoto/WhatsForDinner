@@ -34,9 +34,9 @@ internal static class WeekEndpoints
 
         var dish = week.MapGroup("/dishes/{recipeId:guid}");
 
-        dish.MapPut("/swap", async (int year, int number, Guid recipeId, SwapDishDto body, CurrentHousehold current,
-                SwapDish swap, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
-            ToDto(await swap.ExecuteAsync(current.Id, new IsoWeek(year, number), recipeId, body.RecipeId, ct), links,
+        dish.MapPut("/", async (int year, int number, Guid recipeId, PlanDishDto body, CurrentHousehold current,
+                PlanDish plan, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
+            Result(await plan.ExecuteAsync(current.Id, new IsoWeek(year, number), recipeId, body.InsteadOf, ct), links,
                 await badges.ExecuteAsync(current.Id, ct)));
 
         dish.MapPut("/servings", async (int year, int number, Guid recipeId, DishServingsDto body,
@@ -52,20 +52,21 @@ internal static class WeekEndpoints
                 await badges.ExecuteAsync(current.Id, ct)));
     }
 
-    private static IResult Result(WeekPlanView? view, RecipeFileLinks links, Func<Guid, RecipeBadge?> badge) =>
-        view is null ? Results.NotFound() : Results.Ok(ToDto(view, links, badge));
+    private static IResult Result(WeekPlanView? view, RecipeFileLinks links, Func<Guid, CardMark> mark) =>
+        view is null ? Results.NotFound() : Results.Ok(ToDto(view, links, mark));
 
     private static WeekPlanDto ToDto(
-        WeekPlanView view, RecipeFileLinks links, Func<Guid, RecipeBadge?> badge) => new(
+        WeekPlanView view, RecipeFileLinks links, Func<Guid, CardMark> mark) => new(
         view.Week.Year, view.Week.Week, view.IsOver, view.HasMenu,
         [
             .. view.Dishes.Select(d =>
-                new PlannedDishDto(RecipeEndpoints.ToCard(d.Recipe, links, badge), d.Servings, d.IsSkipped)),
+                new PlannedDishDto(RecipeEndpoints.ToCard(d.Recipe, links, mark), d.Servings, d.IsSkipped, d.IsChosen)),
         ],
         [
-            .. view.Alternatives.Select(a => new AlternativeDto(RecipeEndpoints.ToCard(a.Recipe, links, badge),
+            .. view.Proposals.Select(a => new ProposalDto(RecipeEndpoints.ToCard(a.Recipe, links, mark),
                 [.. a.Wishes.Select(w => w.ToString())])),
         ],
         [.. view.Mix.Select(w => w.ToString())], view.HasOwnMix,
-        [.. view.UnfilledWishes.Select(w => w.ToString())], view.MissingDishes, WeekPlanView.ServingChoices);
+        [.. view.UnfilledWishes.Select(w => w.ToString())], view.MissingDishes, view.Hidden,
+        WeekPlanView.ServingChoices);
 }

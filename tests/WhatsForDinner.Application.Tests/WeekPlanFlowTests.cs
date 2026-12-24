@@ -34,6 +34,8 @@ public class WeekPlanFlowTests
 
     private GiveFeedback Feedback => new(_records, _recipes, _plans, Records, _clock);
 
+    private PlanDish Plan => new(Open, _plans, _recipes);
+
     private GetWeekPlan Get => new(Open, _plans, _recipes, _menus, _clock);
 
     [Fact]
@@ -45,7 +47,7 @@ public class WeekPlanFlowTests
         var first = await Get.ExecuteAsync(id, This, Ct);
         var second = await Get.ExecuteAsync(id, This, Ct);
 
-        Assert.Equal((3, 2), (first!.Dishes.Count, first.Alternatives.Count));
+        Assert.Equal((3, 5), (first!.Dishes.Count, first.Proposals.Count));
         Assert.Equal(Names(first), Names(second!));
         Assert.Equal(1, _plans.Saves);
     }
@@ -86,18 +88,48 @@ public class WeekPlanFlowTests
     }
 
     [Fact]
-    public async Task A_swapped_dish_stays()
+    public async Task A_planned_dish_stays_and_the_proposals_keep_their_order()
     {
         var id = await EnterAsync();
         await MenuAsync(This, 5);
+        var before = (await Get.ExecuteAsync(id, This, Ct))!.Proposals.Select(p => p.Recipe.Id).ToList();
+
+        var planned = await Plan.ExecuteAsync(id, This, before[4], null, Ct);
+
+        Assert.Equal(before, planned!.Proposals.Select(p => p.Recipe.Id));
+        var dish = Assert.Single((await Get.ExecuteAsync(id, This, Ct))!.Dishes, d => d.IsChosen);
+        Assert.Equal(before[4], dish.Recipe.Id);
+    }
+
+    [Fact]
+    public async Task A_recipe_of_an_old_menu_can_be_planned_and_the_answer_is_what_the_week_shows_afterwards()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(new IsoWeek(2026, 40), 7);
+        var old = (await _menus.FindAsync(new IsoWeek(2026, 40), Ct))!.Entries[6].RecipeId!.Value;
+        await MenuAsync(This, 5);
+
+        var planned = await Plan.ExecuteAsync(id, This, old, null, Ct);
+        var saves = _plans.Saves;
+
+        Assert.Contains(planned!.Dishes, d => d.Recipe.Id == old && d.IsChosen);
+        Assert.Equal(Names(planned), Names((await Get.ExecuteAsync(id, This, Ct))!));
+        Assert.Equal(saves, _plans.Saves);
+        Assert.Null(await Plan.ExecuteAsync(id, This, Guid.NewGuid(), null, Ct));
+    }
+
+    [Fact]
+    public async Task Says_how_many_dishes_of_the_menu_the_profile_hides()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 2);
+        var household = (await _households.FindAsync(id, Ct))!;
+        household.Change(new DietProfile(null, [Allergen.Milk], false, []));
+        await _households.SaveAsync(household, Ct);
+
         var plan = await Get.ExecuteAsync(id, This, Ct);
-        var (old, other) = (plan!.Dishes[0].Recipe.Id, plan.Alternatives[0].Recipe.Id);
 
-        await new SwapDish(Open, _plans).ExecuteAsync(id, This, old, other, Ct);
-
-        var changed = await Get.ExecuteAsync(id, This, Ct);
-        Assert.Equal(other, changed!.Dishes[0].Recipe.Id);
-        Assert.Contains(changed.Alternatives, a => a.Recipe.Id == old);
+        Assert.Equal((0, 2), (plan!.Proposals.Count, plan.Hidden));
     }
 
     [Fact]
@@ -112,7 +144,7 @@ public class WeekPlanFlowTests
 
         Assert.True(skipped!.IsOver);
         Assert.True(skipped.Dishes[0].IsSkipped);
-        Assert.Empty(skipped.Alternatives);
+        Assert.Empty(skipped.Proposals);
         Assert.Null(await Get.ExecuteAsync(id, new IsoWeek(2026, 40), Ct));
         Assert.Equal(DomainError.WeekOver, (await Assert.ThrowsAsync<DomainException>(
             () => new ChangeDishServings(Open, _plans).ExecuteAsync(id, This, dish, 3, Ct))).Error);
@@ -194,18 +226,18 @@ public class WeekPlanFlowTests
 
         var badge = await new GetRecipeBadges(Records, _menus, _clock).ExecuteAsync(id, Ct);
 
-        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(first), badge(second)));
+        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(first).Badge, badge(second).Badge));
     }
 
     [Fact]
-    public async Task Tells_which_wishes_an_alternative_fulfils()
+    public async Task Tells_which_wishes_a_proposal_fulfils()
     {
         var id = await EnterAsync();
         await MenuAsync(This, 5);
 
         var plan = await Get.ExecuteAsync(id, This, Ct);
 
-        Assert.All(plan!.Alternatives, a => Assert.Equal([DishWish.Vegetarian], a.Wishes));
+        Assert.All(plan!.Proposals, a => Assert.Equal([DishWish.Vegetarian], a.Wishes));
         Assert.Equal(0, plan.MissingDishes);
     }
 

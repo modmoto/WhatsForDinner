@@ -1,0 +1,23 @@
+@* Plans a recipe for the open weeks or takes it out again. *@
+
+<div class="plan-buttons">
+    @foreach (var week in OnlyWeek is null ? Planner.Weeks : [OnlyWeek])
+    {
+        var isPlanned = Planner.IsPlanned(week, RecipeId);
+        <button type="button" class="toggle" aria-pressed="@(isPlanned ? "true" : "false")"
+                aria-label="@Name: für @Planner.NameOf(week)" disabled="@(Planner.IsBusy || Planner.PlanOf(week) is null)"
+                @onclick="@(() => Planner.ToggleAsync(week, RecipeId, Name))">
+            <Icon Name="@(isPlanned ? "check" : "plus")" />
+            <span>@(OnlyWeek is not null ? isPlanned ? "Ausgewählt" : "Auswählen" : week == Planner.Weeks[0] ? "Diese Woche" : "Nächste Woche")</span>
+        </button>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
+    [Parameter, EditorRequired] public Guid RecipeId { get; set; }
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+
+    /// <summary>Null: a button for each open week.</summary>
+    [Parameter] public WeekDto? OnlyWeek { get; set; }
+}

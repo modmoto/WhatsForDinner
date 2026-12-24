@@ -51,7 +51,9 @@ public sealed record Proposals(
         List<Candidate> all =
         [
             .. request.Recipes
-                .Where(r => r.IsVisibleTo(household.Id) && r.Content.IsComplete)
+                .Where(r => r.IsVisibleTo(household.Id))
+                // the household may choose an own recipe without a picture
+                .Where(r => r.Content.IsComplete || request.Kept.Contains(r.Id))
                 // a dish of the week rated badly after cooking stays where it is
                 .Where(r => request.History.GetValueOrDefault(r.Id, RecipeHistory.None).Rating is null or > 2
                             || request.Kept.Contains(r.Id))
@@ -61,13 +63,12 @@ public sealed record Proposals(
                 .OrderByDescending(c => c.Score).ThenByDescending(c => c.StaplesAtHome)
                 .DistinctBy(c => c.Recipe.Id),
         ];
-        // of two with the same name, the one that is kept wins
-        var keptNames = all.Where(c => request.Kept.Contains(c.Recipe.Id)).Select(c => c.Recipe.Content.Name)
+        // of those with the same name, the ones that are kept win
+        var names = all.Where(c => request.Kept.Contains(c.Recipe.Id)).Select(c => c.Recipe.Content.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         return
         [
-            .. all.Where(c => request.Kept.Contains(c.Recipe.Id) || !keptNames.Contains(c.Recipe.Content.Name))
-                .DistinctBy(c => c.Recipe.Content.Name, StringComparer.OrdinalIgnoreCase),
+            .. all.Where(c => request.Kept.Contains(c.Recipe.Id) || names.Add(c.Recipe.Content.Name)),
         ];
     }
 }

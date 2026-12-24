@@ -118,7 +118,6 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("swap", """{"recipeId":"00000000-0000-0000-0000-000000000001"}""", "DishNotPlanned")]
     [InlineData("servings", """{"servings":3}""", "DishNotPlanned")]
     [InlineData("skipped", """{"isSkipped":true}""", "DishNotPlanned")]
     public async Task Refuses_to_change_a_dish_that_is_not_planned(string action, string body, string code)
@@ -130,6 +129,20 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(code, (await response.Content.ReadFromJsonAsync<ErrorDto>(Ct))!.Code);
+    }
+
+    [Fact]
+    public async Task A_recipe_can_be_planned_for_a_week()
+    {
+        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
+        var url = $"api/weeks/{week.Year}/{week.Week}";
+        Assert.False(Assert.Single((await _http.GetFromJsonAsync<WeekPlanDto>(url, Ct))!.Dishes).IsChosen);
+
+        var response = await _http.PutAsJsonAsync($"{url}/dishes/{Curry.Id}", new PlanDishDto(null), Ct);
+
+        Assert.True(Assert.Single((await response.Content.ReadFromJsonAsync<WeekPlanDto>(Ct))!.Dishes).IsChosen);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await _http.PutAsJsonAsync($"{url}/dishes/{Guid.NewGuid()}", new PlanDishDto(null), Ct)).StatusCode);
     }
 
     [Fact]

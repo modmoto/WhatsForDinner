@@ -214,8 +214,10 @@ span.picture { display: grid; place-items: center; background: var(--leaf-soft);
 span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 .hero { border-radius: var(--r-l); }
 .badge { position: absolute; top: .625rem; left: .625rem; padding: .1875rem .625rem; border-radius: 1rem; background: var(--card); color: var(--ink); font-size: .75rem; font-weight: 700; }
+.rating { color: var(--star); letter-spacing: .05em; }
+.rating span { color: var(--line); }
 .cards { display: grid; gap: 1.25rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-.cards > li { min-width: 0; }
+.cards > li { display: flex; flex-direction: column; min-width: 0; }
 .cards li > a { position: relative; display: block; color: inherit; text-decoration: none; }
 .card-text { display: flex; flex-direction: column; gap: .125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 6 5; }
 .card-text strong { font: 700 1.1875rem/1.2 var(--display); letter-spacing: -.01em; }
@@ -227,8 +229,26 @@ span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 .tile-actions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: auto; padding: 0 var(--pad) var(--pad); }
 .tile-actions > :is(a, button, select) { flex: 1 1 auto; padding-inline: .5rem; font-size: .875rem; }
 .tile-actions > select { flex-basis: 7.5rem; padding-right: 1.5rem; background-position: right .375rem center; font-size: 1rem; }
-.tile.skipped .picture { filter: grayscale(1); opacity: .5; }
-.tile.skipped .card-text { color: var(--muted); }
+
+.tile .state { position: absolute; top: .625rem; right: .625rem; padding: .1875rem .625rem; border-radius: 1rem; background: var(--amber-soft); color: var(--amber); font-size: .75rem; font-weight: 700; }
+.tile .state.chosen { background: var(--leaf-soft); color: var(--leaf); }
+.tile.free { border: 2px dashed #b9b4bd; background: none; box-shadow: none; }
+.tile.free .empty { margin: auto; padding: 1.5rem 1rem; }
+.tile.free .empty p { margin-bottom: .25rem; }
+
+/* Planning a recipe for a week */
+.plan-buttons { display: flex; gap: .375rem; margin-top: auto; padding-top: .5rem; }
+.plan-buttons button.toggle { flex: 1; min-width: 0; padding: 0 .375rem; gap: .25rem; border-width: 0; font-size: .8125rem; line-height: 1.1; white-space: normal; }
+.plan-buttons .icon { width: 1rem; height: 1rem; stroke-width: 2.5; }
+.backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(35 26 41 / .5); }
+.dialog { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; max-width: 32rem; max-height: 85vh; margin: 0 auto; padding: 1.25rem var(--pad) calc(1rem + env(safe-area-inset-bottom)); overflow-y: auto; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--card); }
+.dialog:focus { outline: none; }
+.dialog h2 { margin-top: 0; }
+.dialog .give-up { flex: 1; justify-content: flex-start; gap: .75rem; padding: .25rem; background: none; color: var(--ink); text-align: left; }
+.dialog .give-up img { flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--r-s); object-fit: cover; }
+.toast { position: fixed; z-index: 25; left: 50%; bottom: calc(4.5rem + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 2rem); margin: 0; padding: .625rem 1.25rem; border-radius: 1.5rem; font-size: .9375rem; font-weight: 600; transform: translateX(-50%); }
+.toast:not(.error) { background: var(--ink); color: #fff; }
+.toast a { margin-left: .5rem; color: #fff; white-space: nowrap; }
 
 /* Recipes to look through: one large picture, then two pairs */
 .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
@@ -294,6 +314,10 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
 .added { margin-top: 1rem; }
 .added > strong { display: block; margin-bottom: .5rem; }
 .content > input[type=search] { margin-bottom: 1rem; }
+.pantry li { padding: .25rem 0; }
+.pantry .toggle { align-self: flex-start; }
+.pantry-row-actions { display: flex; flex: none; gap: .25rem; }
+.pantry-row-actions button { padding: 0 .625rem; font-size: .875rem; }
 .pantry-actions { margin: .3rem 0 .25rem; }
 .pantry-actions button { flex: 1; min-width: 0; padding: 0 .4rem; font-size: .9375rem; }
 
@@ -338,7 +362,7 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
 @media (min-width: 60rem) {
     .topbar { position: sticky; top: 0; z-index: 20; height: 4rem; padding-inline: var(--pad); border-bottom: 1px solid var(--line); background: rgb(247 248 245 / .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
     .content { padding-top: 1.5rem; padding-bottom: 4rem; }
-    [data-action-status] { bottom: 2rem; }
+    [data-action-status], .toast { bottom: 2rem; }
     .chips { top: 4rem; }
     .recipe-body { display: grid; grid-template-columns: 23rem 1fr; gap: 2.5rem; align-items: start; }
     .recipe-body h2 { margin-top: 0; }

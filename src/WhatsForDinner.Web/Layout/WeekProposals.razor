@@ -1,0 +1,82 @@
+@* What to choose from for one of the open weeks. *@
+@inject NavigationManager Nav
+
+@if (Week is { } week)
+{
+    <nav class="segmented" aria-label="Woche wählen">
+        @foreach (var open in Planner.Weeks)
+        {
+            <a aria-current="@(open == week ? "page" : null)" href="recipes?week=@open.Week">
+                @(open == Planner.Weeks[0] ? "Diese Woche" : "Nächste Woche")@(Planner.PlanOf(open) is { } p ? $" {Planner.ChosenIn(open)}/{p.Dishes.Count + p.MissingDishes}" : "")
+            </a>
+        }
+    </nav>
+
+    @if (Planner.PlanOf(week) is { } plan)
+    {
+        var shown = plan.Proposals.Where(p => Filter is null || p.Wishes.Contains(Filter)).ToList();
+        @if (plan.Hidden > 0)
+        {
+            <p class="hint">@(plan.Hidden == 1 ? "Ein Gericht ist" : $"{plan.Hidden} Gerichte sind") durch dein Profil ausgeblendet.</p>
+        }
+        @if (plan.Proposals.Count == 0)
+        {
+            <EmptyState>Für diese Woche sind noch keine Rezepte da.</EmptyState>
+        }
+        else
+        {
+            <div class="chips" role="group" aria-label="Filter">
+                <button type="button" aria-pressed="@(Filter is null ? "true" : "false")" @onclick="@(() => Choose(null))">
+                    Alle (@plan.Proposals.Count)
+                </button>
+                @foreach (var group in plan.Proposals.SelectMany(p => p.Wishes).GroupBy(w => w).OrderBy(g => g.Key))
+                {
+                    <button type="button" aria-pressed="@(Filter == group.Key ? "true" : "false")" @onclick="@(() => Choose(group.Key))">
+                        @RecipeTexts.Wish(group.Key) (@group.Count())
+                    </button>
+                }
+            </div>
+            @if (shown.Count == 0)
+            {
+                <EmptyState>Kein Gericht passt zu diesem Filter.</EmptyState>
+            }
+        }
+        <ul class="cards gallery">
+            @foreach (var recipe in shown.Select(p => p.Recipe))
+            {
+                <li @key="recipe.Id">
+                    <a href="recipes/@recipe.Id?back=@Back">
+                        <RecipeSummary Recipe="recipe" />
+                    </a>
+                    <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="week" />
+                </li>
+            }
+        </ul>
+    }
+}
+@if (Planner.HasFailed)
+{
+    <p role="alert">Die Rezepte konnten nicht geladen werden. Prüfe deine Verbindung.</p>
+    <button type="button" @onclick="Planner.LoadAsync">Erneut versuchen</button>
+}
+else if (Week is null || Planner.PlanOf(Week) is null)
+{
+    <p class="muted">Lädt …</p>
+}
+
+@code {
+    [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
+
+    /// <summary>The ISO week number; null or not open: this week.</summary>
+    [Parameter] public int? WeekNumber { get; set; }
+
+    /// <summary>Code of a wish; null: all.</summary>
+    [Parameter] public string? Filter { get; set; }
+
+    private WeekDto? Week => Planner.Weeks.FirstOrDefault(w => w.Week == WeekNumber) ?? Planner.Weeks.FirstOrDefault();
+
+    private string Back => Uri.EscapeDataString("./" + Nav.ToBaseRelativePath(Nav.Uri));
+
+    private void Choose(string? filter) =>
+        Nav.NavigateTo(Nav.GetUriWithQueryParameter("filter", filter), replace: true);
+}

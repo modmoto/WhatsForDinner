@@ -60,7 +60,6 @@ public static class RecipeTexts
     /// <summary>Null: no badge.</summary>
     public static string? Badge(string? code) => code switch
     {
-        "LikedLastTime" => "Letztes Mal lecker",
         "New" => "Neu",
         "NeverCooked" => "Noch nie gekocht",
         _ => null,

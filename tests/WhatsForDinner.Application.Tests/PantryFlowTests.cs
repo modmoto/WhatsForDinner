@@ -83,13 +83,13 @@ public class PantryFlowTests
     }
 
     [Fact]
-    public async Task A_staple_ticked_as_there_is_known_from_then_on_until_it_is_taken_back()
+    public async Task A_staple_ticked_as_there_is_a_full_pack_until_it_is_taken_back()
     {
         var id = await EnterAsync();
         Assert.False((await OilAsync(id, This))!.IsLow);
 
         await Tick.ExecuteAsync(id, This, "oil", TickState.HaveIt, Ct);
-        Assert.Equal(149, await RestAsync(id, This)); // 1.2 x 20 and a quarter of 500
+        Assert.Equal(500, await RestAsync(id, This));
         Assert.Null(await OilAsync(id, Next));
 
         await Tick.ExecuteAsync(id, This, "oil", null, Ct);
@@ -189,14 +189,14 @@ public class PantryFlowTests
     public async Task Ticking_off_in_a_recipe_puts_as_much_into_the_pantry_as_the_dish_needs()
     {
         var id = await EnterAsync();
-        var recipe = (await Plan.ExecuteAsync(id, This, Ct))!.Alternatives[0].Recipe.Id; // not planned
+        var recipe = (await Plan.ExecuteAsync(id, This, Ct))!.Proposals[1].Recipe.Id; // not planned
         var tick = new TickRecipeIngredient(Load, _pantry, _recipes, _clock);
 
         Assert.Equal([true, false], await tick.ExecuteAsync(id, recipe, "Mint", 4, true, Ct));
         Assert.Equal([true, true], await tick.ExecuteAsync(id, recipe, "Oil", 4, true, Ct));
 
         var (mint, oil) = await EntriesAsync(id);
-        Assert.Equal((new Amount(40, Unit.Gram), new Amount(170, Unit.Milliliter)), (mint.Rest!, oil.Rest!));
+        Assert.Equal((new Amount(40, Unit.Gram), new Amount(500, Unit.Milliliter)), (mint.Rest!, oil.Rest!));
         var view = await new GetRecipe(_recipes, Load, new GetHousehold(_households)).ExecuteAsync(id, recipe, ct: Ct);
         Assert.Equal([true, true], view!.Ingredients.Select(i => i.IsAtHome));
 

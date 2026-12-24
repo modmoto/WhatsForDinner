@@ -83,6 +83,22 @@
 
 @if (_plan is { } plan)
 {
+    var suggested = plan.Dishes.Count(d => !d.IsChosen);
+    @if (suggested > 0)
+    {
+        <p class="hint" role="status">
+            @if (suggested == plan.Dishes.Count)
+            {
+                <text><strong>Achtung: Noch nichts ausgewählt.</strong> Das sind Vorschläge der App.</text>
+            }
+            else
+            {
+                <text>@(suggested == 1 ? "Ein Gericht ist noch ein Vorschlag" : $"{suggested} Gerichte sind noch Vorschläge") der App.</text>
+            }
+        </p>
+    }
+    <p><a class="button @(suggested > 0 ? "" : "secondary")" href="@SelectionUrl(plan)">Gerichte auswählen</a></p>
+
     @if (plan.UnfilledWishes.Count > 0)
     {
         <p class="hint">Kein passendes Gericht gefunden für: @Wishes(plan.UnfilledWishes)</p>
@@ -103,9 +119,28 @@
         @foreach (var dish in plan.Dishes)
         {
             var recipe = dish.Recipe;
-            <li class="tile @(dish.IsSkipped ? "skipped" : "")" @key="recipe.Id">
+            @if (dish.IsSkipped)
+            {
+                <li class="tile free" @key="recipe.Id">
+                    <EmptyState>
+                        <ChildContent>
+                            <p><strong>Freier Platz</strong></p>
+                            <p>@recipe.Name ist entfernt.</p>
+                        </ChildContent>
+                    </EmptyState>
+                    <div class="tile-actions">
+                        <a class="button" href="@SelectionUrl(plan)">Auswählen</a>
+                        <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => SkipAsync(recipe.Id, false))">
+                            Rückgängig
+                        </button>
+                    </div>
+                </li>
+                continue;
+            }
+            <li class="tile" @key="recipe.Id">
                 <a href="@RecipeUrl(dish)">
-                    <RecipeSummary Recipe="recipe" Badge="@(dish.IsSkipped ? "Ausgelassen" : null)" />
+                    <RecipeSummary Recipe="recipe" />
+                    <span class="state @(dish.IsChosen ? "chosen" : "")">@(dish.IsChosen ? "Ausgewählt" : "Vorschlag")</span>
                 </a>
                 <div class="tile-actions">
                     <select aria-label="Portionen" disabled="@_busy"
@@ -117,11 +152,13 @@
                             </option>
                         }
                     </select>
-                    <a class="button secondary" href="swap/@plan.Year/@plan.Week/@recipe.Id">Tauschen</a>
-                    <button type="button" class="secondary" disabled="@_busy"
-                            @onclick="@(() => SkipAsync(recipe.Id, !dish.IsSkipped))">
-                        @(dish.IsSkipped ? "Doch kochen" : "Auslassen")
-                    </button>
+                    @if (!dish.IsChosen)
+                    {
+                        <button type="button" disabled="@_busy" aria-label="@recipe.Name behalten"
+                                @onclick="@(() => KeepAsync(recipe.Id))">Behalten</button>
+                    }
+                    <button type="button" class="secondary" disabled="@_busy" aria-label="@recipe.Name entfernen"
+                            @onclick="@(() => SkipAsync(recipe.Id, true))">Entfernen</button>
                 </div>
             </li>
         }
@@ -207,6 +244,10 @@ else if (!_failed)
 
     private Task SkipAsync(Guid recipeId, bool isSkipped) =>
         ChangeAsync(week => Api.SkipDishAsync(week, recipeId, isSkipped));
+
+    private Task KeepAsync(Guid recipeId) => ChangeAsync(week => Api.PlanDishAsync(week, recipeId));
+
+    private static string SelectionUrl(WeekPlanDto plan) => $"recipes?week={plan.Week}";
 
     private Task AddWishAsync(string wish) => ChangeMixAsync([.. _plan!.Mix, wish]);
 

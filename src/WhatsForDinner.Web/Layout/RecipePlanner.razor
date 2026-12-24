@@ -1,0 +1,164 @@
+@* Lets the cards and pages inside it plan a recipe for an open week, and asks what to give up when a week is full. *@
+@implements IDisposable
+@inject Api Api
+
+<CascadingValue Value="this">@ChildContent</CascadingValue>
+
+@if (_question is { } question)
+{
+    <div class="backdrop" @onclick="@(() => _question = null)"></div>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="full-week" tabindex="-1" @ref="_dialog"
+             @onkeydown="@(e => { if (e.Key == "Escape") _question = null; })">
+        <h2 id="full-week">@Upper(NameOf(question.Week)) ist schon voll</h2>
+        <p>Welches Gericht soll raus für <strong>@question.Name</strong>?</p>
+        <ul class="list">
+            @foreach (var dish in PlanOf(question.Week)?.Dishes ?? [])
+            {
+                <li @key="dish.Recipe.Id">
+                    <button type="button" class="give-up" disabled="@IsBusy"
+                            @onclick="@(() => PlanAsync(question.Week, question.RecipeId, question.Name, dish.Recipe.Id))">
+                        @if (dish.Recipe.PictureUrl is not null)
+                        {
+                            <img src="@dish.Recipe.PictureUrl" alt="" />
+                        }
+                        <span>@dish.Recipe.Name</span>
+                    </button>
+                </li>
+            }
+        </ul>
+        <button type="button" class="secondary wide-button" @onclick="@(() => _question = null)">Abbrechen</button>
+    </section>
+}
+
+<div role="status">
+    @if (_notice is { } notice)
+    {
+        <p class="toast">@notice.Text <a href="./?week=@notice.Week.Week">Zur Woche</a></p>
+    }
+</div>
+@if (_error is not null)
+{
+    <p class="toast error" role="alert">@_error</p>
+}
+
+@code {
+    private sealed record Question(WeekDto Week, Guid RecipeId, string Name);
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    private readonly Dictionary<WeekDto, WeekPlanDto> _plans = [];
+    private readonly CancellationTokenSource _gone = new();
+    private Question? _question;
+    private bool _focusDialog;
+    private ElementReference _dialog;
+    private (string Text, WeekDto Week)? _notice;
+    private string? _error;
+    private int _messages;
+
+    /// <summary>The weeks that can be planned, this one first.</summary>
+    public IReadOnlyList<WeekDto> Weeks { get; private set; } = [];
+
+    public bool IsBusy { get; private set; }
+    public bool HasFailed { get; private set; }
+
+    /// <summary>Null: not loaded yet.</summary>
+    public WeekPlanDto? PlanOf(WeekDto week) => _plans.GetValueOrDefault(week);
+
+    /// <summary>The household chose it; what only the app picked does not count.</summary>
+    public bool IsPlanned(WeekDto week, Guid recipeId) => PlanOf(week)?.Dishes.Any(d => d.Recipe.Id == recipeId && IsChosen(d)) == true;
+
+    public int ChosenIn(WeekDto week) => PlanOf(week)?.Dishes.Count(IsChosen) ?? 0;
+
+    public string NameOf(WeekDto week) => week == Weeks[0] ? "diese Woche" : "nächste Woche";
+
+    protected override Task OnInitializedAsync()
+    {
+        Weeks = Api.LastWeeks ?? [];
+        foreach (var week in Weeks)
+            if (Api.LastPlan(week) is { } plan) _plans[week] = plan;
+        return LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusDialog || _question is null) return;
+        _focusDialog = false;
+        await _dialog.FocusAsync();
+    }
+
+    public async Task LoadAsync()
+    {
+        HasFailed = false;
+        try
+        {
+            Weeks = await Api.WeeksAsync();
+            StateHasChanged();
+            // one after the other: the next week depends on this one
+            foreach (var week in Weeks)
+            {
+                _plans[week] = await Api.WeekPlanAsync(week);
+                StateHasChanged();
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { HasFailed = true; }
+        StateHasChanged();
+    }
+
+    public Task ToggleAsync(WeekDto week, Guid recipeId, string name) => IsPlanned(week, recipeId)
+        ? ChangeAsync(week, () => Api.SkipDishAsync(week, recipeId, true), $"Für {NameOf(week)} entfernt.")
+        : PlanAsync(week, recipeId, name, null);
+
+    private Task PlanAsync(WeekDto week, Guid recipeId, string name, Guid? insteadOf) => ChangeAsync(week,
+        () => Api.PlanDishAsync(week, recipeId, insteadOf), $"Für {NameOf(week)} eingeplant.",
+        new Question(week, recipeId, name));
+
+    private async Task ChangeAsync(WeekDto week, Func<Task<WeekChange>> change, string done, Question? ifFull = null)
+    {
+        if (IsBusy) return;
+        (IsBusy, _question, _notice, _error) = (true, null, null, null);
+        StateHasChanged();
+        try
+        {
+            var result = await change();
+            if (result.Plan is { } plan)
+            {
+                _plans[week] = plan;
+                _notice = (done, week);
+            }
+            else
+            {
+                _plans[week] = await Api.WeekPlanAsync(week);
+                if (result.Error == nameof(WhatsForDinner.Domain.Common.DomainError.WeekFull) && ifFull is not null)
+                    (_question, _focusDialog) = (ifFull, true);
+                else _error = ErrorTexts.For(result.Error);
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.";
+        }
+        finally { IsBusy = false; }
+
+        StateHasChanged();
+        _ = HideMessageAsync(++_messages);
+    }
+
+    private async Task HideMessageAsync(int message)
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(6), _gone.Token); }
+        catch (OperationCanceledException) { return; }
+        if (message != _messages) return;
+        (_notice, _error) = (null, null);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _gone.Cancel();
+        _gone.Dispose();
+    }
+
+    private static bool IsChosen(PlannedDishDto dish) => dish is { IsChosen: true, IsSkipped: false };
+
+    private static string Upper(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+}

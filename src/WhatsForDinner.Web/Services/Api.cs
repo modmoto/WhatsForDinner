@@ -12,9 +12,6 @@ public sealed record Saved<T>(T? Value, string? Error);
 
 public sealed class Api(HttpClient http)
 {
-    /// <summary>Shown at once when going back to the list, so the browser finds its scroll position again.</summary>
-    public WeekRecipesDto? LastWeekRecipes { get; private set; }
-
     public Task<HouseholdSettingsDto> HouseholdSettingsAsync() =>
         http.GetFromJsonAsync<HouseholdSettingsDto>("api/household")!;
 
@@ -59,9 +56,6 @@ public sealed class Api(HttpClient http)
     public async Task<IReadOnlyList<IngredientChoiceDto>> IngredientsAsync() =>
         await http.GetFromJsonAsync<IngredientChoiceDto[]>("api/ingredients") ?? [];
 
-    public async Task<WeekRecipesDto?> WeekRecipesAsync() =>
-        LastWeekRecipes = await http.GetFromJsonAsync<WeekRecipesDto>("api/recipes/menu");
-
     /// <summary>Null: there is no such recipe. Servings: the ones to show first, else the household's.</summary>
     public async Task<RecipeDto?> RecipeAsync(Guid id, int? servings = null)
     {
@@ -71,6 +65,7 @@ public sealed class Api(HttpClient http)
         return await response.Content.ReadFromJsonAsync<RecipeDto>();
     }
 
+    /// <summary>Shown at once when going back to the list, so the browser finds its scroll position again.</summary>
     public FavoriteRecipesDto? LastFavorites { get; private set; }
 
     public async Task<FavoriteRecipesDto?> FavoritesAsync() =>
@@ -191,8 +186,9 @@ public sealed class Api(HttpClient http)
     public async Task<WeekPlanDto> WeekPlanAsync(WeekDto week) =>
         Keep((await http.GetFromJsonAsync<WeekPlanDto>(Url(week)))!);
 
-    public Task<WeekChange> SwapDishAsync(WeekDto week, Guid recipeId, Guid proposalId) =>
-        ChangeAsync($"{Url(week)}/dishes/{recipeId}/swap", new SwapDishDto(proposalId));
+    /// <summary>InsteadOf: the dish to give up if the week is full.</summary>
+    public Task<WeekChange> PlanDishAsync(WeekDto week, Guid recipeId, Guid? insteadOf = null) =>
+        ChangeAsync($"{Url(week)}/dishes/{recipeId}", new PlanDishDto(insteadOf));
 
     public Task<WeekChange> ChangeServingsAsync(WeekDto week, Guid recipeId, int servings) =>
         ChangeAsync($"{Url(week)}/dishes/{recipeId}/servings", new DishServingsDto(servings));
@@ -227,7 +223,6 @@ public sealed class Api(HttpClient http)
     /// <summary>A changed profile, setting or rating can change dishes; the lists are fetched again instead of shown stale.</summary>
     private void ForgetWeeks()
     {
-        LastWeekRecipes = null;
         LastFavorites = null;
         LastSearch = null;
         LastCategories = null;

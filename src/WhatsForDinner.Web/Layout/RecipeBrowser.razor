@@ -50,6 +50,7 @@
                 <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./" + Address(Category, Cuisine, Query))">
                     <RecipeSummary Recipe="recipe" />
                 </a>
+                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" />
             </li>
         }
     </ul>

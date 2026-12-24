@@ -95,7 +95,7 @@ public class HouseholdTests
     [InlineData(null, 0, true, RecipeBadge.New)]
     [InlineData(null, 1, true, null)]
     [InlineData(3, 1, false, null)]
-    [InlineData(4, 1, true, RecipeBadge.LikedLastTime)]
+    [InlineData(4, 0, true, null)]
     public void A_card_has_the_most_telling_badge(int? rating, int cooked, bool isNewInMenu, RecipeBadge? badge)
     {
         var record = new RecipeRecord(Guid.NewGuid(), Guid.NewGuid())

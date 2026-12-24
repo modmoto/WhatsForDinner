@@ -6,30 +6,6 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Recipes;
 
-/// <summary>Hidden: how many more the menu has that the diet profile does not allow.</summary>
-public sealed record WeekRecipes(IsoWeek Week, IReadOnlyList<Recipe> Recipes, int Hidden);
-
-/// <summary>The recipes of this week's menu the diet profile allows, in the menu's order and each once.</summary>
-public sealed class GetWeekRecipes(IWeekMenuRepository menus, IRecipeRepository recipes,
-    IIngredientRepository ingredients, GetHousehold households, IClock clock)
-{
-    public async Task<WeekRecipes> ExecuteAsync(Guid householdId, CancellationToken ct = default)
-    {
-        var week = IsoWeek.Of(clock.Now);
-        var entries = (await menus.FindAsync(week, ct))?.Entries ?? [];
-        // dishes not read yet have no recipe, and several can lead to the same one
-        Guid[] ids = [.. entries.Select(e => e.RecipeId).OfType<Guid>().Distinct()];
-        var found = (await recipes.ListAsync(ids, ct)).Where(r => r.IsVisibleTo(householdId)).ToDictionary(r => r.Id);
-        var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
-        var catalogue = await ingredients.LoadAsync(ct);
-        Recipe[] allowed =
-        [
-            .. ids.Where(found.ContainsKey).Select(id => found[id]).Where(r => profile.Allows(r.Content, catalogue)),
-        ];
-        return new WeekRecipes(week, allowed, found.Count - allowed.Length);
-    }
-}
-
 /// <summary>Hidden: how many more favorites the diet profile does not allow.</summary>
 public sealed record FavoriteRecipes(IReadOnlyList<Recipe> Recipes, int Hidden);
 

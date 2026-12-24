@@ -2,6 +2,7 @@
 @inject Api Api
 @inject IJSRuntime Js
 
+<RecipePlanner>
 <PageTitle>WhatsForDinner – @(_recipe?.Name ?? "Rezept")</PageTitle>
 
 @if (Back?.StartsWith("./") == true)
@@ -32,6 +33,7 @@ else
             {
                 <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
             }
+            <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" />
             <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
                             OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
         </header>
@@ -149,6 +151,7 @@ else
 {
     <p class="muted">Lädt …</p>
 }
+</RecipePlanner>
 
 @code {
     [Parameter] public Guid Id { get; set; }

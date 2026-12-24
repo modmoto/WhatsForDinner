@@ -13,16 +13,23 @@ public sealed class GetRecipeRecords(IRecipeRecordRepository records, IWeekPlanR
             await plans.ListBeforeAsync(householdId, IsoWeek.Of(clock.Now), int.MaxValue, ct));
 }
 
-/// <summary>The badge of any recipe for this household.</summary>
+/// <summary>What the card of a recipe shows of the household's experience: its rating or else a badge.</summary>
+public sealed record CardMark(int? Rating, RecipeBadge? Badge);
+
+/// <summary>The mark of any recipe for this household.</summary>
 public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepository menus, IClock clock)
 {
-    public async Task<Func<Guid, RecipeBadge?>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
+    public async Task<Func<Guid, CardMark>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
         var known = await records.ExecuteAsync(householdId, ct);
         var week = IsoWeek.Of(clock.Now);
         var fresh = (await menus.AllAsync(ct)).Where(m => m.Week.WeeksSince(week) >= 0)
             .SelectMany(m => m.Entries).Where(e => e.IsNew).Select(e => e.RecipeId).OfType<Guid>().ToHashSet();
-        return id => (known.GetValueOrDefault(id) ?? new RecipeRecord(householdId, id)).Badge(fresh.Contains(id));
+        return id =>
+        {
+            var record = known.GetValueOrDefault(id) ?? new RecipeRecord(householdId, id);
+            return new CardMark(record.Rating, record.Badge(fresh.Contains(id)));
+        };
     }
 }
 

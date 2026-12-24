@@ -127,6 +127,9 @@ public sealed class Stock
         return Math.Max(EnoughFor(weeks), RoundedUp(WithReserve(needed) ?? needed));
     }
 
+    /// <summary>What there is if the household says it has the item: a full pack, unless some of it was known to be there.</summary>
+    public decimal AtHome(IsoWeek now, decimal enough) => RestBefore(now) > 0 ? enough : Math.Max(enough, Pack ?? 0);
+
     /// <summary>
     /// What leaves the reserve when the dishes have taken their part. Without a usual pack the reserve is a part of the
     /// result itself. Null: there is neither a pack nor a count to tell what is little.

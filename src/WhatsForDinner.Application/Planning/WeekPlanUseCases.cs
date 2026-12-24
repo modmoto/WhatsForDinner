@@ -5,40 +5,43 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Planning;
 
-public sealed record DishView(Recipe Recipe, int Servings, bool IsSkipped);
+public sealed record DishView(Recipe Recipe, int Servings, bool IsSkipped, bool IsChosen);
 
-/// <summary>A proposal not picked, with the wishes of a mix it fulfils.</summary>
-public sealed record AlternativeView(Recipe Recipe, IReadOnlyList<DishWish> Wishes);
+/// <summary>With the wishes of a mix it fulfils.</summary>
+public sealed record ProposalView(Recipe Recipe, IReadOnlyList<DishWish> Wishes);
 
 /// <summary>
-/// Alternatives: the proposals not picked, none once the week is over. MissingDishes: how many fewer than the dishes
+/// Proposals: what to choose from, in an order that choosing does not change, none once the week is over. Hidden: how
+/// many dishes of the menu the diet profile does not allow. MissingDishes: how many fewer than the dishes
 /// per week could be planned, none once the week is over.
 /// </summary>
 public sealed record WeekPlanView(
     IsoWeek Week, bool IsOver, bool HasMenu, IReadOnlyList<DishView> Dishes,
-    IReadOnlyList<AlternativeView> Alternatives, IReadOnlyList<DishWish> Mix, bool HasOwnMix,
-    IReadOnlyList<DishWish> UnfilledWishes, int MissingDishes)
+    IReadOnlyList<ProposalView> Proposals, IReadOnlyList<DishWish> Mix, bool HasOwnMix,
+    IReadOnlyList<DishWish> UnfilledWishes, int MissingDishes, int Hidden)
 {
     public static readonly IReadOnlyList<int> ServingChoices = [.. Enumerable.Range(1, HouseholdSettings.MaxServings)];
 
     internal static WeekPlanView OfPast(WeekPlan plan, IEnumerable<Recipe> recipes, bool hasMenu) =>
         new(plan.Week, true, hasMenu, DishesOf(plan, VisibleTo(plan, recipes)), [], plan.Mix, plan.HasOwnMix,
-            plan.UnfilledWishes, 0);
+            plan.UnfilledWishes, 0, 0);
 
     internal static WeekPlanView Of(OpenPlan open)
     {
         var (plan, request) = (open.Plan, open.Request);
         var byId = VisibleTo(plan, request.Recipes);
-        var picked = plan.Dishes.Select(d => d.RecipeId).ToHashSet();
+        var menu = request.Menu?.Entries.Select(e => e.RecipeId).OfType<Guid>().ToHashSet() ?? [];
+        var hidden = byId.Values.Count(r => menu.Contains(r.Id)
+            && !request.Household.DietProfile.Allows(r.Content, request.Catalogue));
         var dishes = DishesOf(plan, byId);
         return new WeekPlanView(plan.Week, false, request.Menu is not null, dishes,
             [
-                .. plan.Proposals.Where(id => !picked.Contains(id) && byId.ContainsKey(id)).Select(id =>
-                    new AlternativeView(byId[id],
+                .. plan.Proposals.Where(byId.ContainsKey).Select(id =>
+                    new ProposalView(byId[id],
                         [.. Enum.GetValues<DishWish>().Where(w => w.IsMetBy(byId[id].Content, request.Catalogue))])),
             ],
             plan.Mix, plan.HasOwnMix, plan.UnfilledWishes,
-            Math.Max(request.Household.Settings.DishesPerWeek - dishes.Count, 0));
+            Math.Max(request.Household.Settings.DishesPerWeek - dishes.Count, 0), hidden);
     }
 
     private static Dictionary<Guid, Recipe> VisibleTo(WeekPlan plan, IEnumerable<Recipe> recipes) =>
@@ -47,7 +50,7 @@ public sealed record WeekPlanView(
     private static List<DishView> DishesOf(WeekPlan plan, Dictionary<Guid, Recipe> byId) =>
     [
         .. plan.Dishes.Where(d => byId.ContainsKey(d.RecipeId))
-            .Select(d => new DishView(byId[d.RecipeId], d.Servings, d.IsSkipped)),
+            .Select(d => new DishView(byId[d.RecipeId], d.Servings, d.IsSkipped, d.IsChosen)),
     ];
 }
 
@@ -72,15 +75,23 @@ public sealed class GetWeekPlan(
     }
 }
 
-public sealed class SwapDish(OpenWeekPlan open, IWeekPlanRepository plans)
+/// <summary>Plans any recipe the household can see, also one that was not proposed.</summary>
+public sealed class PlanDish(OpenWeekPlan open, IWeekPlanRepository plans, IRecipeRepository recipes)
 {
-    public async Task<WeekPlanView> ExecuteAsync(
-        Guid householdId, IsoWeek week, Guid recipeId, Guid proposalId, CancellationToken ct = default)
+    /// <summary>
+    /// InsteadOf: the dish to give up in a week whose dishes are all chosen. Null: there is no such recipe for this
+    /// household.
+    /// </summary>
+    public async Task<WeekPlanView?> ExecuteAsync(
+        Guid householdId, IsoWeek week, Guid recipeId, Guid? insteadOf, CancellationToken ct = default)
     {
+        if ((await recipes.FindAsync(recipeId, ct))?.Recipe is not { } recipe || !recipe.IsVisibleTo(householdId))
+            return null;
         var current = await open.ExecuteAsync(householdId, week, ct);
-        current.Plan.Swap(recipeId, proposalId);
+        current.Plan.Add(recipe, current.Request, insteadOf);
         await plans.SaveAsync(current.Plan, ct);
-        return WeekPlanView.Of(current);
+        // again: a recipe that was not proposed changes what the other dishes are computed from
+        return WeekPlanView.Of(await open.ExecuteAsync(householdId, week, ct));
     }
 }
 

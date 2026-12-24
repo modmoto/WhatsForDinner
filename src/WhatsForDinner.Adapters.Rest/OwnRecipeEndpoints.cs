@@ -14,8 +14,8 @@ internal static class OwnRecipeEndpoints
             RecipeFileLinks links, CancellationToken ct) =>
         {
             var all = await recipes.ListAsync(current.Id, ct);
-            var badge = await badges.ExecuteAsync(current.Id, ct);
-            return all.Select(r => RecipeEndpoints.ToCard(r, links, badge)).ToArray();
+            var mark = await badges.ExecuteAsync(current.Id, ct);
+            return all.Select(r => RecipeEndpoints.ToCard(r, links, mark)).ToArray();
         });
 
         own.MapGet("/{id:guid}", async (Guid id, CurrentHousehold current, OwnRecipes recipes, RecipeFileLinks links,

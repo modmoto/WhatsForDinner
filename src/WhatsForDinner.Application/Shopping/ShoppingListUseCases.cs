@@ -33,7 +33,7 @@ public sealed class GetShoppingList(
     }
 }
 
-/// <summary>A ticked staple of an open week also goes into the pantry: "bought" its pack, "have it" enough for the plan.</summary>
+/// <summary>A ticked staple of an open week also goes into the pantry: "bought" its pack, "have it" a full pack or enough for the plan.</summary>
 public sealed class TickShoppingItem(
     GetShoppingList get, IShoppingTickRepository ticks, IWeekPlanRepository plans, LoadPantry load,
     IPantryRepository pantry, IClock clock)
@@ -71,9 +71,10 @@ public sealed class TickShoppingItem(
         stock.Item.TakeBack(week);
         if (state is not null)
         {
+            var now = household.OpenWeeks[0];
             var value = state is TickState.Bought
                 ? stock.PacksFor(week)?.Value ?? 0
-                : stock.EnoughFor(household.OpenWeeks) - stock.RestBefore(household.OpenWeeks[0]);
+                : stock.AtHome(now, stock.EnoughFor(household.OpenWeeks)) - stock.RestBefore(now);
             stock.Item.Add(week, value, clock.Now);
         }
 

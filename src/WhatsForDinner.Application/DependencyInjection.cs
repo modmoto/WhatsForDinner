@@ -34,7 +34,6 @@ public static class DependencyInjection
         services.AddScoped<GetArchiveStatus>();
         services.AddScoped<GetUnknownIngredients>();
         services.AddScoped<GetIngredients>();
-        services.AddScoped<GetWeekRecipes>();
         services.AddScoped<GetRecipe>();
         services.AddSingleton<RecipeShelf>();
         services.AddScoped<SearchRecipes>();
@@ -46,7 +45,7 @@ public static class DependencyInjection
         services.AddScoped<OpenWeekPlan>();
         services.AddScoped<GetOpenWeeks>();
         services.AddScoped<GetWeekPlan>();
-        services.AddScoped<SwapDish>();
+        services.AddScoped<PlanDish>();
         services.AddScoped<ChangeDishServings>();
         services.AddScoped<SkipDish>();
         services.AddScoped<ChangeMixOfWeek>();

@@ -1,9 +1,9 @@
 {"id":"wasser","name":"Wasser","kind":"Plant","aisle":"NotBought","allergens":[],"aliases":["heißes Wasser*"]}
 {"id":"salz","name":"Salz","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"500 g","gramsPerMl":1.2}
 {"id":"pfeffer","name":"Pfeffer","aliases":["schwarzer Pfeffer"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5}
-{"id":"pflanzenoel","name":"Pflanzenöl","aliases":["Öl","Sonnenblumenöl","Rapsöl"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"1000 ml","gramsPerMl":0.92}
-{"id":"olivenoel","name":"Olivenöl","aliases":["Olivenöl extra vergine"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"500 ml","gramsPerMl":0.92}
-{"id":"weissweinessig","name":"Weißweinessig","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"500 ml","gramsPerMl":1}
+{"id":"pflanzenoel","name":"Pflanzenöl","aliases":["Öl","Sonnenblumenöl","Rapsöl"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"750 ml","gramsPerMl":0.92}
+{"id":"olivenoel","name":"Olivenöl","aliases":["Olivenöl extra vergine"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"750 ml","gramsPerMl":0.92}
+{"id":"weissweinessig","name":"Weißweinessig","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"750 ml","gramsPerMl":1}
 {"id":"sojasosse","name":"Sojasoße","aliases":["Sojasauce","Sojasoße, salzreduziert"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Gluten","Soy"],"staple":true,"pack":"150 ml","gramsPerMl":1.15}
 {"id":"rinderbruehe","name":"Rinderbrühe","kind":"Meat","aisle":"SaucesAndOils","allergens":["Celery"],"staple":true,"pack":"100 g","gramsPerMl":0.7}
 {"id":"zucker","name":"Zucker","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"1000 g","gramsPerMl":0.85}

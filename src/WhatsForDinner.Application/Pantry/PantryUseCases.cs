@@ -88,7 +88,8 @@ public sealed class TickRecipeIngredient(
         foreach (var ingredient in pantry.Catalogue.ToBuy(name)!)
         {
             var stock = pantry.StockOf(ingredient, ticked.Amount?.Converted.Unit ?? Unit.Gram);
-            if (isAtHome) stock.Item.Confirm(stock.EnoughFor(pantry.OpenWeeks, ticked.Amount), clock.Now);
+            if (isAtHome) stock.Item.Confirm(
+                stock.AtHome(pantry.OpenWeeks[0], stock.EnoughFor(pantry.OpenWeeks, ticked.Amount)), clock.Now);
             else stock.Item.MarkEmpty(ingredient, clock.Now);
             await items.KeepAsync(stock.Item, ct);
         }

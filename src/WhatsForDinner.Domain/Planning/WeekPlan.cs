@@ -13,7 +13,7 @@ public sealed record PlannedDish(Guid RecipeId, int Servings)
     public bool IsSkipped { get; init; }
 }
 
-/// <summary>What a household cooks in a week, and what it can swap from.</summary>
+/// <summary>What a household cooks in a week, and what it can choose from.</summary>
 public sealed class WeekPlan
 {
     private const DayOfWeek NextWeekOpens = DayOfWeek.Thursday;
@@ -109,13 +109,31 @@ public sealed class WeekPlan
         Refresh(request, earlier);
     }
 
-    /// <summary>The new dish takes the place and the servings of the old one.</summary>
-    public void Swap(Guid recipeId, Guid proposalId)
+    /// <summary>
+    /// Plans a dish the household chose. It takes the place of InsteadOf, else a removed dish, a free place or the last
+    /// dish only the app picked: the first ones fulfil the wishes.
+    /// </summary>
+    public void Add(Recipe recipe, ProposalRequest request, Guid? insteadOf = null)
     {
-        var dish = DishOf(recipeId);
-        if (!Proposals.Contains(proposalId) || Dishes.Any(d => d.RecipeId == proposalId))
-            throw new DomainException(DomainError.RecipeNotProposed);
-        Replace(dish, new PlannedDish(proposalId, dish.Servings) { IsChosen = true });
+        if (Dishes.FirstOrDefault(d => d.RecipeId == recipe.Id) is { } planned)
+        {
+            Replace(planned, planned with { IsChosen = true, IsSkipped = false });
+            return;
+        }
+
+        if (!request.Household.DietProfile.Allows(recipe.Content, request.Catalogue))
+            throw new DomainException(DomainError.RecipeNotAllowed);
+
+        var settings = request.Household.Settings;
+        var old = insteadOf is { } id ? DishOf(id) : Dishes.FirstOrDefault(d => d.IsSkipped);
+        if (old is null && Dishes.Count < settings.DishesPerWeek)
+        {
+            Dishes = [.. Dishes, new PlannedDish(recipe.Id, settings.DefaultServings) { IsChosen = true }];
+            return;
+        }
+
+        old ??= Dishes.LastOrDefault(d => !d.IsChosen) ?? throw new DomainException(DomainError.WeekFull);
+        Replace(old, new PlannedDish(recipe.Id, old.Servings) { IsChosen = true });
     }
 
     public void ChangeServings(Guid recipeId, int servings)
@@ -161,7 +179,7 @@ public sealed class WeekPlan
         var history = known.ToDictionary();
         foreach (var plan in earlier)
         {
-            // proposed as a dish: picked by the app at the start or by the household, not merely offered to swap to
+            // proposed as a dish: picked by the app at the start or by the household, not merely offered
             foreach (var id in plan.Proposals.Take(plan.Dishes.Count).Concat(plan.Dishes.Select(d => d.RecipeId)))
                 history[id] = history.GetValueOrDefault(id, RecipeHistory.None) with { LastProposed = plan.Week };
             foreach (var dish in plan.Dishes.Where(d => !d.IsSkipped))

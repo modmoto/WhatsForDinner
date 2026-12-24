@@ -190,7 +190,7 @@ public class WeekPlanTests
     }
 
     [Fact]
-    public void Dishes_to_swap_from_are_mixed_as_long_as_they_are_equally_good()
+    public void Dishes_to_choose_from_are_mixed_as_long_as_they_are_equally_good()
     {
         _household.Change(new HouseholdSettings(2, 2, null));
         InMenu("Pick 1", "Greek", history: new() { IsFavorite = true });
@@ -321,7 +321,7 @@ public class WeekPlanTests
     {
         for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
         var plan = Plan();
-        plan.Swap(plan.Dishes[1].RecipeId, plan.Proposals[4]);
+        plan.Add(_menu[4], Request(), plan.Dishes[1].RecipeId);
         plan.ChangeServings(plan.Dishes[1].RecipeId, 4);
         InMenu("Favorite", history: new() { IsFavorite = true });
 
@@ -339,7 +339,7 @@ public class WeekPlanTests
         InMenu("Rice 3");
         InMenu("Steak", Of("beef", 200));
         var plan = Plan();
-        plan.Swap(plan.Dishes[0].RecipeId, _menu[3].Id);
+        plan.Add(_menu[3], Request(), plan.Dishes[0].RecipeId);
         _household.Change(new DietProfile(Diet.Vegetarian, [], false, []));
 
         plan.Refresh(Request());
@@ -423,24 +423,76 @@ public class WeekPlanTests
         last.Skip(_menu[0].Id, true);
         Assert.False(plan.Refresh(Request(), [last]));
 
-        last.Swap(_menu[0].Id, _menu[1].Id);
+        last.Add(_menu[1], Request(), _menu[0].Id);
         Assert.True(plan.Refresh(Request(), [last]));
         Assert.Equal(["Soup"], Picked(plan));
     }
 
     [Fact]
-    public void Only_a_proposal_not_yet_picked_can_be_swapped_in()
+    public void A_dish_added_overwrites_what_only_the_app_picked_the_last_one_first()
+    {
+        for (var i = 1; i <= 7; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+
+        plan.Add(_menu[3], Request());
+        Assert.Equal(["Dish 1", "Dish 2", "Dish 4"], Picked(plan));
+        Assert.Equal([false, false, true], plan.Dishes.Select(d => d.IsChosen));
+
+        plan.Add(_menu[0], Request()); // already there: only chosen now
+        plan.Add(_menu[4], Request());
+        Assert.Equal(["Dish 1", "Dish 5", "Dish 4"], Picked(plan));
+
+        Assert.Equal(DomainError.WeekFull, Error(() => plan.Add(_menu[5], Request())));
+        plan.Add(_menu[5], Request(), _menu[4].Id);
+        Assert.Equal(["Dish 1", "Dish 6", "Dish 4"], Picked(plan));
+        Assert.Equal(DomainError.DishNotPlanned, Error(() => plan.Add(_menu[6], Request(), _menu[4].Id)));
+        Assert.Equal(DomainError.ServingsOutOfRange, Error(() => plan.ChangeServings(_menu[0].Id, 9)));
+    }
+
+    [Fact]
+    public void A_dish_added_fills_a_removed_or_missing_one_before_it_overwrites_another()
     {
         for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
         var plan = Plan();
+        plan.Skip(_menu[0].Id, true);
 
-        Assert.Equal(DomainError.RecipeNotProposed, Error(() => plan.Swap(_menu[0].Id, _menu[1].Id)));
-        Assert.Equal(DomainError.RecipeNotProposed, Error(() => plan.Swap(_menu[0].Id, Guid.NewGuid())));
-        Assert.Equal(DomainError.DishNotPlanned, Error(() => plan.Swap(_menu[3].Id, _menu[4].Id)));
-        Assert.Equal(DomainError.ServingsOutOfRange, Error(() => plan.ChangeServings(_menu[0].Id, 9)));
+        plan.Add(_menu[4], Request());
 
-        static DomainError Error(Action action) => Assert.Throws<DomainException>(action).Error;
+        Assert.Equal(["Dish 5", "Dish 2", "Dish 3"], Picked(plan));
+
+        var empty = WeekPlan.Create(new ProposalRequest(Week, _household, Catalogue, null, []));
+        empty.Add(_menu[0], Request());
+        Assert.Equal([new PlannedDish(_menu[0].Id, 2) { IsChosen = true }], empty.Dishes);
     }
+
+    [Fact]
+    public void Chosen_dishes_stay_even_if_they_would_not_be_proposed()
+    {
+        for (var i = 1; i <= 3; i++) InMenu($"Dish {i}");
+        Other("Dish 1");
+        Add(_others, new RecipeContent("Own without picture"), new HouseholdSource(_household.Id));
+        var plan = Plan();
+        plan.Add(_menu[0], Request());
+        plan.Add(_others[0], Request());
+        plan.Add(_others[1], Request());
+        InMenu("New on the menu");
+
+        Assert.True(plan.Refresh(Request()));
+
+        Assert.Equal([_menu[0].Id, _others[1].Id, _others[0].Id], plan.Dishes.Select(d => d.RecipeId));
+    }
+
+    [Fact]
+    public void What_the_household_does_not_eat_cannot_be_added()
+    {
+        InMenu("Rice");
+        InMenu("Steak", Of("beef", 200));
+        _household.Change(new DietProfile(Diet.Vegetarian, [], false, []));
+
+        Assert.Equal(DomainError.RecipeNotAllowed, Error(() => Plan().Add(_menu[1], Request())));
+    }
+
+    private static DomainError Error(Action action) => Assert.Throws<DomainException>(action).Error;
 
     [Theory]
     [InlineData("2026-12-23T22:59:00Z", new[] { 52 })] // Wednesday 23:59 in Berlin

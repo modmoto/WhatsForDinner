@@ -74,9 +74,6 @@ public sealed record UnknownIngredientsDto(int Names, IReadOnlyList<UnknownIngre
 /// <summary>MissingParts: what the catalogue lacks, only a part of the name for "A/B".</summary>
 public sealed record UnknownIngredientDto(string Name, IReadOnlyList<string> MissingParts, int Recipes);
 
-/// <summary>Hidden: how many more the menu has that the diet profile does not allow.</summary>
-public sealed record WeekRecipesDto(int Year, int Week, IReadOnlyList<RecipeCardDto> Recipes, int Hidden);
-
 /// <summary>
 /// One page of the results. Total: of all pages. Hidden: how many more the diet profile does not allow.
 /// </summary>
@@ -87,11 +84,12 @@ public sealed record CategoryDto(string Name, int Recipes);
 public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, IReadOnlyList<CategoryDto> Cuisines);
 
 /// <summary>
-/// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Badge: LikedLastTime, New,
-/// NeverCooked or null.
+/// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Rating: the household's
+/// stars or null. Badge: New, NeverCooked or null, always null with a rating.
 /// </summary>
 public sealed record RecipeCardDto(
-    Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null);
+    Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null,
+    int? Rating = null);
 
 /// <summary>Amount null: to taste. Unit: g, kg, ml, l, tbsp, tsp, piece, pack or sprig.</summary>
 public sealed record OwnIngredientDto(string Name, decimal? Amount, string? Unit);
@@ -152,22 +150,23 @@ public sealed record WeekDto(int Year, int Week);
 public sealed record BookletDto(IReadOnlyList<int> Weeks, string Url);
 
 /// <summary>
-/// Alternatives: what a dish can be swapped for, empty for a week that is over. HasOwnMix false: Mix is the general
+/// Proposals: what to choose from, planned dishes included, empty for a week that is over. HasOwnMix false: Mix is the general
 /// one of the household. UnfilledWishes: wishes of the mix no dish could be found for. MissingDishes: how many fewer
-/// than the dishes per week could be planned. ServingChoices: what a dish can be cooked for.
+/// than the dishes per week could be planned. Hidden: dishes of the menu the diet profile does not allow. ServingChoices: what a dish can be cooked for.
 /// </summary>
 public sealed record WeekPlanDto(
     int Year, int Week, bool IsOver, bool HasMenu, IReadOnlyList<PlannedDishDto> Dishes,
-    IReadOnlyList<AlternativeDto> Alternatives, IReadOnlyList<string> Mix, bool HasOwnMix,
-    IReadOnlyList<string> UnfilledWishes, int MissingDishes, IReadOnlyList<int> ServingChoices);
+    IReadOnlyList<ProposalDto> Proposals, IReadOnlyList<string> Mix, bool HasOwnMix,
+    IReadOnlyList<string> UnfilledWishes, int MissingDishes, int Hidden, IReadOnlyList<int> ServingChoices);
 
 /// <summary>Wishes: which wishes of a mix the recipe fulfils.</summary>
-public sealed record AlternativeDto(RecipeCardDto Recipe, IReadOnlyList<string> Wishes);
+public sealed record ProposalDto(RecipeCardDto Recipe, IReadOnlyList<string> Wishes);
 
-public sealed record PlannedDishDto(RecipeCardDto Recipe, int Servings, bool IsSkipped);
+/// <summary>IsChosen false: only picked by the app. IsSkipped: removed, its place is free for another dish.</summary>
+public sealed record PlannedDishDto(RecipeCardDto Recipe, int Servings, bool IsSkipped, bool IsChosen);
 
-/// <summary>The proposal that takes the place of a dish.</summary>
-public sealed record SwapDishDto(Guid RecipeId);
+/// <summary>InsteadOf: the dish to give up; needed if the answer without it is the error WeekFull.</summary>
+public sealed record PlanDishDto(Guid? InsteadOf);
 
 public sealed record DishServingsDto(int Servings);
 
