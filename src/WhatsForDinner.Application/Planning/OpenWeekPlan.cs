@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Planning;
@@ -11,7 +12,7 @@ public sealed record OpenPlan(WeekPlan Plan, ProposalRequest Request, IReadOnlyL
 
 /// <summary>Creates the plan of an open week when it is first opened, and brings it up to date afterwards.</summary>
 public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository menus, IRecipeRepository recipes,
-    IIngredientRepository ingredients, IRecipeRecordRepository records, GetHousehold households, IClock clock)
+    IIngredientRepository ingredients, IRecipeRecordRepository records, GetHousehold households, LoadPantry pantry, IClock clock)
 {
     // enough for the longest memory of the proposals, which is six weeks
     private const int EarlierPlans = 6;
@@ -50,6 +51,8 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
         {
             History = feedback.ToDictionary(r => r.RecipeId,
                 r => new RecipeHistory { Rating = r.Rating, IsFavorite = r.IsFavorite }),
+            AtHome = (await pantry.ExecuteAsync(householdId, ct)).Stocks.Where(s => s.RestBefore(week) > 0)
+                .Select(s => s.Ingredient.Id).ToHashSet(),
         };
 
         if (plan is null)

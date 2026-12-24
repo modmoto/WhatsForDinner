@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
@@ -30,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<GetIngredients>();
         services.AddScoped<GetWeekRecipes>();
         services.AddScoped<GetRecipe>();
+        services.AddScoped<LoadPantry>();
         services.AddScoped<OpenWeekPlan>();
         services.AddScoped<GetOpenWeeks>();
         services.AddScoped<GetWeekPlan>();

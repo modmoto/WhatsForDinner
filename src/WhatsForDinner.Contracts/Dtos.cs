@@ -121,7 +121,7 @@ public sealed record SkippedDto(bool IsSkipped);
 public sealed record WeekMixDto(IReadOnlyList<string>? Mix);
 
 /// <summary>
-/// Items and Staples (probably at home) are in the order one walks through the shop. Text: German, for copying, one
+/// Items (also empty staples) and Staples (probably at home) are in the order one walks through the shop. Text: German, for copying, one
 /// line per item that is still open, the staples at the end under a heading; empty if nothing is open.
 /// </summary>
 public sealed record ShoppingListDto(
@@ -132,9 +132,11 @@ public sealed record ShoppingListDto(
 /// Aisle: a value of the domain's Aisle; null: unknown ingredient, named as in the recipe. Amounts: stand side by side
 /// if their units do not convert, none if only used to taste. IsUsedToTaste: at least one dish gives no amount. Tick:
 /// Bought, HaveIt or null for open; it opens again by itself when the week needs more than at the time of ticking.
+/// IsStockUp: a staple that is empty at home, Amounts are packs to buy. IsLow: there may not be enough of the staple.
 /// </summary>
 public sealed record ShoppingItemDto(
-    string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick);
+    string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick,
+    bool IsStockUp = false, bool IsLow = false);
 
 /// <summary>
 /// For the Apple note. NewText: the lines it has not got yet, empty if none. HasSent: it got something of this week.

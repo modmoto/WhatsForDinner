@@ -1,4 +1,5 @@
 using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Domain.Shopping;
 
@@ -17,6 +18,8 @@ public class ShoppingListTests
         Buy("hello-cajun", "Hello Cajun", Aisle.Spices, substitute: "cajun"),
         Buy("hello-fuego", "Hello Fuego", Aisle.Spices, substitute: "cajun"),
         Buy("wasser", "Wasser", Aisle.NotBought),
+        new Ingredient("milch", "Milch")
+            { Kind = IngredientKind.OtherAnimal, Aisle = Aisle.Dairy, GramsPerMilliliter = 1 },
     ]);
 
     [Fact]
@@ -104,9 +107,35 @@ public class ShoppingListTests
     public void Takes_off_what_is_at_home(double value, string unit, string? expected)
     {
         var list = ShoppingList.For([Need("Reis", 100, "g")], Catalogue,
-            new Dictionary<string, IReadOnlyList<Amount>> { ["reis"] = [new((decimal)value, Unit.Of(unit))] }, None);
+            new Dictionary<string, WeekStock> { ["reis"] = Stock("Reis", value, unit) }, None);
 
         Assert.Equal(expected, list.Items.Select(Text).SingleOrDefault());
+    }
+
+    [Fact]
+    public void Takes_what_is_at_home_off_only_once_for_two_units()
+    {
+        var list = ShoppingList.For([Need("Milch", 100, "ml"), Need("Milch", 100, "g")], Catalogue,
+            new Dictionary<string, WeekStock> { ["milch"] = Stock("Milch", 150, "g") }, None);
+
+        Assert.Equal(["Milch 50 g"], list.Items.Select(Text));
+    }
+
+    [Fact]
+    public void A_staple_of_the_pantry_is_only_listed_if_it_is_low_or_empty()
+    {
+        var plenty = Stock("Öl", 100, "ml");
+        var pack = new Amount(500, Unit.Milliliter);
+
+        Assert.Empty(With(plenty).Items);
+        Assert.Equal((true, "Öl 1 tbsp"), (Only(plenty with { IsLow = true }).IsLow, Text(Only(plenty with { IsLow = true }))));
+        var empty = With(plenty with { Rest = 0, IsEmpty = true, Pack = pack });
+        Assert.Equal("Öl 500 ml", Text(Assert.Single(empty.ToOrder)));
+        Assert.Empty(With(plenty with { IsLow = true }).ToOrder);
+
+        static ShoppingItem Only(WeekStock stock) => Assert.Single(With(stock).Items);
+        static ShoppingList With(WeekStock stock) => ShoppingList.For([Need("Öl", 1, "tbsp")], Catalogue,
+            new Dictionary<string, WeekStock> { ["oel"] = stock }, None);
     }
 
     [Theory]
@@ -124,7 +153,7 @@ public class ShoppingListTests
         var key = before.Items[0].Key;
 
         var after = ShoppingList.For([Need(name, needed, neededUnit)], Catalogue,
-            new Dictionary<string, IReadOnlyList<Amount>>(),
+            NothingAtHome,
             new Dictionary<string, Tick> { [key] = before.TickFor(key, TickState.Bought) });
 
         Assert.Equal(holds ? TickState.Bought : null, after.Items[0].Tick);
@@ -136,6 +165,7 @@ public class ShoppingListTests
             Assert.Throws<DomainException>(() => List().TickFor("reis", TickState.HaveIt)).Error);
 
     private static readonly Dictionary<string, Tick> None = [];
+    private static readonly Dictionary<string, WeekStock> NothingAtHome = [];
 
     private static string Amounts(params (string, double, string)[] needed) =>
         Text(Assert.Single(List(needed).Items)).Split(' ', 2)[1];
@@ -145,7 +175,10 @@ public class ShoppingListTests
 
     private static ShoppingList List(params (string Name, double Value, string Unit)[] needed) => ShoppingList.For(
         needed.Select(n => Need(n.Name, n.Value, n.Unit)), Catalogue,
-        new Dictionary<string, IReadOnlyList<Amount>>(), None);
+        NothingAtHome, None);
+
+    private static WeekStock Stock(string name, double value, string unit) => new(
+        Assert.Single(Catalogue.ToBuy(name)!), Unit.Of(unit), (decimal)value, IsEmpty: false, IsLow: false, Pack: null);
 
     private static ScaledIngredient Need(string name, double value, string unit) =>
         new(name, value == 0 ? null : new Amount((decimal)value, Unit.Of(unit)));

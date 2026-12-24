@@ -36,6 +36,21 @@ public class NoteLinesTests
     }
 
     [Fact]
+    public void Packs_of_an_empty_staple_are_a_line_of_their_own_and_only_once()
+    {
+        var oil = Item("oil", new Amount(500, Unit.Milliliter)) with { IsStaple = true, IsStockUp = true };
+        var spoons = new Amount(3, Unit.Tablespoon);
+
+        var line = Assert.Single(new ShoppingList([oil]).NotInNote(Sent([spoons])));
+
+        Assert.False(line.IsMore);
+        Assert.Equal(oil.Amounts, line.Item.Amounts);
+        Assert.Empty(new ShoppingList([oil]).NotInNote(Sent(ShoppingList.HeldByNote([spoons], oil.Amounts))));
+
+        static Dictionary<string, IReadOnlyList<Amount>> Sent(IReadOnlyList<Amount> amounts) => new() { ["oil"] = amounts };
+    }
+
+    [Fact]
     public void The_note_holds_the_most_it_ever_got_per_unit()
     {
         var held = ShoppingList.HeldByNote(

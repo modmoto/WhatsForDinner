@@ -42,8 +42,8 @@ internal static class ShoppingEndpoints
 
     private static ShoppingListDto ToDto(ShoppingListView view, BasketForm? basket)
     {
-        ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsStaple).Select(ToDto)];
-        ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsStaple).Select(ToDto)];
+        ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsProbablyAtHome).Select(ToDto)];
+        ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsProbablyAtHome).Select(ToDto)];
         return new ShoppingListDto(view.Week.Year, view.Week.Week, view.IsOver, items, staples,
             ShoppingText.For(items, staples), ToNote(view, [.. items, .. staples]),
             basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value));
@@ -53,15 +53,16 @@ internal static class ShoppingEndpoints
     {
         var lines = view.NotInNote;
         var text = ShoppingText.For(
-            lines.Where(l => !l.Item.IsStaple).Select(l => ToDto(l.Item)),
-            lines.Where(l => l.Item.IsStaple).Select(l => ToDto(l.Item)),
+            lines.Where(l => !l.Item.IsProbablyAtHome).Select(l => ToDto(l.Item)),
+            lines.Where(l => l.Item.IsProbablyAtHome).Select(l => ToDto(l.Item)),
             lines.Where(l => l.IsMore).Select(l => l.Item.Key).ToHashSet());
         return new NoteDto(text, view.Sent.Count > 0,
             [.. all.Where(i => i.Tick is null).Select(i => new NoteLineDto(i.Key, i.Amounts))]);
     }
 
     private static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),
-        [.. item.Amounts.Select(a => new AmountDto(a.Value, a.Unit.Code))], item.IsUsedToTaste, item.Tick?.ToString());
+        [.. item.Amounts.Select(a => new AmountDto(a.Value, a.Unit.Code))], item.IsUsedToTaste, item.Tick?.ToString(),
+        item.IsStockUp, item.IsLow);
 }
 
 /// <summary>

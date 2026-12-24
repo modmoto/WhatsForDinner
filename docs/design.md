@@ -92,8 +92,9 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - "Oregano/Minze" is split into two ingredients. HelloFresh spice mixes get a substitute from the shop.
 - An unknown ingredient, also "A/B" with one unknown part, is listed at the end under the name of the recipe.
 - Water never appears. Staples such as salt, pepper and oil are listed separately (UI: "Hast du wahrscheinlich").
+- What the pantry covers is left out. An empty staple is listed with the amount of its pack.
 - An item can be ticked as "bought" or "have it". It opens again when the week needs more of it than at the time of
-  ticking; a ticked staple stays ticked.
+  ticking; a ticked staple stays ticked until it is marked as empty.
 - The text for copying has one line per open item, the open staples last under a heading.
 - With an item ticked as "bought", every dish of that week counts as chosen: a new menu or other settings of the
   proposals do not swap it any more. A dish the household may no longer eat is still replaced.
@@ -226,6 +227,13 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 94 | All dishes of the week in which something was counted use it, also those cooked before | The app does not know the day of a dish; rather ask too early |
 | 95 | "Still there" without an amount sets the estimate to what the planned dishes take plus a quarter of the pack | The question comes back with the next use, not at once |
 | 96 | "2 pieces" or "2 packs" of a staple are two usual packs | That is how one counts bottles at home |
+| 97 | What the pantry covers is not on the list. A staple the household called empty stands in its aisle as "Vorratskauf" with the amount of its pack, also for REWE (narrows 77); one that may not be enough stays under "Hast du wahrscheinlich" with "Noch genug da?" | Only what the household said leads to a purchase, an estimate only to a question |
+| 98 | A staple ticked as "bought" adds its pack, several if the week needs more; "have it" adds enough for the planned dishes (95). Taking the tick back takes it out again | The pantry fills itself while shopping |
+| 99 | A ticked staple stays ticked unless it is marked as empty afterwards | Then it has to be bought again |
+| 100 | Other ingredients ticked as "bought" do not go into the pantry | They are bought for the dishes of the week and used up with them |
+| 101 | This week's dishes take from the pantry before next week's | Two lists must not count on the same rest |
+| 102 | The list of a week that is over leaves out the pantry | What was there then is not known any more |
+| 103 | The pantry only decides between equally good dishes when a plan is computed; a change of it does not compute a plan again | The page does not change on reload |
 
 ## Plan
 

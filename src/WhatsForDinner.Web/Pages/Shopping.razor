@@ -254,7 +254,11 @@ else if (!_failed)
         @<li class="@(item.Tick is null ? "" : "done")" @key="item.Key">
             <span class="item-text">
                 <strong>@item.Name</strong>
-                <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))</span>
+                <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))@(item.IsStockUp ? " · Vorratskauf" : "")</span>
+                @if (item.IsLow)
+                {
+                    <span class="muted">Noch genug da?</span>
+                }
             </span>
             <span class="item-ticks">
                 @TickButton(item, "Bought", "Gekauft")

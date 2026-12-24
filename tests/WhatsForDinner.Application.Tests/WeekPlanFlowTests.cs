@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
@@ -26,7 +27,8 @@ public class WeekPlanFlowTests
     private GetHousehold Household => new(_households);
 
     private OpenWeekPlan Open => new(
-        _plans, _menus, _recipes, new InMemoryIngredientRepository(), _records, Household, _clock);
+        _plans, _menus, _recipes, new InMemoryIngredientRepository(), _records, Household,
+        new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock), _clock);
 
     private GetRecipeRecords Records => new(_records, _plans, _clock);
 

@@ -16,6 +16,7 @@ using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Domain.Shopping;
@@ -55,6 +56,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IShoppingTickRepository, Ticks>()
             .AddSingleton<ISentNoteLineRepository, SentLines>()
             .AddSingleton<IRecipeRecordRepository, Records>()
+            .AddSingleton<IPantryRepository, PantryItems>()
             .AddRewe()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
@@ -246,7 +248,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
 
         public Task<IReadOnlyList<WeekPlan>> ListBeforeAsync(
             Guid householdId, IsoWeek week, int count, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<WeekPlan>>([]);
+            Task.FromResult<IReadOnlyList<WeekPlan>>([.. _plans.Values.Where(p => week.WeeksSince(p.Week) > 0)]);
 
         public Task SaveAsync(WeekPlan plan, CancellationToken ct = default)
         {
@@ -261,6 +263,26 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             Task.FromResult<IReadOnlyList<RecipeRecord>>([]);
 
         public Task SaveAsync(RecipeRecord record, CancellationToken ct = default) => throw new NotSupportedException();
+    }
+
+    private sealed class PantryItems : IPantryRepository
+    {
+        private readonly Dictionary<string, PantryItem> _items = [];
+
+        public Task<IReadOnlyList<PantryItem>> ListAsync(Guid householdId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PantryItem>>([.. _items.Values]);
+
+        public Task SaveAsync(PantryItem item, CancellationToken ct = default)
+        {
+            _items[item.IngredientId] = item;
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveAsync(Guid householdId, string ingredientId, CancellationToken ct = default)
+        {
+            _items.Remove(ingredientId);
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class Ticks : IShoppingTickRepository

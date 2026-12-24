@@ -35,9 +35,12 @@ public sealed record Proposals(
             [.. picked.Select(c => c.Recipe)], [.. others.Select(c => c.Recipe)], wishes.Unfilled);
     }
 
-    /// <summary>Ids of all recipes that may be proposed, in no particular order.</summary>
+    /// <summary>
+    /// Ids of all recipes that may be proposed, in no particular order. The pantry has no say in which one of the same
+    /// name it is.
+    /// </summary>
     internal static IEnumerable<Guid> SuitableFor(ProposalRequest request) =>
-        CandidatesOf(request).Select(c => c.Recipe.Id);
+        CandidatesOf(request with { AtHome = new HashSet<string>() }).Select(c => c.Recipe.Id);
 
     /// <summary>Best first; what is equally good keeps the order of the menu.</summary>
     private static List<Candidate> CandidatesOf(ProposalRequest request)

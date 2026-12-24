@@ -1,5 +1,7 @@
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Domain.Shopping;
 
@@ -14,25 +16,27 @@ public sealed record ShoppingListView(
 
 /// <summary>Calculated from the plan each time; only the ticks and what went to the note are stored.</summary>
 public sealed class GetShoppingList(
-    GetWeekPlan plans, IIngredientRepository ingredients, IShoppingTickRepository ticks,
-    ISentNoteLineRepository sent)
+    GetWeekPlan plans, LoadPantry pantry, IShoppingTickRepository ticks, ISentNoteLineRepository sent)
 {
-    // until there is a pantry
-    private static readonly Dictionary<string, IReadOnlyList<Amount>> NothingAtHome = [];
-
     /// <summary>Null: a week that is over and was never planned.</summary>
     public async Task<ShoppingListView?> ExecuteAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
     {
         if (await plans.ExecuteAsync(householdId, week, ct) is not { } plan) return null;
         var needed = plan.Dishes.Where(d => !d.IsSkipped).SelectMany(d => d.Recipe.IngredientsFor(d.Servings));
-        return new ShoppingListView(week, plan.IsOver, ShoppingList.For(needed, await ingredients.LoadAsync(ct),
-            NothingAtHome, await ticks.ListAsync(householdId, week, ct)),
+        // after the plan: opening a week can create it
+        var household = await pantry.ExecuteAsync(householdId, ct);
+        // what was at home before a week that is over is not known any more
+        var atHome = plan.IsOver ? [] : household.Stocks.ToDictionary(s => s.Ingredient.Id, s => s.Before(week));
+        return new ShoppingListView(week, plan.IsOver, ShoppingList.For(needed, household.Catalogue, atHome,
+            await ticks.ListAsync(householdId, week, ct)),
             await sent.ListAsync(householdId, week, ct));
     }
 }
 
+/// <summary>A ticked staple of an open week also goes into the pantry: "bought" its pack, "have it" enough for the plan.</summary>
 public sealed class TickShoppingItem(
-    GetShoppingList get, IShoppingTickRepository ticks, IWeekPlanRepository plans)
+    GetShoppingList get, IShoppingTickRepository ticks, IWeekPlanRepository plans, LoadPantry load,
+    IPantryRepository pantry, IClock clock)
 {
     /// <summary>State null: open again. Returns null for a week that is over and was never planned.</summary>
     public async Task<ShoppingListView?> ExecuteAsync(
@@ -51,7 +55,29 @@ public sealed class TickShoppingItem(
             await ticks.RemoveAsync(householdId, week, key, ct);
         }
 
-        return view with { List = view.List.With(key, state) };
+        if (!view.IsOver) await PutIntoPantryAsync(householdId, week, key, state, ct);
+        return await get.ExecuteAsync(householdId, week, ct);
+    }
+
+    private async Task PutIntoPantryAsync(
+        Guid householdId, IsoWeek week, string key, TickState? state, CancellationToken ct)
+    {
+        var household = await load.ExecuteAsync(householdId, ct);
+        if (household.Catalogue.Find(key) is not { IsStaple: true } staple) return;
+        var isNew = household.Find(key) is null;
+        if (isNew && state is null) return;
+
+        var stock = household.StockOf(staple, Unit.Gram);
+        stock.Item.TakeBack(week);
+        if (state is not null)
+        {
+            var value = state is TickState.Bought
+                ? stock.PacksFor(week)?.Value ?? 0
+                : stock.EnoughFor(household.OpenWeeks) - stock.RestBefore(household.OpenWeeks[0]);
+            stock.Item.Add(week, value, clock.Now);
+        }
+
+        await pantry.KeepAsync(stock.Item, ct);
     }
 }
 

@@ -18,6 +18,7 @@ internal sealed class ShoppingTickDoc
     public string Key { get; set; } = "";
     public TickState State { get; set; }
     public List<TickedAmountDoc> Amounts { get; set; } = [];
+    public bool IsStockUp { get; set; }
 }
 
 internal sealed class TickedAmountDoc
@@ -37,7 +38,7 @@ internal sealed class ShoppingTickRepository(MongoContext context) : IShoppingTi
         var docs = await context.ShoppingTicks
             .Find(d => d.HouseholdId == householdId && d.Year == year && d.Week == number).ToListAsync(ct);
         return docs.ToDictionary(d => d.Key,
-            d => new Tick(d.State, [.. d.Amounts.Select(a => new Amount(a.Value, Unit.Of(a.Unit)))]));
+            d => new Tick(d.State, [.. d.Amounts.Select(a => new Amount(a.Value, Unit.Of(a.Unit)))], d.IsStockUp));
     }
 
     public Task SaveAsync(Guid householdId, IsoWeek week, string key, Tick tick, CancellationToken ct = default)
@@ -51,6 +52,7 @@ internal sealed class ShoppingTickRepository(MongoContext context) : IShoppingTi
             Key = key,
             State = tick.State,
             Amounts = [.. tick.Amounts.Select(a => new TickedAmountDoc { Value = a.Value, Unit = a.Unit.Code })],
+            IsStockUp = tick.IsStockUp,
         };
         return context.ShoppingTicks.ReplaceOneAsync(
             d => d.Id == doc.Id, doc, new ReplaceOptions { IsUpsert = true }, ct);

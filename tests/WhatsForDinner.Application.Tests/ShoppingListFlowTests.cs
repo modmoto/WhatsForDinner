@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Shopping;
@@ -18,21 +19,24 @@ public class ShoppingListFlowTests
     private readonly InMemoryWeekPlanRepository _plans = new();
     private readonly InMemoryShoppingTickRepository _ticks = new();
     private readonly InMemorySentNoteLineRepository _sent = new();
+    private readonly InMemoryPantryRepository _pantry = new();
     private readonly Clock _clock = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private OpenWeekPlan Open => new(
         _plans, _menus, _recipes, new InMemoryIngredientRepository(), new InMemoryRecipeRecordRepository(),
-        new GetHousehold(_households), _clock);
+        new GetHousehold(_households), Load, _clock);
+
+    private LoadPantry Load => new(_pantry, _plans, _recipes, new InMemoryIngredientRepository(), _clock);
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 
-    private GetShoppingList Get => new(Plan, new InMemoryIngredientRepository(), _ticks, _sent);
+    private GetShoppingList Get => new(Plan, Load, _ticks, _sent);
 
     private MarkSentToNote Send => new(Get, _sent, _plans);
 
-    private TickShoppingItem Tick => new(Get, _ticks, _plans);
+    private TickShoppingItem Tick => new(Get, _ticks, _plans, Load, _pantry, _clock);
 
     [Fact]
     public async Task Follows_the_servings_and_leaves_out_skipped_dishes()

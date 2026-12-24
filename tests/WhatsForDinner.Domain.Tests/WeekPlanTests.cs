@@ -295,6 +295,18 @@ public class WeekPlanTests
     }
 
     [Fact]
+    public void What_comes_into_the_pantry_does_not_change_a_plan()
+    {
+        for (var i = 1; i <= 4; i++) InMenu($"Dish {i}");
+        InMenu("Same name", Of("rice", 1));
+        Other("Same name");
+        Add(_others, Content("Same name", Of("saffron", 1)));
+        var plan = Plan();
+
+        Assert.False(plan.Refresh(Request() with { AtHome = new HashSet<string> { "saffron" } }));
+    }
+
+    [Fact]
     public void A_plan_without_a_menu_is_filled_when_the_menu_arrives()
     {
         var plan = WeekPlan.Create(new ProposalRequest(Week, _household, Catalogue, null, []));
