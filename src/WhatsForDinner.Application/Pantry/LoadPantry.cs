@@ -5,23 +5,6 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Pantry;
 
-/// <summary>
-/// The pantry of a household with what its dishes used and will use. OpenWeeks: those that can be planned, this one
-/// first. Stocks: one per item.
-/// </summary>
-public sealed record HouseholdPantry(
-    Guid HouseholdId, IReadOnlyList<IsoWeek> OpenWeeks, IngredientCatalogue Catalogue, IReadOnlyList<Stock> Stocks,
-    IReadOnlyList<DishNeed> Needs)
-{
-    public Stock? Find(string ingredientId) => Stocks.FirstOrDefault(s => s.Ingredient.Id == ingredientId);
-
-    /// <summary>For an ingredient not in the pantry yet it is one nothing is known about.</summary>
-    public Stock StockOf(Ingredient ingredient, Unit unit) =>
-        Find(ingredient.Id) ?? StockOf(PantryItem.New(HouseholdId, ingredient, unit), ingredient);
-
-    public Stock StockOf(PantryItem item, Ingredient ingredient) => new(item, ingredient, Needs);
-}
-
 /// <summary>Weeks nobody has opened yet have no plan, so they need nothing.</summary>
 public sealed class LoadPantry(IPantryRepository pantry, IWeekPlanRepository plans, IRecipeRepository recipes,
     IIngredientRepository ingredients, IClock clock)

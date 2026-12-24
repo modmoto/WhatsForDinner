@@ -32,6 +32,9 @@ public static class DependencyInjection
         services.AddScoped<GetWeekRecipes>();
         services.AddScoped<GetRecipe>();
         services.AddScoped<LoadPantry>();
+        services.AddScoped<GetPantry>();
+        services.AddScoped<ChangePantry>();
+        services.AddScoped<TickRecipeIngredient>();
         services.AddScoped<OpenWeekPlan>();
         services.AddScoped<GetOpenWeeks>();
         services.AddScoped<GetWeekPlan>();

@@ -78,6 +78,13 @@ fieldset .check { padding: 0 var(--pad); }
 .item-ticks { display: flex; flex: none; gap: .4rem; }
 .item-ticks button { padding: 0 .6rem; font-size: .85rem; }
 
+.pantry-actions { margin: .3rem 0 0; }
+.pantry-actions button { flex: 1; min-width: 0; padding: 0 .4rem; font-size: .9rem; }
+.tile.form { margin-top: .5rem; padding: var(--pad); }
+.tile.form .row { margin-top: .5rem; }
+.ingredient span:first-child { flex: 1; }
+.ingredient button { flex: none; padding: 0 .7rem; font-size: .85rem; }
+
 .actions { margin-top: .5rem; }
 .actions button { flex: 1; }
 .no-share [data-share-text] { display: none; }

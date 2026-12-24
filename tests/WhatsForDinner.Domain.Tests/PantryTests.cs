@@ -110,6 +110,21 @@ public class PantryTests
     }
 
     [Fact]
+    public void Without_a_pack_the_last_count_tells_what_is_little()
+    {
+        DishNeed[] needs = [Needs(W52, Rice, 100, "g")];
+        var item = Has(Rice, 100, "g");
+        Assert.True(new Stock(item, Rice, needs).IsLowIn(W53));
+
+        item.Confirm(new Stock(item, Rice, needs).EnoughFor([W52, W53]), Now);
+        Assert.Equal(160, item.Counted!.Value);
+        Assert.False(new Stock(item, Rice, needs).IsLowIn(W53)); // 40 g
+
+        item.Confirm(new Stock(item, Rice, []).EnoughFor([W53]), Now.AddDays(7));
+        Assert.False(item.IsEmpty);
+    }
+
+    [Fact]
     public void Confirming_never_takes_anything_away()
     {
         var stock = new Stock(Has(Oil, 480, "ml"), Oil, []);
@@ -165,7 +180,7 @@ public class PantryTests
     {
         var item = Has(Oil, 500, "ml");
         item.Add(W52, 500, Now);
-        item.MarkEmpty(Now);
+        item.MarkEmpty(Oil, Now);
         var stock = new Stock(item, Oil, [Needs(W52, Oil, 600, "ml")]);
 
         Assert.True(item.IsEmpty);
@@ -175,6 +190,48 @@ public class PantryTests
 
         item.Add(W52, 500, Now);
         Assert.False(item.IsEmpty);
+    }
+
+    [Theory]
+    [InlineData(432.1, "ml", true, 430, "ml")]
+    [InlineData(432.1, "ml", false, 432.1, "ml")]
+    [InlineData(9760, "g", true, 9.8, "kg")]
+    [InlineData(1250, "g", false, 1.25, "kg")]
+    [InlineData(27.6, "g", true, 28, "g")]
+    [InlineData(1.6, "piece", true, 1.5, "piece")]
+    [InlineData(0.4, "g", true, 0, "g")]
+    public void Shows_an_estimate_only_as_exact_as_it_is(
+        double value, string unit, bool isEstimate, double shown, string shownUnit)
+    {
+        var stock = new Stock(PantryItem.New(Guid.NewGuid(), Rice, Unit.Of(unit)), Rice, []);
+
+        Assert.Equal(shown == 0 ? null : Of(shown, shownUnit), stock.Readable(Of(value, unit).Value, isEstimate));
+    }
+
+    [Fact]
+    public void Using_an_item_up_as_planned_raises_no_question()
+    {
+        var item = Has(Rice, 100, "g");
+        var planned = Needs(W52, Rice, 100, "g");
+
+        Assert.Equal(PantryState.Enough, new Stock(item, Rice, [planned]).StateIn([W52, W53]));
+        Assert.Equal(PantryState.Low, new Stock(item, Rice, [planned, Needs(W53, Rice, 1, "g")]).StateIn([W52, W53]));
+        Assert.Equal(PantryState.Low, new Stock(item, Rice, [planned]).StateIn([W53]));
+    }
+
+    [Fact]
+    public void Only_what_is_known_and_bought_can_be_ticked_off_in_a_recipe()
+    {
+        var water = Buy("water", Aisle.NotBought, null, null);
+        var catalogue = new IngredientCatalogue([Oil, Rice, water]);
+        var pantry = new HouseholdPantry(Guid.NewGuid(), [W52], catalogue, [new Stock(Has(Oil, 1, "l"), Oil, [])], []);
+
+        Assert.Equal([true, true, false, false, null, null, null, null], new ScaledIngredient[]
+        {
+            new("Oil", new(1, Unit.Tablespoon)), new("Oil", null), new("Rice", new(1, Unit.Gram)),
+            new("Oil/Rice", new(1, Unit.Gram)), new("Rice", null), new("Water", new(1, Unit.Liter)),
+            new("Moon", new(1, Unit.Gram)), new("Oil/Moon", new(1, Unit.Gram)),
+        }.Select(pantry.HasSome));
     }
 
     [Fact]
@@ -199,7 +256,7 @@ public class PantryTests
     private static DishNeed Needs(IsoWeek week, Ingredient ingredient, double value, string unit) =>
         new(week, ingredient, Of(value, unit));
 
-    private static Amount Of(double value, string unit) => new((decimal)value, Unit.Of(unit));
+    private static Amount Of(double value, string unit) => new(Math.Round((decimal)value, 4), Unit.Of(unit));
 
     private static Ingredient Buy(string id, Aisle aisle, Amount? pack, decimal? density) => new(id, id)
     {

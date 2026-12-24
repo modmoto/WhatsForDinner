@@ -21,4 +21,7 @@ public sealed record Amount
         : Unit == Unit.Liter ? new(Value * 1000, Unit.Milliliter)
         : Unit == Unit.Kilogram ? new(Value * 1000, Unit.Gram)
         : this;
+
+    /// <summary>The generated one would print Converted for ever.</summary>
+    public override string ToString() => $"{Value} {Unit}";
 }

@@ -164,6 +164,57 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, (await _http.PostAsync($"{url}/basket-sent", null, Ct)).StatusCode);
     }
 
+    [Fact]
+    public async Task What_is_in_the_pantry_is_not_on_the_list_and_an_empty_staple_is_to_be_bought()
+    {
+        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
+        var url = $"api/weeks/{week.Year}/{week.Week}/shopping-list";
+
+        var salt = Assert.Single((await PantryAsync("salz", new AmountDto(1, "pack"))).Items);
+        Assert.Equal(("Salz", new AmountDto(500, "g"), false, "Enough"), (salt.Name, salt.Rest, salt.IsEstimate, salt.State));
+        Assert.Empty((await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct))!.Staples);
+
+        Assert.Equal("Empty", Assert.Single((await PantryAsync("salz/empty")).Items).State);
+        var list = await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct);
+        Assert.Empty(list!.Staples);
+        Assert.True(list.Items.Single(i => i.Key == "salz").IsStockUp);
+        Assert.Contains("500 g Salz", list.Basket!.Value);
+
+        await TickAsync(url, "salz", "Bought");
+        Assert.Equal("Low", Assert.Single((await PantryAsync("karotte", new AmountDto(1, "piece"))).Items, i => i.Name == "Karotte").State);
+        Assert.Equal("Enough", Assert.Single((await PantryAsync("karotte/confirmed")).Items, i => i.Name == "Karotte").State);
+
+        var response = await _http.DeleteAsync("api/pantry/karotte", Ct);
+        Assert.Equal(["Salz"], (await response.Content.ReadFromJsonAsync<PantryDto>(Ct))!.Items.Select(i => i.Name));
+    }
+
+    [Fact]
+    public async Task Ingredients_can_be_ticked_off_in_a_recipe()
+    {
+        var response = await _http.PutAsJsonAsync($"api/recipes/{Curry.Id}/at-home", new TickIngredientDto("Karotte", 2, true), Ct);
+
+        Assert.Equal([false, null, true], (await response.Content.ReadFromJsonAsync<IngredientsAtHomeDto>(Ct))!.IsAtHome);
+        var recipe = await _http.GetFromJsonAsync<RecipeDto>($"api/recipes/{Curry.Id}", Ct);
+        Assert.Equal([false, null, true], recipe!.Ingredients.Select(i => i.IsAtHome));
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.PutAsJsonAsync(
+            $"api/recipes/{Guid.NewGuid()}/at-home", new TickIngredientDto("Karotte", 2, true), Ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("mondkraut", 1, "g", "IngredientUnknown")]
+    [InlineData("wasser", 1, "l", "NotForPantry")]
+    [InlineData("salz", 0, "g", "AmountNotPositive")]
+    [InlineData("salz", 1, " ", "UnitMissing")]
+    [InlineData("salz", 1, "Bund", "UnitDoesNotFit")]
+    [InlineData("salz", 1e20, "piece", "AmountTooLarge")]
+    public async Task Refuses_what_cannot_be_in_the_pantry(string id, double value, string unit, string code)
+    {
+        var response = await _http.PutAsJsonAsync($"api/pantry/{id}", new AmountDto((decimal)value, unit), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<ErrorDto>(Ct))!.Code);
+    }
+
     [Theory]
     [InlineData("reis", "Bought", "ItemNotOnList")]
     [InlineData("karotte", "bought", "TickUnknown")]
@@ -188,11 +239,19 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     [InlineData("api/weeks")]
     [InlineData("api/weeks/2026/52/shopping-list")]
     [InlineData("api/weeks/2026/52")]
+    [InlineData("api/pantry")]
     public async Task Needs_the_premium_role(string url)
     {
         _http.DefaultRequestHeaders.Remove("role");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync(url, Ct)).StatusCode);
+    }
+
+    private async Task<PantryDto> PantryAsync(string path, AmountDto? amount = null)
+    {
+        var response = await _http.PutAsJsonAsync($"api/pantry/{path}", amount, Ct);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<PantryDto>(Ct))!;
     }
 
     private async Task<ShoppingListDto> TickAsync(string url, string key, string? tick)
@@ -337,7 +396,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     private sealed class OneRecipe : IRecipeRepository
     {
         public Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) =>
-            Task.FromResult<SyncedRecipe?>(null);
+            Task.FromResult(id == Curry.Id ? new SyncedRecipe(Curry, null, []) : null);
 
         public Task<IReadOnlyList<Recipe>> ListAsync(
             IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>

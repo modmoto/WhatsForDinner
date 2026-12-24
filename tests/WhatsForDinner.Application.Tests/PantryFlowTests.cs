@@ -2,7 +2,9 @@ using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Application.Shopping;
+using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
@@ -135,6 +137,82 @@ public class PantryFlowTests
         Assert.NotEqual("Dish 1", Assert.Single(plan!.Dishes).Recipe.Content.Name);
     }
 
+    [Fact]
+    public async Task The_pantry_says_what_is_left_what_is_planned_and_what_to_ask()
+    {
+        var id = await EnterAsync();
+        await Plan.ExecuteAsync(id, This, Ct);
+        await Change.CountAsync(id, "oil", new Amount(1.5m, Unit.Liter), Ct);
+        await Change.CountAsync(id, "mint", new Amount(15, Unit.Gram), Ct);
+
+        var (mint, oil) = await EntriesAsync(id);
+        Assert.Equal((new Amount(15, Unit.Gram), false, PantryState.Low), (mint.Rest!, mint.IsEstimate, mint.State));
+        Assert.Equal((new Amount(1.5m, Unit.Liter), false, PantryState.Enough), (oil.Rest!, oil.IsEstimate, oil.State));
+        Assert.Equal(new Amount(20, Unit.Milliliter), oil.Planned);
+
+        await Change.ConfirmAsync(id, "mint", Ct);
+        _clock.Now = _clock.Now.AddDays(7);
+
+        (mint, oil) = await EntriesAsync(id);
+        Assert.Equal((new Amount(8, Unit.Gram), true), (mint.Rest!, mint.IsEstimate)); // confirmed as 32, took 24
+        Assert.Equal((new Amount(1.5m, Unit.Liter), true, null), (oil.Rest!, oil.IsEstimate, oil.Planned));
+    }
+
+    [Fact]
+    public async Task Only_a_staple_is_remembered_as_empty()
+    {
+        var id = await EnterAsync();
+        await HasAsync(id, "oil", 500);
+        await HasAsync(id, "mint", 15, "g");
+
+        await Change.MarkEmptyAsync(id, "oil", Ct);
+        await Change.MarkEmptyAsync(id, "mint", Ct);
+        var oil = Assert.Single(await new GetPantry(Load).ExecuteAsync(id, Ct));
+        Assert.Equal(("oil", null, PantryState.Empty), (oil.Ingredient.Id, oil.Rest, oil.State));
+
+        await Change.RemoveAsync(id, "oil", Ct);
+        Assert.Empty(await new GetPantry(Load).ExecuteAsync(id, Ct));
+    }
+
+    [Fact]
+    public async Task Refuses_what_is_not_in_the_catalogue_or_the_pantry()
+    {
+        var id = await EnterAsync();
+
+        Assert.Equal(DomainError.IngredientUnknown, (await Assert.ThrowsAsync<DomainException>(
+            () => Change.CountAsync(id, "moon", new Amount(1, Unit.Gram), Ct))).Error);
+        Assert.Equal(DomainError.NotInPantry, (await Assert.ThrowsAsync<DomainException>(
+            () => Change.ConfirmAsync(id, "oil", Ct))).Error);
+    }
+
+    [Fact]
+    public async Task Ticking_off_in_a_recipe_puts_as_much_into_the_pantry_as_the_dish_needs()
+    {
+        var id = await EnterAsync();
+        var recipe = (await Plan.ExecuteAsync(id, This, Ct))!.Alternatives[0].Recipe.Id; // not planned
+        var tick = new TickRecipeIngredient(Load, _pantry, _recipes, _clock);
+
+        Assert.Equal([true, false], await tick.ExecuteAsync(id, recipe, "Mint", 4, true, Ct));
+        Assert.Equal([true, true], await tick.ExecuteAsync(id, recipe, "Oil", 4, true, Ct));
+
+        var (mint, oil) = await EntriesAsync(id);
+        Assert.Equal((new Amount(40, Unit.Gram), new Amount(170, Unit.Milliliter)), (mint.Rest!, oil.Rest!));
+        var view = await new GetRecipe(_recipes, Load, new GetHousehold(_households)).ExecuteAsync(id, recipe, ct: Ct);
+        Assert.Equal([true, true], view!.Ingredients.Select(i => i.IsAtHome));
+
+        Assert.Equal([false, true], await tick.ExecuteAsync(id, recipe, "Mint", 4, false, Ct));
+        Assert.Equal(DomainError.IngredientUnknown, (await Assert.ThrowsAsync<DomainException>(
+            () => tick.ExecuteAsync(id, recipe, "Moon", 4, true, Ct))).Error);
+        Assert.Null(await tick.ExecuteAsync(id, Guid.NewGuid(), "Mint", 4, true, Ct));
+    }
+
+    private ChangePantry Change => new(Load, _pantry, _clock);
+
+    private async Task<(PantryEntry Mint, PantryEntry Oil)> EntriesAsync(Guid id) =>
+        await new GetPantry(Load).ExecuteAsync(id, Ct) is [var mint, var oil]
+            ? (mint, oil)
+            : throw new InvalidOperationException();
+
     private static readonly IEqualityComparer<ShoppingItem?> Same =
         EqualityComparer<ShoppingItem?>.Create((a, b) => a!.Amounts.SequenceEqual(b!.Amounts)
             && a with { Amounts = [] } == b with { Amounts = [] });
@@ -151,7 +229,7 @@ public class PantryFlowTests
         var ingredient = (await Ingredients.LoadAsync(Ct)).Find(ingredientId)!;
         var item = PantryItem.New(id, ingredient, Unit.Of(unit));
         if (value is { } v) item.Count(new Amount(v, Unit.Of(unit)), ingredient, _clock.Now);
-        else item.MarkEmpty(_clock.Now);
+        else item.MarkEmpty(ingredient, _clock.Now);
         await _pantry.SaveAsync(item, Ct);
     }
 

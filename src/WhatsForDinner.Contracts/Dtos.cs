@@ -30,8 +30,27 @@ public sealed record InvitationDto(string Code, DateTimeOffset ExpiresAt);
 
 public sealed record JoinInvitationDto(string Code);
 
-/// <summary>An ingredient to choose; Aliases are other names to find it by.</summary>
-public sealed record IngredientChoiceDto(string Id, string Name, IReadOnlyList<string> Aliases);
+/// <summary>
+/// An ingredient to choose; Aliases are other names to find it by. Pack: content of a usual pack, null if not known.
+/// IsBought false: it does not belong in a pantry, such as water.
+/// </summary>
+public sealed record IngredientChoiceDto(
+    string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true);
+
+public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
+
+/// <summary>
+/// Rest: null if nothing is left. IsEstimate: calculated from the dishes since the household counted it. State: Enough,
+/// Low (ask whether there is enough) or Empty. Planned: what the dishes of the open weeks need, null for none.
+/// </summary>
+public sealed record PantryItemDto(
+    string IngredientId, string Name, AmountDto? Rest, bool IsEstimate, string State, AmountDto? Planned);
+
+/// <summary>Name: as the recipe has it. Servings: how many the dish is cooked for.</summary>
+public sealed record TickIngredientDto(string Name, int Servings, bool IsAtHome);
+
+/// <summary>In the order of the recipe's ingredients, see <see cref="IngredientDto"/>.</summary>
+public sealed record IngredientsAtHomeDto(IReadOnlyList<bool?> IsAtHome);
 
 /// <summary>Latest null: never run.</summary>
 public sealed record SyncStatusDto(SyncRunDto? Latest);
@@ -86,8 +105,10 @@ public sealed record AllergensDto(
     IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces, bool FromSource,
     bool Incomplete);
 
-/// <summary>One amount per serving choice; null: to taste.</summary>
-public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts);
+/// <summary>
+/// One amount per serving choice; null: to taste. IsAtHome: some of it is in the pantry; null: it cannot be ticked off.
+/// </summary>
+public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts, bool? IsAtHome = null);
 
 public sealed record AmountDto(decimal Value, string Unit);
 

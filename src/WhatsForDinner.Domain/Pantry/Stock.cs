@@ -11,6 +11,17 @@ public sealed record DishNeed(IsoWeek Week, Ingredient Ingredient, Amount? Amoun
         needed.SelectMany(n => (catalogue.ToBuy(n.Name) ?? []).Select(i => new DishNeed(week, i, n.Amount)));
 }
 
+public enum PantryState
+{
+    Enough,
+
+    /// <summary>Ask whether there is enough.</summary>
+    Low,
+
+    /// <summary>The household said so.</summary>
+    Empty,
+}
+
 /// <summary>
 /// What is left of an ingredient at home before the dishes of a week. IsLow: ask whether there is enough. Pack: what to
 /// buy when it is empty.
@@ -40,7 +51,7 @@ public sealed class Stock
         _needed =
         [
             .. needs.Where(n => n.Ingredient.Id == ingredient.Id).GroupBy(n => n.Week)
-                .Select(w => (w.Key, w.Sum(ValueOf))),
+                .Select(w => (w.Key, w.Sum(n => ValueOf(n.Amount)))),
         ];
     }
 
@@ -67,6 +78,27 @@ public sealed class Stock
     public bool IsLowIn(IsoWeek week) => !Item.IsEmpty && !Item.IsUnknown
         && (RestBefore(week) < NeededIn(week) || (WasUsedBefore(week) && RestBefore(week) < Reserve));
 
+    /// <summary>The first week is now. Of later weeks only those with a dish that needs the item count.</summary>
+    public PantryState StateIn(IReadOnlyList<IsoWeek> weeks) =>
+        Item.IsEmpty ? PantryState.Empty
+        : weeks.Where((w, i) => i == 0 || NeededIn(w) > 0).Any(IsLowIn) ? PantryState.Low
+        : PantryState.Enough;
+
+    /// <summary>False: exactly what the household counted.</summary>
+    public bool IsEstimateIn(IsoWeek week) =>
+        Item.Additions.Count > 0 || Item.Counted is { IsGuess: true } || WasUsedBefore(week);
+
+    /// <summary>A value of this item to be read: from 1000 on in kg or l, an estimate not more exact than it is.</summary>
+    public Amount? Readable(decimal value, bool isEstimate)
+    {
+        var isWeight = Item.Unit == Unit.Gram || Item.Unit == Unit.Milliliter;
+        var step = !isWeight ? 0.5m : value >= 1000 ? 100 : value >= 100 ? 10 : 1;
+        var rounded = isEstimate ? Math.Round(value / step, MidpointRounding.AwayFromZero) * step : value;
+        if (rounded <= 0) return null;
+        if (!isWeight || rounded < 1000) return new(rounded, Item.Unit);
+        return new(rounded / 1000, Item.Unit == Unit.Gram ? Unit.Kilogram : Unit.Liter);
+    }
+
     public WeekStock Before(IsoWeek week) => new(
         Ingredient, Item.Unit, RestBefore(week), Item.IsEmpty, IsLowIn(week), PacksFor(week));
 
@@ -81,12 +113,29 @@ public sealed class Stock
     /// </summary>
     public decimal EnoughFor(IReadOnlyList<IsoWeek> weeks)
     {
-        var (needed, rest) = (weeks.Sum(NeededIn), RestBefore(weeks[0]));
-        if (Reserve > 0) return Math.Max(rest, RoundedUp(needed * TakenPerNeeded + Reserve));
+        var needed = weeks.Sum(NeededIn);
         // nothing known but the recipes: exactly what they say, so that the list asks for nothing more
         var last = weeks.LastOrDefault(w => NeededIn(w) > 0);
-        return Math.Max(rest, RoundedUp(needed + (needed - NeededIn(last)) * (TakenPerNeeded - 1)));
+        var enough = WithReserve(needed) ?? needed + (needed - NeededIn(last)) * (TakenPerNeeded - 1);
+        return Math.Max(RestBefore(weeks[0]), RoundedUp(enough));
     }
+
+    /// <summary>The same if a dish needs this much that may not be planned. Amount null: to taste.</summary>
+    public decimal EnoughFor(IReadOnlyList<IsoWeek> weeks, Amount? amount)
+    {
+        var needed = ValueOf(amount);
+        return Math.Max(EnoughFor(weeks), RoundedUp(WithReserve(needed) ?? needed));
+    }
+
+    /// <summary>
+    /// What leaves the reserve when the dishes have taken their part. Without a usual pack the reserve is a part of the
+    /// result itself. Null: there is neither a pack nor a count to tell what is little.
+    /// </summary>
+    private decimal? WithReserve(decimal needed) =>
+        Pack is { } pack ? needed * TakenPerNeeded + pack * LowPart
+        : Item.Counted is { Value: > 0 } counted
+            ? Math.Max(needed * TakenPerNeeded / (1 - LowPart), counted.Value * LowPart)
+            : null;
 
     private decimal? Pack => Ingredient.Pack is { } pack ? Ingredient.In(Item.Unit, pack) : null;
 
@@ -101,7 +150,7 @@ public sealed class Stock
             .Where(w => w.WeeksSince(since) >= 0 && week.WeeksSince(w) > 0)
             .OrderBy(w => w.WeeksSince(since));
 
-    private decimal ValueOf(DishNeed need) => need.Amount is { } amount ? Ingredient.In(Item.Unit, amount) ?? 0
+    private decimal ValueOf(Amount? needed) => needed is { } amount ? Ingredient.In(Item.Unit, amount) ?? 0
         : Ingredient.IsStaple ? Ingredient.In(Item.Unit, ToTaste) ?? 0
         : 0;
 

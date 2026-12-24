@@ -14,7 +14,7 @@ public static class AmountTexts
     public static string Of(IEnumerable<AmountDto> amounts) => string.Join(" + ", amounts.Select(Of));
 
     /// <summary>A unit we do not know already has the source's German name.</summary>
-    private static string Unit(string code, bool several) => code switch
+    public static string Unit(string code, bool several = false) => code switch
     {
         "tbsp" => "EL",
         "tsp" => "TL",

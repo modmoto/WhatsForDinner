@@ -82,6 +82,36 @@ public sealed class Api(HttpClient http)
     public Task<Saved<RecipeFeedbackDto>> MarkFavoriteAsync(Guid id, bool isFavorite) =>
         PutAsync<FavoriteDto, RecipeFeedbackDto>($"api/recipes/{id}/favorite", new FavoriteDto(isFavorite));
 
+    public async Task<IngredientsAtHomeDto?> TickIngredientAsync(Guid recipeId, TickIngredientDto tick)
+    {
+        using var response = await http.PutAsJsonAsync($"api/recipes/{recipeId}/at-home", tick);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<IngredientsAtHomeDto>();
+    }
+
+    public async Task<PantryDto> PantryAsync() => (await http.GetFromJsonAsync<PantryDto>("api/pantry"))!;
+
+    public Task<Saved<PantryDto>> CountInPantryAsync(string ingredientId, AmountDto amount) =>
+        ChangedPantryAsync(http.PutAsJsonAsync($"api/pantry/{ingredientId}", amount));
+
+    public Task<Saved<PantryDto>> ConfirmInPantryAsync(string ingredientId) =>
+        ChangedPantryAsync(http.PutAsync($"api/pantry/{ingredientId}/confirmed", null));
+
+    public Task<Saved<PantryDto>> MarkEmptyInPantryAsync(string ingredientId) =>
+        ChangedPantryAsync(http.PutAsync($"api/pantry/{ingredientId}/empty", null));
+
+    public Task<Saved<PantryDto>> RemoveFromPantryAsync(string ingredientId) =>
+        ChangedPantryAsync(http.DeleteAsync($"api/pantry/{ingredientId}"));
+
+    private static async Task<Saved<PantryDto>> ChangedPantryAsync(Task<HttpResponseMessage> request)
+    {
+        using var response = await request;
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<PantryDto>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new Saved<PantryDto>(await response.Content.ReadFromJsonAsync<PantryDto>(), null);
+    }
+
     private readonly Dictionary<WeekDto, WeekPlanDto> _plans = [];
 
     /// <summary>Kept like the recipe list, to show the week at once when going back to it.</summary>

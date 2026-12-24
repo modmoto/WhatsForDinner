@@ -72,7 +72,7 @@ else
         <ul class="list">
             @foreach (var ingredient in recipe.Ingredients)
             {
-                <li>
+                <li class="ingredient">
                     <span>@ingredient.Name</span>
                     @if (ingredient.Amounts[_choice] is { } amount)
                     {
@@ -82,9 +82,20 @@ else
                     {
                         <span class="amount muted">@RecipeTexts.ToTaste</span>
                     }
+                    @if (ingredient.IsAtHome is { } isAtHome)
+                    {
+                        <button type="button" class="@(isAtHome ? "" : "secondary")" disabled="@_ticking"
+                                aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
+                                @onclick="@(() => TickAsync(ingredient, !isAtHome))">Hab ich</button>
+                    }
                 </li>
             }
         </ul>
+        @if (_tickFailed)
+        {
+            <p class="error" role="alert">Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.</p>
+        }
+        <p class="muted">„Hab ich“ legt so viel in den Vorrat, wie das Gericht braucht.</p>
     }
 
     @if (recipe.Steps.Count > 0)
@@ -132,6 +143,8 @@ else
     private int _choice;
     private bool _missing;
     private bool _failed;
+    private bool _ticking;
+    private bool _tickFailed;
 
     protected override Task OnParametersSetAsync() => LoadAsync();
 
@@ -145,6 +158,24 @@ else
             if (_recipe is not null) _choice = _recipe.ServingChoices.ToList().IndexOf(_recipe.Servings);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private async Task TickAsync(IngredientDto ingredient, bool isAtHome)
+    {
+        if (_ticking || _recipe is not { } recipe) return;
+        (_ticking, _tickFailed) = (true, false);
+        try
+        {
+            var tick = new TickIngredientDto(ingredient.Name, recipe.ServingChoices[_choice], isAtHome);
+            // another recipe may have been opened meanwhile
+            if (await Api.TickIngredientAsync(recipe.Id, tick) is { } ticked && _recipe == recipe)
+                _recipe = recipe with
+                {
+                    Ingredients = [.. recipe.Ingredients.Zip(ticked.IsAtHome, (i, has) => i with { IsAtHome = has })],
+                };
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _tickFailed = true; }
+        finally { _ticking = false; }
     }
 
     private static string Names(IReadOnlyList<string> allergens) =>

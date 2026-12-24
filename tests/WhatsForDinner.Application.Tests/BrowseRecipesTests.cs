@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Domain.Households;
@@ -12,6 +13,9 @@ public class BrowseRecipesTests
     private readonly InMemoryRecipeRepository _recipes = new();
     private readonly InMemoryWeekMenuRepository _menus = new();
     private readonly InMemoryHouseholdRepository _households = new();
+
+    private LoadPantry Load => new(new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), _recipes,
+        new InMemoryIngredientRepository(), new Clock());
 
     [Fact]
     public async Task Lists_this_weeks_recipes_in_menu_order_each_once()
@@ -54,7 +58,7 @@ public class BrowseRecipesTests
         await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, ct: Ct);
         var soup = await StoredAsync("Moon soup");
 
-        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), get).ExecuteAsync(household.Id, soup.Id, ct: Ct);
+        var view = await new GetRecipe(_recipes, Load, get).ExecuteAsync(household.Id, soup.Id, ct: Ct);
 
         Assert.Equal(6, view!.Servings);
         Assert.Equal([2, 3, 4, 6], view.ServingChoices);
@@ -69,7 +73,7 @@ public class BrowseRecipesTests
         var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         var soup = await StoredAsync("Moon soup");
 
-        var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), new GetHousehold(_households))
+        var view = await new GetRecipe(_recipes, Load, new GetHousehold(_households))
             .ExecuteAsync(household.Id, soup.Id, wanted, Ct);
 
         Assert.Equal(servings, view!.Servings);
@@ -80,8 +84,7 @@ public class BrowseRecipesTests
     {
         var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         var secret = await StoredAsync("Secret stew", new HouseholdSource(Guid.NewGuid()));
-        var get = new GetRecipe(_recipes, new InMemoryIngredientRepository(),
-            new GetHousehold(_households));
+        var get = new GetRecipe(_recipes, Load, new GetHousehold(_households));
 
         Assert.Null(await get.ExecuteAsync(household.Id, secret.Id, ct: Ct));
         Assert.Null(await get.ExecuteAsync(household.Id, Guid.NewGuid(), ct: Ct));

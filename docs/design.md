@@ -234,6 +234,12 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 101 | This week's dishes take from the pantry before next week's | Two lists must not count on the same rest |
 | 102 | The list of a week that is over leaves out the pantry | What was there then is not known any more |
 | 103 | The pantry only decides between equally good dishes when a plan is computed; a change of it does not compute a plan again | The page does not change on reload |
+| 104 | "Hab ich" on a recipe says there is enough for this dish and the planned ones, with the reserve of 95 if there is a usual pack or a count. For any ingredient, not only staples | Nobody weighs the rice to tick it off |
+| 105 | Only a staple is remembered as empty; anything else marked as empty leaves the pantry. "Entfernen" forgets an empty staple | An empty staple is a reason to buy it, an empty pack of mince is not |
+| 106 | Without a usual pack, a quarter of the last count is little | There is nothing else to compare with |
+| 107 | A later week raises the question "Noch genug da?" only if one of its dishes needs the item | What is used up as planned needs no question |
+| 108 | Estimates are shown rounded with "ca.", counted amounts as entered | They must not look more exact than they are |
+| 109 | The pantry takes g, kg, ml, l, pieces and packs, no spoons | That is what one reads off at home |
 
 ## Plan
 
@@ -378,6 +384,10 @@ Technical:
   source for the menu's version.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
 - `gramsPerMl` and the usual packs in the catalogue are general knowledge, not measured.
+- The pantry's guesses (20 % more than the recipe, a quarter pack, half a teaspoon for "to taste") were not checked over
+  real weeks. All three are constants in `Stock`.
+- Leftovers of bought ingredients that are not staples (half a pack of rice) enter the pantry only by hand or from a
+  recipe (100).
 - Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb.
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.

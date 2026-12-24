@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Households;
@@ -43,6 +44,13 @@ internal static class RecipeEndpoints
         recipes.MapPut("/{id:guid}/favorite", async (Guid id, FavoriteDto body, CurrentHousehold current,
                 GiveFeedback feedback, CancellationToken ct) =>
             Result(await feedback.MarkFavoriteAsync(current.Id, id, body.IsFavorite, ct)));
+
+        // the name in the body: it can hold slashes
+        recipes.MapPut("/{id:guid}/at-home", async (Guid id, TickIngredientDto body, CurrentHousehold current,
+                TickRecipeIngredient tick, CancellationToken ct) =>
+            await tick.ExecuteAsync(current.Id, id, body.Name, body.Servings, body.IsAtHome, ct) is { } atHome
+                ? Results.Ok(new IngredientsAtHomeDto(atHome))
+                : Results.NotFound());
     }
 
     public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Guid, RecipeBadge?> badge)
@@ -72,7 +80,7 @@ internal static class RecipeEndpoints
             view.Servings, view.ServingChoices,
             [
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,
-                    [.. i.Amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))])),
+                    [.. i.Amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))], i.IsAtHome)),
             ],
             [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record));
     }

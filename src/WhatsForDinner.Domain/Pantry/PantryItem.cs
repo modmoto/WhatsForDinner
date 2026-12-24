@@ -15,6 +15,10 @@ public sealed record PantryAddition(IsoWeek List, IsoWeek Week, decimal Value);
 /// </summary>
 public sealed class PantryItem
 {
+    /// <summary>What a household can count in.</summary>
+    public static readonly IReadOnlyList<Unit> Units =
+        [Unit.Gram, Unit.Kilogram, Unit.Milliliter, Unit.Liter, Unit.Piece, Unit.Pack];
+
     /// <summary>In g, ml or whatever else is counted; more is a typing mistake.</summary>
     public const decimal MaxAmount = 100_000;
 
@@ -72,7 +76,9 @@ public sealed class PantryItem
     /// <summary>There is still this much or more; the household did not measure it.</summary>
     public void Confirm(decimal enough, DateTimeOffset now) => Set(new PantryCount(enough, now, IsGuess: true));
 
-    public void MarkEmpty(DateTimeOffset now) => Set(new PantryCount(0, now));
+    /// <summary>A staple is remembered as empty, so that it is bought again; anything else is forgotten.</summary>
+    public void MarkEmpty(Ingredient ingredient, DateTimeOffset now) =>
+        Set(ingredient.IsStaple ? new PantryCount(0, now) : null);
 
     /// <summary>Replaces what a tick on the same list added before.</summary>
     public void Add(IsoWeek list, decimal value, DateTimeOffset now)
@@ -84,7 +90,7 @@ public sealed class PantryItem
     /// <summary>Does nothing if it was counted after that.</summary>
     public void TakeBack(IsoWeek list) => Additions = [.. Additions.Where(a => a.List != list)];
 
-    private void Set(PantryCount count) => (Counted, Additions) = (count, []);
+    private void Set(PantryCount? count) => (Counted, Additions) = (count, []);
 
     private static Amount InUnitOfPack(Amount amount, Ingredient ingredient)
     {
