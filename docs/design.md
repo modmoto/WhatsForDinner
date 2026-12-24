@@ -16,7 +16,7 @@ picks, the app turns the picks into a shopping list.
 - One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
 **Reminders**
-- Push message to a device that switched them on (profile): from Thursday, every evening, until someone of the household
+- Push message to a device that switched them on (offered on the week page, later in the profile): from Thursday, every evening, until someone of the household
   has looked at the next week.
 
 **Recipes**
@@ -301,6 +301,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 152 | Wishes (gear) and the PDF (download) of the week are icon buttons at the top right that open a menu (replaces the button of 136). The week has no button "Gerichte auswählen" any more: the way there is "Rezepte" in the navigation or a free place | The dishes should come first, not three rows of controls |
 | 153 | An icon button on "Rezepte" switches all its lists between the grid and one recipe at a time; the device remembers it. One at a time, arrows in the picture, a swipe or the arrow keys turn the page like in a book. The next three recipes are already in the document with their pictures, "Alle" loads more before the end | Looking through recipes one by one is how a household picks; loading must not show while turning |
 | 154 | "Rezepte" has one row of lists: this week, next week, all, favourites, own. Wishes of a week, categories and cuisines are in the menu of a filter button at the top right, which counts what is chosen (changes the "Woche" tab of 139 and 140) | Three rows of controls pushed the recipes off the screen |
+| 155 | The week page offers to turn reminders on until the device has them or the offer is declined; the system dialog opens with the tap on its button | iOS shows the dialog only after a tap; nobody has to find the profile |
 
 ## Plan
 

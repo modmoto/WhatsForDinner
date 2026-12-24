@@ -1,8 +1,25 @@
-@* Turns the reminders for this device on and off. *@
+@* Turns the reminders for this device on and off; as a prompt it only offers to turn them on. *@
 @inject Api Api
 @inject IJSRuntime Js
+@inject Preferences Store
 
-@if (_key is not null)
+@if (Prompt)
+{
+    @if (_key is not null && _supported && !_on && !_dismissed)
+    {
+        <section class="panel">
+            <h2>Erinnerungen</h2>
+            <p>Soll die App dir Bescheid sagen, wenn du die Rezepte der nächsten Woche aussuchen kannst?</p>
+            @if (_error is not null)
+            {
+                <p class="error" role="alert">@_error</p>
+            }
+            <button type="button" class="wide-button" disabled="@_busy" @onclick="ToggleAsync">Einschalten</button>
+            <button type="button" class="secondary wide-button" disabled="@_busy" @onclick="DismissAsync">Nicht jetzt</button>
+        </section>
+    }
+}
+else if (_key is not null)
 {
     <section class="panel">
         <h2>Erinnerungen</h2>
@@ -35,6 +52,11 @@
 }
 
 @code {
+    private const string Dismissed = "remindersDismissed";
+
+    [Parameter] public bool Prompt { get; set; }
+
+    private bool _dismissed;
     private string? _key;
     private bool _supported;
     private bool _on;
@@ -45,6 +67,7 @@
     {
         try
         {
+            if (Prompt && (_dismissed = await Store.GetAsync(Dismissed))) return;
             _key = (await Api.PushKeyAsync()).PublicKey;
             if (_key is null) return;
             _supported = await Js.InvokeAsync<bool>("app.push.supported");
@@ -54,6 +77,12 @@
             _on = true;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JSException) { /* stays off */ }
+    }
+
+    private async Task DismissAsync()
+    {
+        _dismissed = true;
+        await Store.SetAsync(Dismissed, true);
     }
 
     private async Task ToggleAsync()
