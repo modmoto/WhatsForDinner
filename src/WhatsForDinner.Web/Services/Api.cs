@@ -71,6 +71,17 @@ public sealed class Api(HttpClient http)
         return await response.Content.ReadFromJsonAsync<RecipeDto>();
     }
 
+    public FavoriteRecipesDto? LastFavorites { get; private set; }
+
+    public async Task<FavoriteRecipesDto?> FavoritesAsync() =>
+        LastFavorites = await http.GetFromJsonAsync<FavoriteRecipesDto>("api/recipes/favorites");
+
+    public Task<Saved<RecipeFeedbackDto>> RateAsync(Guid id, int? stars) =>
+        PutAsync<RatingDto, RecipeFeedbackDto>($"api/recipes/{id}/rating", new RatingDto(stars));
+
+    public Task<Saved<RecipeFeedbackDto>> MarkFavoriteAsync(Guid id, bool isFavorite) =>
+        PutAsync<FavoriteDto, RecipeFeedbackDto>($"api/recipes/{id}/favorite", new FavoriteDto(isFavorite));
+
     private readonly Dictionary<WeekDto, WeekPlanDto> _plans = [];
 
     /// <summary>Kept like the recipe list, to show the week at once when going back to it.</summary>
@@ -117,10 +128,11 @@ public sealed class Api(HttpClient http)
         return new Saved<TResult>((await response.Content.ReadFromJsonAsync<TResult>())!, null);
     }
 
-    /// <summary>A changed profile or setting can hide dishes; the lists are fetched again instead of shown stale.</summary>
+    /// <summary>A changed profile, setting or rating can change dishes; the lists are fetched again instead of shown stale.</summary>
     private void ForgetWeeks()
     {
         LastWeekRecipes = null;
+        LastFavorites = null;
         LastWeeks = null;
         _plans.Clear();
     }

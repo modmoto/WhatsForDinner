@@ -1,5 +1,7 @@
+using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Rest;
@@ -16,11 +18,29 @@ internal static class RecipeEndpoints
                 week.Hidden);
         });
 
+        recipes.MapGet("/favorites", async (CurrentHousehold current, GetFavoriteRecipes get, RecipeFileLinks links,
+            CancellationToken ct) =>
+        {
+            var favorites = await get.ExecuteAsync(current.Id, ct);
+            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links))], favorites.Hidden);
+        });
+
         recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
-            RecipeFileLinks links, CancellationToken ct) =>
-            await get.ExecuteAsync(current.Id, id, servings, ct) is { } view
-                ? Results.Ok(ToDto(view, links))
-                : Results.NotFound());
+            GetRecipeRecords records, RecipeFileLinks links, CancellationToken ct) =>
+        {
+            if (await get.ExecuteAsync(current.Id, id, servings, ct) is not { } view) return Results.NotFound();
+            var record = (await records.ExecuteAsync(current.Id, ct)).GetValueOrDefault(id)
+                         ?? new RecipeRecord(current.Id, id);
+            return Results.Ok(ToDto(view, record, links));
+        });
+
+        recipes.MapPut("/{id:guid}/rating", async (Guid id, RatingDto body, CurrentHousehold current,
+                GiveFeedback feedback, CancellationToken ct) =>
+            Result(await feedback.RateAsync(current.Id, id, body.Stars, ct)));
+
+        recipes.MapPut("/{id:guid}/favorite", async (Guid id, FavoriteDto body, CurrentHousehold current,
+                GiveFeedback feedback, CancellationToken ct) =>
+            Result(await feedback.MarkFavoriteAsync(current.Id, id, body.IsFavorite, ct)));
     }
 
     public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links)
@@ -30,7 +50,14 @@ internal static class RecipeEndpoints
             c.CaloriesPerServing);
     }
 
-    private static RecipeDto ToDto(RecipeView view, RecipeFileLinks links)
+    private static IResult Result(RecipeRecord? record) =>
+        record is null ? Results.NotFound() : Results.Ok(ToDto(record));
+
+    // enough to correct the last weeks
+    private static RecipeFeedbackDto ToDto(RecipeRecord r) => new(r.Rating, RecipeRecord.MaxRating, r.IsFavorite,
+        r.TimesCooked, [.. r.Past.Take(3).Select(p => new PastDishDto(p.Week.Year, p.Week.Week, p.IsSkipped))]);
+
+    private static RecipeDto ToDto(RecipeView view, RecipeRecord record, RecipeFileLinks links)
     {
         var (id, c) = (view.Recipe.Id, view.Recipe.Content);
         return new RecipeDto(id, c.Name, c.Headline, Url(links, id, c.Picture), Url(links, id, c.Card), Minutes(c),
@@ -45,7 +72,7 @@ internal static class RecipeEndpoints
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,
                     [.. i.Amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))])),
             ],
-            [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))]);
+            [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record));
     }
 
     private static string? Url(RecipeFileLinks links, Guid recipeId, string? file) =>

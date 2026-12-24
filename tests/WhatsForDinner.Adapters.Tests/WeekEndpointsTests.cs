@@ -54,6 +54,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IRecipeRepository, OneRecipe>()
             .AddSingleton<IShoppingTickRepository, Ticks>()
             .AddSingleton<ISentNoteLineRepository, SentLines>()
+            .AddSingleton<IRecipeRecordRepository, Records>()
             .AddRewe()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
@@ -252,6 +253,14 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             _plans[plan.Week] = plan;
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class Records : IRecipeRecordRepository
+    {
+        public Task<IReadOnlyList<RecipeRecord>> ListAsync(Guid householdId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<RecipeRecord>>([]);
+
+        public Task SaveAsync(RecipeRecord record, CancellationToken ct = default) => throw new NotSupportedException();
     }
 
     private sealed class Ticks : IShoppingTickRepository

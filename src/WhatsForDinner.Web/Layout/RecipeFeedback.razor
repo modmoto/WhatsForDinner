@@ -1,0 +1,75 @@
+@inject Api Api
+
+@* Stars, favorite and the weeks a recipe was planned in. *@
+
+<div class="stars" role="group" aria-label="Bewertung">
+    @for (var i = 1; i <= Feedback.MaxRating; i++)
+    {
+        var stars = i;
+        <button type="button" class="@(stars <= Feedback.Rating ? "star on" : "star")" disabled="@_busy"
+                aria-label="@stars von @Feedback.MaxRating Sternen" aria-pressed="@(stars == Feedback.Rating ? "true" : "false")"
+                @onclick="@(() => RateAsync(stars == Feedback.Rating ? null : stars))">
+            @(stars <= Feedback.Rating ? "★" : "☆")
+        </button>
+    }
+</div>
+<button type="button" class="@(Feedback.IsFavorite ? "" : "secondary")" disabled="@_busy"
+        aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
+    @(Feedback.IsFavorite ? "♥ Favorit" : "♡ Als Favorit merken")
+</button>
+<p class="muted">@(Feedback.TimesCooked == 0 ? "Noch nie gekocht" : $"{Feedback.TimesCooked}× gekocht")</p>
+@if (Feedback.Past.Count > 0)
+{
+    <ul class="list">
+        @foreach (var past in Feedback.Past)
+        {
+            <li @key="past">
+                <span>KW @past.Week/@past.Year: @(past.IsSkipped ? "ausgelassen" : "gekocht")</span>
+                <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => SkipAsync(past))">
+                    @(past.IsSkipped ? "Doch gekocht" : "Nicht gekocht")
+                </button>
+            </li>
+        }
+    </ul>
+}
+@if (_error is not null)
+{
+    <p class="error" role="alert">@_error</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid RecipeId { get; set; }
+    [Parameter, EditorRequired] public RecipeFeedbackDto Feedback { get; set; } = null!;
+    [Parameter] public EventCallback<RecipeFeedbackDto> OnChanged { get; set; }
+
+    private bool _busy;
+    private string? _error;
+
+    private Task RateAsync(int? stars) => SaveAsync(() => Api.RateAsync(RecipeId, stars));
+
+    private Task FavoriteAsync() => SaveAsync(() => Api.MarkFavoriteAsync(RecipeId, !Feedback.IsFavorite));
+
+    private Task SkipAsync(PastDishDto past) => SaveAsync(async () =>
+    {
+        var change = await Api.SkipDishAsync(new WeekDto(past.Year, past.Week), RecipeId, !past.IsSkipped);
+        if (change.Error is not null) return new Saved<RecipeFeedbackDto>(null, change.Error);
+        return new Saved<RecipeFeedbackDto>((await Api.RecipeAsync(RecipeId))?.Feedback, null);
+    });
+
+    private async Task SaveAsync(Func<Task<Saved<RecipeFeedbackDto>>> save)
+    {
+        if (_busy) return;
+        (_busy, _error) = (true, null);
+        try
+        {
+            var saved = await save();
+            if (saved.Value is { } feedback) await OnChanged.InvokeAsync(feedback);
+            else _error = ErrorTexts.For(saved.Error);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.";
+        }
+        finally { _busy = false; }
+    }
+}

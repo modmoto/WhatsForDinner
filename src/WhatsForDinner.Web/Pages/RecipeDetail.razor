@@ -26,6 +26,8 @@ else
         <p>@recipe.Headline</p>
     }
     <p class="muted">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)</p>
+    <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
+                    OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
 
     <h2>Allergene</h2>
     @if (recipe.Allergens is not { } allergens)

@@ -133,6 +133,14 @@ public sealed class WeekPlan
         Replace(dish, dish with { IsSkipped = isSkipped, IsChosen = true });
     }
 
+    /// <summary>Keeps a dish of the week in place. False: it is none, or chosen already.</summary>
+    public bool Choose(Guid recipeId)
+    {
+        if (Dishes.FirstOrDefault(d => d.RecipeId == recipeId && !d.IsChosen) is not { } dish) return false;
+        Replace(dish, dish with { IsChosen = true });
+        return true;
+    }
+
     /// <summary>Once shopping has started, every dish counts as chosen. False: they all did already.</summary>
     public bool ChooseAll()
     {

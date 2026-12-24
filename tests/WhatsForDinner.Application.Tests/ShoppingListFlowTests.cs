@@ -23,7 +23,8 @@ public class ShoppingListFlowTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private OpenWeekPlan Open => new(
-        _plans, _menus, _recipes, new InMemoryIngredientRepository(), new GetHousehold(_households), _clock);
+        _plans, _menus, _recipes, new InMemoryIngredientRepository(), new InMemoryRecipeRecordRepository(),
+        new GetHousehold(_households), _clock);
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 

@@ -49,7 +49,9 @@ public sealed record Proposals(
         [
             .. request.Recipes
                 .Where(r => r.IsVisibleTo(household.Id) && r.Content.IsComplete)
-                .Where(r => request.History.GetValueOrDefault(r.Id, RecipeHistory.None).Rating is null or > 2)
+                // a dish of the week rated badly after cooking stays where it is
+                .Where(r => request.History.GetValueOrDefault(r.Id, RecipeHistory.None).Rating is null or > 2
+                            || request.Kept.Contains(r.Id))
                 .Where(r => household.DietProfile.Allows(r.Content, catalogue))
                 .OrderBy(r => places.GetValueOrDefault(r.Id, int.MaxValue))
                 .Select(r => new Candidate(r, request, places.ContainsKey(r.Id)))

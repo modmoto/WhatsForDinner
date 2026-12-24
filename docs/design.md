@@ -212,6 +212,10 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 82 | The invitation link is `{app}/join#<code>`; only the hash of the code is stored, at most 10 invitations are open at a time | The part behind "#" never reaches the server's logs; a copy of the database gives no invitation |
 | 83 | Members are shown by the `given_name` of their token, stored with the household; without one as "Mitglied" | No other personal data is needed |
 | 84 | A member can remove the others, not themselves. A household nobody belongs to is deleted; its weeks and ratings stay in the database, out of reach | One leaves by joining another household; an empty one would break the rule of one household per user |
+| 85 | A `RecipeRecord` stores rating and favorite only; times cooked and the past weeks follow from the week plans (replaces "no second store" of 59). The recipe page shows the last three and can mark them as skipped | A skip corrects the history by itself, no job has to close weeks |
+| 86 | Favorites can be proposed even if no recent menu has them. The scores of 2.3 stay: a favorite alone only fills free places, a favorite rated 4-5 goes before new dishes of the menu | What the household liked comes back without crowding out the menu |
+| 87 | A dish of the current week rated 1-2 stays in the week | It is mostly rated after cooking it |
+| 88 | The diet profile also hides favorites; rating 1-2 does not hide from browsing | As in decision "browsing hides it"; a rating is about proposals |
 
 ## Plan
 
@@ -366,8 +370,7 @@ Technical:
   entry there. Plain words of the shop work best as names in the catalogue ("Rinderhackfleisch", "Rosmarin").
 - HelloFresh's spice mixes without a substitute in the catalogue get a wrong product at REWE.
 - Own recipes are not yet among what a week can propose (7.3).
-- The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
-  does it yet.
+- The week page shows the open weeks only. Past dishes are marked as skipped on the recipe page, not week by week.
 - The catalogue's allergens are judged by product type and HelloFresh's declarations per ingredient, not checked against
   shop products.
 - A recipe that no stored menu names any more is not read again after a new parser version; its allergens stay as

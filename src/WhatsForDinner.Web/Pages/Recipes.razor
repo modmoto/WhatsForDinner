@@ -5,7 +5,36 @@
 
 <h1>Rezepte</h1>
 
-@if (_week is { } week)
+<nav class="week-switch" aria-label="Liste wählen">
+    <a class="button @(ShowsFavorites ? "secondary" : "")" aria-current="@(ShowsFavorites ? null : "page")" href="recipes">
+        Diese Woche
+    </a>
+    <a class="button @(ShowsFavorites ? "" : "secondary")" aria-current="@(ShowsFavorites ? "page" : null)"
+       href="recipes?show=favorites">Favoriten</a>
+</nav>
+
+@if (ShowsFavorites && _favorites is { } favorites)
+{
+    @if (favorites.Recipes.Count == 0 && favorites.Hidden == 0)
+    {
+        <p class="muted">Noch keine Favoriten. Markiere Rezepte auf ihrer Seite.</p>
+    }
+    @if (favorites.Hidden > 0)
+    {
+        <p class="hint">@HiddenText(favorites.Hidden)</p>
+    }
+    <ul class="cards">
+        @foreach (var recipe in favorites.Recipes)
+        {
+            <li @key="recipe.Id">
+                <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./recipes?show=favorites")">
+                    <RecipeSummary Recipe="recipe" />
+                </a>
+            </li>
+        }
+    </ul>
+}
+else if (!ShowsFavorites && _week is { } week)
 {
     <h2>Diese Woche (KW @week.Week)</h2>
     @if (week.Recipes.Count == 0)
@@ -14,9 +43,7 @@
     }
     @if (week.Hidden > 0)
     {
-        <p class="hint">
-            @(week.Hidden == 1 ? "Ein Gericht ist" : $"{week.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
-        </p>
+        <p class="hint">@HiddenText(week.Hidden)</p>
     }
     <ul class="cards">
         @foreach (var recipe in week.Recipes)
@@ -41,19 +68,35 @@ else if (!_failed)
 }
 
 @code {
+    /// <summary>"favorites" or null for the menu of the week.</summary>
+    [Parameter, SupplyParameterFromQuery(Name = "show")] public string? Show { get; set; }
+
     private WeekRecipesDto? _week;
+    private FavoriteRecipesDto? _favorites;
     private bool _failed;
 
-    protected override Task OnInitializedAsync()
+    private bool ShowsFavorites => Show == "favorites";
+
+    protected override Task OnParametersSetAsync()
     {
-        _week = Api.LastWeekRecipes;
+        (_week, _favorites) = (Api.LastWeekRecipes, Api.LastFavorites);
         return LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         _failed = false;
-        try { _week = await Api.WeekRecipesAsync(); }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = _week is null; }
+        try
+        {
+            if (ShowsFavorites) _favorites = await Api.FavoritesAsync();
+            else _week = await Api.WeekRecipesAsync();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _failed = ShowsFavorites ? _favorites is null : _week is null;
+        }
     }
+
+    private static string HiddenText(int hidden) =>
+        (hidden == 1 ? "Ein Gericht ist" : $"{hidden} Gerichte sind") + " durch dein Profil ausgeblendet.";
 }

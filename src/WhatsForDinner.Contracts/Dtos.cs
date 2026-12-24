@@ -58,7 +58,22 @@ public sealed record RecipeCardDto(
 public sealed record RecipeDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, string? CardUrl, int? Minutes, int? Calories,
     AllergensDto? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
-    IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps);
+    IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps, RecipeFeedbackDto Feedback);
+
+/// <summary>A dish of a week that is over: cooked unless skipped.</summary>
+public sealed record PastDishDto(int Year, int Week, bool IsSkipped);
+
+/// <summary>Rating: 1 to MaxRating, null for none. Past: the latest weeks first.</summary>
+public sealed record RecipeFeedbackDto(
+    int? Rating, int MaxRating, bool IsFavorite, int TimesCooked, IReadOnlyList<PastDishDto> Past);
+
+/// <summary>Stars null: no rating.</summary>
+public sealed record RatingDto(int? Stars);
+
+public sealed record FavoriteDto(bool IsFavorite);
+
+/// <summary>Hidden: how many more favorites the diet profile does not allow.</summary>
+public sealed record FavoriteRecipesDto(IReadOnlyList<RecipeCardDto> Recipes, int Hidden);
 
 /// <summary>
 /// Contained also holds the allergens known of the ingredients. FromSource false: the source gives no data.

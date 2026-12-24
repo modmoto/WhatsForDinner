@@ -26,6 +26,7 @@ public enum DomainError
     AlreadyMember,
     CannotRemoveYourself,
     MemberUnknown,
+    RatingOutOfRange,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

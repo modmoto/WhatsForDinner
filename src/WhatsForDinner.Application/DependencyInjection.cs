@@ -18,6 +18,9 @@ public static class DependencyInjection
         services.AddScoped<InviteToHousehold>();
         services.AddScoped<JoinHousehold>();
         services.AddScoped<RemoveMember>();
+        services.AddScoped<GetRecipeRecords>();
+        services.AddScoped<GiveFeedback>();
+        services.AddScoped<GetFavoriteRecipes>();
         services.AddScoped<ChangeHouseholdSettings>();
         services.AddScoped<ChangeDietProfile>();
         services.AddScoped<RequestWeekMenuSync>();

@@ -29,6 +29,28 @@ public sealed class GetWeekRecipes(IWeekMenuRepository menus, IRecipeRepository 
     }
 }
 
+/// <summary>Hidden: how many more favorites the diet profile does not allow.</summary>
+public sealed record FavoriteRecipes(IReadOnlyList<Recipe> Recipes, int Hidden);
+
+/// <summary>By name.</summary>
+public sealed class GetFavoriteRecipes(IRecipeRecordRepository records, IRecipeRepository recipes,
+    IIngredientRepository ingredients, GetHousehold households)
+{
+    public async Task<FavoriteRecipes> ExecuteAsync(Guid householdId, CancellationToken ct = default)
+    {
+        Guid[] ids = [.. (await records.ListAsync(householdId, ct)).Where(r => r.IsFavorite).Select(r => r.RecipeId)];
+        var found = (await recipes.ListAsync(ids, ct)).Where(r => r.IsVisibleTo(householdId)).ToList();
+        var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
+        var catalogue = await ingredients.LoadAsync(ct);
+        Recipe[] allowed =
+        [
+            .. found.Where(r => profile.Allows(r.Content, catalogue))
+                .OrderBy(r => r.Content.Name, StringComparer.OrdinalIgnoreCase),
+        ];
+        return new FavoriteRecipes(allowed, found.Count - allowed.Length);
+    }
+}
+
 /// <summary>One amount per serving choice; null: to taste.</summary>
 public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts);
 

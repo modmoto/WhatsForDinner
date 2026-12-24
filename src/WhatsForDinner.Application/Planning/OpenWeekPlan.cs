@@ -11,7 +11,7 @@ public sealed record OpenPlan(WeekPlan Plan, ProposalRequest Request, IReadOnlyL
 
 /// <summary>Creates the plan of an open week when it is first opened, and brings it up to date afterwards.</summary>
 public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository menus, IRecipeRepository recipes,
-    IIngredientRepository ingredients, GetHousehold households, IClock clock)
+    IIngredientRepository ingredients, IRecipeRecordRepository records, GetHousehold households, IClock clock)
 {
     // enough for the longest memory of the proposals, which is six weeks
     private const int EarlierPlans = 6;
@@ -34,16 +34,23 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
             .. (await menus.AllAsync(ct)).Where(m => week.WeeksSince(m.Week) is >= 0 and <= WeeksOfMenus)
                 .OrderBy(m => week.WeeksSince(m.Week)),
         ];
+        var feedback = await records.ListAsync(householdId, ct);
         Guid[] ids =
         [
             .. recent.SelectMany(m => m.Entries).Select(e => e.RecipeId).OfType<Guid>()
                 .Concat(plan?.Dishes.Where(d => d.IsChosen).Select(d => d.RecipeId) ?? [])
+                // favorites come back even when no recent menu has them
+                .Concat(feedback.Where(r => r.IsFavorite).Select(r => r.RecipeId).Order())
                 .Distinct(),
         ];
         var places = ids.Index().ToDictionary(i => i.Item, i => i.Index);
         var request = new ProposalRequest(week, await households.ExecuteAsync(householdId, ct),
             await ingredients.LoadAsync(ct), recent.Find(m => m.Week == week),
-            [.. (await recipes.ListAsync(ids, ct)).OrderBy(r => places[r.Id])]);
+            [.. (await recipes.ListAsync(ids, ct)).OrderBy(r => places[r.Id])])
+        {
+            History = feedback.ToDictionary(r => r.RecipeId,
+                r => new RecipeHistory { Rating = r.Rating, IsFavorite = r.IsFavorite }),
+        };
 
         if (plan is null)
         {

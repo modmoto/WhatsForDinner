@@ -35,6 +35,7 @@ public static class ErrorTexts
             DomainError.AlreadyMember => "Du gehörst schon zu diesem Haushalt.",
             DomainError.CannotRemoveYourself => "Dich selbst kannst du nicht entfernen.",
             DomainError.MemberUnknown => "Diese Person gehört nicht mehr zum Haushalt.",
+            DomainError.RatingOutOfRange => $"Wähle 1 bis {RecipeRecord.MaxRating} Sterne.",
             _ => Unknown,
         }
         : Unknown;

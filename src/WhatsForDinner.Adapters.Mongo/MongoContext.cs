@@ -25,6 +25,7 @@ internal sealed class MongoContext
         WeekPlans = db.GetCollection<WeekPlanDoc>("weekPlans");
         ShoppingTicks = db.GetCollection<ShoppingTickDoc>("shoppingTicks");
         SentNoteLines = db.GetCollection<SentNoteLineDoc>("sentNoteLines");
+        RecipeRecords = db.GetCollection<RecipeRecordDoc>("recipeRecords");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -41,6 +42,8 @@ internal sealed class MongoContext
 
     public IMongoCollection<SentNoteLineDoc> SentNoteLines { get; }
 
+    public IMongoCollection<RecipeRecordDoc> RecipeRecords { get; }
+
     public async Task EnsureIndexesAsync()
     {
         // unique: a recipe of the source is stored once; own recipes have no such id
@@ -54,6 +57,8 @@ internal sealed class MongoContext
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));
+        await RecipeRecords.Indexes.CreateOneAsync(new CreateIndexModel<RecipeRecordDoc>(
+            Builders<RecipeRecordDoc>.IndexKeys.Ascending(d => d.HouseholdId)));
         await WeekPlans.Indexes.CreateOneAsync(new CreateIndexModel<WeekPlanDoc>(
             Builders<WeekPlanDoc>.IndexKeys.Ascending(d => d.HouseholdId).Descending(d => d.Year).Descending(d => d.Week)));
         await ShoppingTicks.Indexes.CreateOneAsync(new CreateIndexModel<ShoppingTickDoc>(
