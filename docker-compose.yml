@@ -35,12 +35,14 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=nordvpn
       - VPN_TYPE=openvpn
-      # several servers did not answer the server over UDP
-      - OPENVPN_PROTOCOL=tcp
       # NordVPN's service credentials, not the account login
       - OPENVPN_USER=${NORDVPN_USER:-}
       - OPENVPN_PASSWORD=${NORDVPN_PASSWORD:-}
       - SERVER_COUNTRIES=${VPN_COUNTRY:-Germany}
+      # the image's server list ages and names servers that are gone
+      - UPDATER_PERIOD=24h
+    volumes:
+      - vpn-whats-for-dinner:/gluetun
     # connecting can take several attempts; without this a deployment gives up after seconds
     healthcheck:
       start_period: 5m
@@ -98,3 +100,5 @@ volumes:
     name: mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}
   files-whats-for-dinner:
     name: files-whats-for-dinner-${CONTAINER_SUFFIX}
+  vpn-whats-for-dinner:
+    name: vpn-whats-for-dinner-${CONTAINER_SUFFIX}

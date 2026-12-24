@@ -59,4 +59,6 @@ stages:
                       export NORDVPN_USER='$(NORDVPN_USER)'
                       export NORDVPN_PASSWORD='$(NORDVPN_PASSWORD)'
                       docker-compose pull
+                      docker-compose run --rm -T whats-for-dinner-vpn update -enduser -providers nordvpn \
+                        || echo "VPN server list not updated"
                       docker-compose up -d
