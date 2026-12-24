@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
+using WhatsForDinner.Adapters.Rewe;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Contracts;
@@ -53,6 +54,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IRecipeRepository, OneRecipe>()
             .AddSingleton<IShoppingTickRepository, Ticks>()
             .AddSingleton<ISentNoteLineRepository, SentLines>()
+            .AddRewe()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
         _app = builder.Build();
@@ -142,6 +144,21 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         Assert.Equal("", after!.Note!.NewText);
         Assert.True(after.Note.HasSent);
         Assert.Equal(list.Text, after.Text);
+    }
+
+    [Fact]
+    public async Task The_form_for_the_basket_holds_what_is_still_to_order()
+    {
+        var week = (await _http.GetFromJsonAsync<WeekDto[]>("api/weeks", Ct))![0];
+        var url = $"api/weeks/{week.Year}/{week.Week}/shopping-list";
+        var list = await _http.GetFromJsonAsync<ShoppingListDto>(url, Ct);
+        Assert.Contains("2 Karotte", list!.Basket!.Value);
+        Assert.DoesNotContain("Salz", list.Basket.Value);
+
+        await TickAsync(url, list.Items[0].Key, "HaveIt");
+        Assert.Null((await TickAsync(url, list.Items[1].Key, "Bought")).Basket);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _http.PostAsync($"{url}/basket-sent", null, Ct)).StatusCode);
     }
 
     [Theory]

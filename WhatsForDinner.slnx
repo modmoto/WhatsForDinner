@@ -27,6 +27,7 @@
   <Project Path="src/WhatsForDinner.Adapters.Ingredients/WhatsForDinner.Adapters.Ingredients.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj" />
+  <Project Path="src/WhatsForDinner.Adapters.Rewe/WhatsForDinner.Adapters.Rewe.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj" />
   <Project Path="src/WhatsForDinner.Application/WhatsForDinner.Application.csproj" />
   <Project Path="src/WhatsForDinner.Contracts/WhatsForDinner.Contracts.csproj" />

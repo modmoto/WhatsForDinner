@@ -118,10 +118,10 @@ household id.
 | `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
 | `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `ISentNoteLineRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
 | `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
-| `IBasketHandover` | `Adapters.Rewe` | Builds the form that the browser sends to REWE |
+| `IBasketHandover` | `Adapters.Rewe` | Words the list for REWE and builds the form that the browser sends |
 | `IPriceSource` (later) | one adapter per shop | Prices |
 
-Copying and the call of the Apple shortcut happen in `Web`; the text comes from the API.
+Copying, the call of the Apple shortcut and posting the form to REWE happen in `Web`; the content comes from the API.
 
 ## Decisions
 
@@ -202,6 +202,10 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 73 | Lines count as sent with the tap; "send all again" asks first | The app cannot know whether the shortcut ran |
 | 74 | Sending to the note makes all dishes of the week chosen, like the first "bought" | What stands in the note gets bought |
 | 75 | The shortcut is called `WhatsForDinner Einkauf`, set up by hand on each iPhone with a guide in the app | A ready-made iCloud link needs a tested shortcut first |
+| 76 | The list goes to REWE as a form the browser posts itself, in a new tab; the API delivers its content with the list | Basket and account belong to the user's browser; no script and no request in between that could lose the tap |
+| 77 | Staples are not sent to REWE, the UI says so | They are probably at home; REWE leaves some of them out anyway |
+| 78 | `Adapters.Rewe` words the names for REWE: a table for names it gets wrong, "Vegan" uninflected, no hyphens. The catalogue stays free of it | It is REWE's quirk; other shops will have others. Rather no product than a wrong one |
+| 79 | Sending to REWE ticks nothing, but makes all dishes of the week chosen | The app cannot know what was ordered; what was sent is likely bought |
 
 ## Plan
 
@@ -265,7 +269,7 @@ Done when the household has shopped one real week with it.
 | 4.1 | Test the Apple shortcut with a shared note on iPhone and Mac (needs the user) | Sonnet |
 | 4.2 | Button for Apple Notes with setup help; sends only lines not sent yet. Built before 4.1, removed again if that fails | Sonnet |
 | 4.3 | Test the REWE form with a whole week, signed in, on a phone; check the terms of use | Opus |
-| 4.4 | REWE button | Sonnet |
+| 4.4 | REWE button. Built before the signed-in and phone test of 4.3 | Sonnet |
 
 ### M5 Household and feedback
 
@@ -321,6 +325,14 @@ Test of the Apple note (task 4.1, needs the user; 4.2 is built but never ran on 
 7. Without the shortcut (other name): only an error of Shortcuts, "Alles nochmal senden" repairs it?
 8. Can the action write into a section (iOS 27)? If so, describe it in the guide.
 
+Test of the REWE button (task 4.3, needs the user; so far tested as a guest on a desktop, in the same tab):
+
+1. Tap "An REWE senden" in the browser on the Mac: does REWE open in a new tab with the list?
+2. Signed in at REWE before: are you still signed in, with market and the basket filled before?
+3. In the installed PWA on both iPhones: does REWE open with the list, can you sign in there, and get back to the app?
+4. "Alle Zutaten in den Warenkorb": do products and amounts arrive in the basket?
+5. Which products of a real week were wrong? They go into the table of `ReweWording`.
+
 Technical:
 
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
@@ -345,6 +357,9 @@ Technical:
   as different main ingredients; the catalogue has no group for them.
 - Until something is ticked as bought, the dishes that were not chosen can change while the menu is still syncing or
   after a change of the ingredient catalogue, and the shopping list with them.
+- Names in `ReweWording` are those of HelloFresh and of the catalogue so far. When 1.6 renames an ingredient, check its
+  entry there. Plain words of the shop work best as names in the catalogue ("Rinderhackfleisch", "Rosmarin").
+- HelloFresh's spice mixes without a substitute in the catalogue get a wrong product at REWE (1.6).
 - Own recipes are not yet among what a week can propose (7.3).
 - The week page shows the open weeks only. A dish of a past week can be marked as skipped through the API, but no page
   does it yet.
@@ -423,20 +438,49 @@ There is no web interface to Notes. Ways from the app into a shared note, simple
   was ticked, and sending twice adds lines twice. Therefore 4.2 sends only new lines.
 - Conclusion: worth a short test (4.1) before REWE. Each device needs the shortcut installed once.
 
-### REWE basket (checked 2026-12-23, as a guest, one recipe)
+### REWE basket (checked 2026-12-23 and 2026-12-24, as a guest, six test lists with about 330 lines)
+
+How it works:
 
 - REWE's recipe pages send a form `POST https://www.rewe.de/api/recipes/mapping?servings=<n>` with the field `data` =
-  the schema.org `Recipe` as JSON. It also worked when sent from hellofresh.de with HelloFresh's `Recipe`.
-- The result is `https://www.rewe.de/shop/recipes/mapping/<hash>`: a product per ingredient, amounts and products can
-  be changed, one button puts all into the basket. Pantry items (oil, butter, salt, pepper, water) are left out.
-- Test (Korma curry, 2 servings): 12 products, 36.19 EUR. Wrong matches: curry paste -> vanilla paste, naan -> rye
-  bread. Delivery needs at least 50 EUR.
-- After the cross-site POST the shop asked for the postcode again; a reload of the result page showed the products.
-- A plain server `POST` to the mapping worked (302 to the result page), a plain request to the product search got 403.
-  The result page fetched without a chosen market holds no prices; choosing a market from the server is not tested.
-- Filling the user's basket has to happen in the user's browser. Undocumented, can change at any time; REWE's terms of
-  use are not checked. Not tested with a signed-in account or on a phone.
-- Idea for 4.3: send the merged list of the week as one `Recipe`, with the names of our `Ingredient` catalogue.
+  the schema.org `Recipe` as JSON. It works from another site too. Undocumented, can change at any time.
+- The result is `https://www.rewe.de/shop/recipes/mapping/<hash>`: a product per line, amounts and products can be
+  changed, one button puts all into the basket. Delivery needs at least 50 EUR.
+- Amounts stay as sent if `recipeYield` equals `servings` (tried with 2 and 1); we send 1 for both.
+- A line is `<amount> <unit> <name>`: g, ml, EL, TL, Packung, Bund, Zweige, Zehen; pieces without a unit. REWE rounds up
+  to packs ("300 g Prinzessbohnen": 2 x 200 g). Pieces of something sold by the bunch become bunches (2 spring onions:
+  2 bunches). Lines with the same name and unit are added up, "2 Karotte" and "200 g Karotte" are not.
+- Butter, salt and the like count as pantry items and are left out, also "Butter-Blätterteig".
+- After a POST from another site REWE starts a new guest session: the market is forgotten and the basket is empty. After
+  entering the postcode and choosing delivery the proposals show at once.
+- When REWE is slow, the page shows "Konkreter Preis abhängig vom Standort" and a sum of 0.00 EUR; a reload helps.
+
+How names matter: REWE drops words it does not know and searches for the rest, so a wrong product is worse than none.
+
+| Sent | REWE proposed | Better | Then |
+|---|---|---|---|
+| Korma-Paste | vanilla paste | Kormapaste | nothing |
+| Curry Paste | curry powder | Currypaste | curry paste |
+| Naan-Brot | rye bread | Naan | naan |
+| veganes Hack | beef | Vegan Hack | vegan mince |
+| Schweinelachssteaks | cat food | Schweineschnitzel | pork schnitzel |
+| Sweet Chili Soße | sweet peppers | Sweetchilisauce | chili sauce |
+| Sriracha Sauce | gravy | Sriracha | sriracha mayonnaise, the sauce second |
+| Kartoffeln | sweet potatoes | Speisekartoffeln | potatoes |
+| Hackfleischzubereitung vom Weiderind | nothing | Rinderhackfleisch | beef mince |
+| Buschbohnen | tinned wax beans | Prinzessbohnen | fresh beans |
+
+- "laktosefrei" is dropped as well, "glutenfrei" is understood.
+- Whole way from the app, week of three dishes (23 lines, postcode of Cologne's centre): a product for every line, 84.51
+  EUR. Wrong: "Gewürzmischung „Hello Buon Appetito“" (seasoning for roast chicken). Inexact: grated Italian hard cheese
+  (a piece of another hard cheese), sweet chili sauce (plain chili sauce), one tomato (350 g cherry tomatoes).
+- Often not proposed: Cajun seasoning, korma and tikka masala paste, BBQ and hoisin sauce, salsa verde, orzo.
+
+Terms (checked 2026-12-24; not legal advice): the terms of the customer account (read) and of the delivery service
+(keyword search) say nothing about automated use, links or forms from other sites. The account must not be used by third parties (3.4) and can be
+blocked for abuse or manipulation (1.11). Only usual household quantities are delivered (3.7). `robots.txt` does not list
+the address. The app fits this as long as the user sends the list with a tap in the own browser, checks it and orders
+alone. The terms of the pickup service and of the app were not read.
 
 ### Price sources in the household's area (checked 2026-12-24)
 

@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\WhatsForDinner.Adapters.HelloFresh\WhatsForDinner.Adapters.HelloFresh.csproj" />
     <ProjectReference Include="..\..\src\WhatsForDinner.Adapters.Ingredients\WhatsForDinner.Adapters.Ingredients.csproj" />
     <ProjectReference Include="..\..\src\WhatsForDinner.Adapters.Rest\WhatsForDinner.Adapters.Rest.csproj" />
+    <ProjectReference Include="..\..\src\WhatsForDinner.Adapters.Rewe\WhatsForDinner.Adapters.Rewe.csproj" />
   </ItemGroup>
 
 </Project>

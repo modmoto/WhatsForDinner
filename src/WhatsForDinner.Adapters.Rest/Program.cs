@@ -4,6 +4,7 @@ using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
+using WhatsForDinner.Adapters.Rewe;
 using WhatsForDinner.Application;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,7 @@ builder.Services
     .AddApplication()
     .AddStrictJson()
     .AddIngredients()
+    .AddRewe()
     .AddMongo(mongo)
     .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
     .AddMongoSyncQueue(mongo);

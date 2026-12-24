@@ -79,6 +79,15 @@
                 </div>
             }
         }
+        if (list.Basket is { } basket)
+        {
+            <form class="row actions" method="post" action="@basket.Action" target="_blank" rel="noopener">
+                <input type="hidden" name="@basket.Field" value="@basket.Value" />
+                <button type="submit" disabled="@(_busy || _savedAt is not null)" @onclick="BasketSentAsync">
+                    An REWE senden
+                </button>
+            </form>
+        }
         <div class="row actions">
             <button type="button" class="secondary" data-copy-text="@list.Text"
                     disabled="@(_busy || list.Text.Length == 0)">
@@ -95,6 +104,7 @@
             <p class="hint">Alles abgehakt.</p>
         }
         <NoteSetup />
+        <ReweHelp />
     }
 
     @foreach (var aisle in list.Items.GroupBy(i => i.Aisle))
@@ -223,6 +233,21 @@ else if (!_failed)
                 "Beim nächsten Senden kommen diese Zeilen nochmal.";
         }
         finally { _busy = false; }
+    }
+
+    /// <summary>
+    /// The browser posts the form itself. The button must stay enabled meanwhile, a disabled one posts nothing.
+    /// </summary>
+    private async Task BasketSentAsync()
+    {
+        if (_week is not { } week) return;
+        _error = null;
+        try { await Api.BasketSentAsync(week); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Keine Verbindung: Die App hat sich nicht gemerkt, dass du einkaufst. " +
+                "Die Gerichte der Woche können sich noch ändern.";
+        }
     }
 
     private RenderFragment Row(ShoppingItemDto item) =>

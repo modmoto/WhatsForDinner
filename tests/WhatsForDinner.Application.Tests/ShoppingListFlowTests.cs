@@ -111,6 +111,29 @@ public class ShoppingListFlowTests
         Assert.Equal(20, Assert.Single(more.Item.Amounts).Value);
     }
 
+    [Fact]
+    public async Task Sending_to_the_shop_ticks_nothing_but_the_dishes_stay()
+    {
+        var id = await EnterAsync();
+        var dishes = await DishesAsync(id);
+        var basket = new HandOverToBasket(new Shop(), Get, _plans);
+
+        Assert.True(await basket.MarkSentAsync(id, This, Ct));
+        await NewMenuAsync();
+
+        Assert.Equal(dishes, await DishesAsync(id));
+        Assert.Equal("mint", basket.FormFor((await Get.ExecuteAsync(id, This, Ct))!)!.Value);
+        var ticked = await Tick.ExecuteAsync(id, This, "mint", TickState.HaveIt, Ct);
+        Assert.Null(basket.FormFor(ticked!));
+        Assert.False(await basket.MarkSentAsync(id, new IsoWeek(2026, 40), Ct));
+    }
+
+    private sealed class Shop : IBasketHandover
+    {
+        public BasketForm FormFor(IsoWeek week, IReadOnlyList<ShoppingItem> items) =>
+            new(new Uri("https://example.com/"), "list", string.Join(',', items.Select(i => i.Key)));
+    }
+
     private static Dictionary<string, IReadOnlyList<Amount>> AllOf(ShoppingListView view) =>
         view.List.Items.ToDictionary(i => i.Key, i => i.Amounts);
 

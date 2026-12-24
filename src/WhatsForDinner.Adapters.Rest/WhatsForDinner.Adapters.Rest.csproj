@@ -6,6 +6,7 @@
     <ProjectReference Include="..\WhatsForDinner.Contracts\WhatsForDinner.Contracts.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Ingredients\WhatsForDinner.Adapters.Ingredients.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Mongo\WhatsForDinner.Adapters.Mongo.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.Rewe\WhatsForDinner.Adapters.Rewe.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Web\WhatsForDinner.Web.csproj" />
   </ItemGroup>
 

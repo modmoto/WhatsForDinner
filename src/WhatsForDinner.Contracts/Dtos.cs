@@ -94,7 +94,7 @@ public sealed record WeekMixDto(IReadOnlyList<string>? Mix);
 /// </summary>
 public sealed record ShoppingListDto(
     int Year, int Week, bool IsOver, IReadOnlyList<ShoppingItemDto> Items, IReadOnlyList<ShoppingItemDto> Staples,
-    string Text, NoteDto? Note = null);
+    string Text, NoteDto? Note = null, BasketFormDto? Basket = null);
 
 /// <summary>
 /// Aisle: a value of the domain's Aisle; null: unknown ingredient, named as in the recipe. Amounts: stand side by side
@@ -110,6 +110,11 @@ public sealed record ShoppingItemDto(
 /// device by an older version.
 /// </summary>
 public sealed record NoteDto(string NewText, bool HasSent, IReadOnlyList<NoteLineDto> Open);
+
+/// <summary>
+/// To be posted by the browser itself with one field, to fill the basket at REWE. Null in the list: nothing to order.
+/// </summary>
+public sealed record BasketFormDto(string Action, string Field, string Value);
 
 public sealed record NoteLineDto(string Key, IReadOnlyList<AmountDto> Amounts);
 

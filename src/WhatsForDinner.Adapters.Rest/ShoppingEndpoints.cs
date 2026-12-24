@@ -1,3 +1,4 @@
+using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Shopping;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Common;
@@ -12,33 +13,40 @@ internal static class ShoppingEndpoints
     public static void MapShoppingList(this RouteGroupBuilder list)
     {
         list.MapGet("/", async (int year, int number, CurrentHousehold current, GetShoppingList get,
-                CancellationToken ct) =>
-            Result(await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
+                HandOverToBasket basket, CancellationToken ct) =>
+            Result(basket, await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
 
         // the key is in the body, because names of unknown ingredients can hold slashes
         list.MapPut("/ticks", async (int year, int number, ShoppingTickDto body, CurrentHousehold current,
-                TickShoppingItem tick, CancellationToken ct) =>
-            Result(await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
+                TickShoppingItem tick, HandOverToBasket basket, CancellationToken ct) =>
+            Result(basket, await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
                 body.Tick is null ? null : Endpoints.Parse<TickState>(body.Tick, DomainError.TickUnknown), ct)));
 
         list.MapPost("/note-sent", async (int year, int number, NoteSentDto body, CurrentHousehold current,
-                MarkSentToNote mark, CancellationToken ct) =>
-            Result(await mark.ExecuteAsync(current.Id, new IsoWeek(year, number),
+                MarkSentToNote mark, HandOverToBasket basket, CancellationToken ct) =>
+            Result(basket, await mark.ExecuteAsync(current.Id, new IsoWeek(year, number),
                 body.Lines.GroupBy(l => l.Key).ToDictionary(g => g.Key,
                     g => (IReadOnlyList<Amount>)
                         [.. g.SelectMany(l => l.Amounts).Select(a => new Amount(a.Value, Unit.Of(a.Unit)))]),
                 ct)));
+
+        list.MapPost("/basket-sent", async (int year, int number, CurrentHousehold current, HandOverToBasket basket,
+                CancellationToken ct) =>
+            await basket.MarkSentAsync(current.Id, new IsoWeek(year, number), ct)
+                ? Results.NoContent()
+                : Results.NotFound());
     }
 
-    private static IResult Result(ShoppingListView? view) =>
-        view is null ? Results.NotFound() : Results.Ok(ToDto(view));
+    private static IResult Result(HandOverToBasket basket, ShoppingListView? view) =>
+        view is null ? Results.NotFound() : Results.Ok(ToDto(view, basket.FormFor(view)));
 
-    private static ShoppingListDto ToDto(ShoppingListView view)
+    private static ShoppingListDto ToDto(ShoppingListView view, BasketForm? basket)
     {
         ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsStaple).Select(ToDto)];
         ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsStaple).Select(ToDto)];
         return new ShoppingListDto(view.Week.Year, view.Week.Week, view.IsOver, items, staples,
-            ShoppingText.For(items, staples), ToNote(view, [.. items, .. staples]));
+            ShoppingText.For(items, staples), ToNote(view, [.. items, .. staples]),
+            basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value));
     }
 
     private static NoteDto ToNote(ShoppingListView view, IEnumerable<ShoppingItemDto> all)

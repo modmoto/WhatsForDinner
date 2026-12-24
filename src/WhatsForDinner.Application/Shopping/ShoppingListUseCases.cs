@@ -76,6 +76,25 @@ public sealed class MarkSentToNote(
     }
 }
 
+public sealed class HandOverToBasket(IBasketHandover shop, GetShoppingList get, IWeekPlanRepository plans)
+{
+    /// <summary>Null: nothing left to buy.</summary>
+    public BasketForm? FormFor(ShoppingListView view) =>
+        view.List.ToOrder is { Count: > 0 } items ? shop.FormFor(view.Week, items) : null;
+
+    /// <summary>
+    /// The browser sent the form. What was bought there cannot be known, so nothing is ticked. Returns false for a week
+    /// that is over and was never planned.
+    /// </summary>
+    public async Task<bool> MarkSentAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
+    {
+        if (await get.ExecuteAsync(householdId, week, ct) is not { } view) return false;
+        // what is in the basket will be bought, so a new menu must not swap the dishes
+        if (!view.IsOver) await plans.ChooseDishesAsync(householdId, week, ct);
+        return true;
+    }
+}
+
 internal static class ChoosingDishes
 {
     public static async Task ChooseDishesAsync(

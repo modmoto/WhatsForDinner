@@ -60,6 +60,9 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
         return lines;
     }
 
+    /// <summary>What to order in a shop: the open items without the staples, which are probably at home.</summary>
+    public IReadOnlyList<ShoppingItem> ToOrder => [.. Items.Where(i => i.Tick is null && !i.IsStaple)];
+
     /// <summary>What the note holds of an item after it got these amounts: per unit the most it ever got.</summary>
     public static IReadOnlyList<Amount> HeldByNote(IEnumerable<Amount> before, IEnumerable<Amount> sent) =>
     [
