@@ -137,6 +137,8 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 
 ## Plan
 
+The household's iPhones run iOS 27, so task 4.1 can test writing into a section of the shared note.
+
 Models: always the latest version. **Opus** for rules that everything rests on or where mistakes hurt, **Sonnet** for
 normal features, **Haiku** for small or mechanical work. Each task is one commit with tests.
 
@@ -239,11 +241,6 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
-
-For the user:
-
-- Which iOS version do the household's iPhones have (needed for task 4.1)? 27 can add to a section of a note, 26 only at
-  its end.
 
 Technical:
 
