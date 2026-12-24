@@ -159,7 +159,7 @@ else if (!_failed)
     }
 
     private string Label(int index, WeekDto week) =>
-        _weeksKnown ? $"{(index == 0 ? "Diese" : "Nächste")} (KW {week.Week})" : $"KW {week.Week}";
+        _weeksKnown ? $"{(index == 0 ? "Diese" : "Nächste")} Woche" : $"KW {week.Week}";
 
     /// <summary>The tick the item has already takes it back.</summary>
     private async Task TickAsync(ShoppingItemDto item, string tick)
