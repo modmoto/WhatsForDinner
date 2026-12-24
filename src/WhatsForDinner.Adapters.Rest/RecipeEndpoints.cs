@@ -38,7 +38,8 @@ internal static class RecipeEndpoints
             view.Allergens is not { } a
                 ? null
                 : new AllergensDto([.. a.Contained.Order().Select(x => x.ToString())],
-                    [.. a.TracesOnly.Order().Select(x => x.ToString())], a.HasUnspecifiedTraces, c.Allergens is not null),
+                    [.. a.TracesOnly.Order().Select(x => x.ToString())], a.HasUnspecifiedTraces, c.Allergens is not null,
+                    a.IsIncomplete),
             view.Servings, view.ServingChoices,
             [
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,

@@ -20,6 +20,13 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
         Task.FromResult(Copy(
             _recipes.Values.FirstOrDefault(r => r.Recipe.Source == new HelloFreshSource(sourceRecipeId))));
 
+    public Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>(
+        [
+            .. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource && r.ParserVersion < parserVersion)
+                .Select(r => r.Recipe.Id),
+        ]);
+
     public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
     {
         var changed = !_recipes.TryGetValue(recipe.Recipe.Id, out var old) || Text(old) != Text(recipe);

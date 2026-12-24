@@ -37,6 +37,8 @@ public sealed class HelloFreshRecipeSource : IRecipeSource
         _interval = interval;
     }
 
+    public int ParserVersion => 1;
+
     public async Task<IReadOnlyList<MenuDish>> FetchMenuAsync(int year, int week, CancellationToken ct = default)
     {
         var isoWeek = $"{year}-W{week:00}";

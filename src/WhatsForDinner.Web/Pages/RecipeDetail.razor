@@ -38,6 +38,10 @@ else
         {
             <p>Keine Angaben von HelloFresh. Aus den Zutaten bekannt:</p>
         }
+        @if (allergens.Incomplete)
+        {
+            <p>Angaben unvollständig: Das Gericht kann weitere Allergene enthalten.</p>
+        }
         <p>@(allergens.Contained.Count > 0 ? Names(allergens.Contained) : "Keine angegeben.")</p>
         @if (allergens.Traces.Count > 0)
         {

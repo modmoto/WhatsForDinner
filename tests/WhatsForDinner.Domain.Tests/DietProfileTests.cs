@@ -118,6 +118,16 @@ public class DietProfileTests
     }
 
     [Fact]
+    public void Incomplete_data_of_the_source_rules_a_recipe_out_for_every_allergy_and_stays_marked()
+    {
+        var dish = Dish(null, new([Allergen.Nuts], [], false, isIncomplete: true), "butter");
+
+        Assert.False(new DietProfile(null, [Allergen.Fish], false, []).Allows(dish, Catalogue));
+        Assert.True(DietProfile.Empty.Allows(dish, Catalogue));
+        Assert.True(Catalogue.AllergensOf(dish)!.IsIncomplete);
+    }
+
+    [Fact]
     public void Traces_do_not_matter_without_an_allergy()
     {
         var profile = new DietProfile(null, [], true, []);

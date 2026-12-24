@@ -6,7 +6,8 @@ namespace WhatsForDinner.Application.Recipes;
 
 /// <summary>
 /// Reads the menus of the current and the coming weeks and the recipes of their dishes. A run picks up where the last
-/// one ended: a recipe page is read again only after a week, or when a file is missing. Runs in the sync process.
+/// one ended: a recipe page is read again only after a week, when a file is missing or when an older parser read it.
+/// The last also holds for dishes of earlier menus. Runs in the sync process.
 /// </summary>
 public sealed class SyncWeekMenus(
     IRecipeSource source,
@@ -24,15 +25,18 @@ public sealed class SyncWeekMenus(
 
     private SyncRun _run = null!;
     private int _inARow;
+    private readonly HashSet<Uri> _asked = [];
 
     public async Task<SyncRun> ExecuteAsync(CancellationToken ct = default)
     {
         _run = new SyncRun(clock.Now);
         _inARow = 0;
+        _asked.Clear();
         await runs.SaveAsync(_run, ct);
         try
         {
             await ReadWeeksAsync(ct);
+            await ReadOutdatedAsync(ct);
             _run = _run with { State = _run.Weeks > 0 ? SyncState.Done : SyncState.Failed };
         }
         catch (SourceRefusedException e)
@@ -65,7 +69,7 @@ public sealed class SyncWeekMenus(
             await TryAsync($"Menü {week}", async () => dishes = await source.FetchMenuAsync(week.Year, week.Week, ct), ct);
             if (dishes is null) continue;
             // an empty answer never replaces a stored menu
-            if (dishes.Count == 0) return;
+            if (dishes.Count == 0) break;
 
             var entries = dishes.Select(dish => EntryFor(dish, known)).ToArray();
             await menus.SaveAsync(new WeekMenu(week, entries), ct);
@@ -88,6 +92,29 @@ public sealed class SyncWeekMenus(
         }
     }
 
+    /// <summary>Recipes no coming menu names any more, but which can still be proposed or be in a week.</summary>
+    private async Task ReadOutdatedAsync(CancellationToken ct)
+    {
+        var outdated = (await recipes.OutdatedAsync(source.ParserVersion, ct)).ToHashSet();
+        if (outdated.Count == 0) return;
+
+        foreach (var menu in (await menus.AllAsync(ct)).OrderByDescending(m => (m.Week.Year, m.Week.Week)))
+        {
+            var entries = menu.Entries.ToArray();
+            for (var dish = 0; dish < entries.Length; dish++)
+            {
+                var entry = entries[dish];
+                if (entry.RecipeId is not { } id || !outdated.Remove(id) || _asked.Contains(entry.Page)) continue;
+                await TryAsync(entry.DishName, async () => entry = await ReadRecipeAsync(entry, ct), ct);
+                if (entry == entries[dish]) continue;
+
+                entries[dish] = entry;
+                await menus.SaveAsync(new WeekMenu(menu.Week, entries), ct);
+                await runs.SaveAsync(_run, ct);
+            }
+        }
+    }
+
     private static MenuEntry EntryFor(MenuDish dish, Dictionary<string, MenuEntry> known)
     {
         if (!known.TryGetValue(dish.RecipeId, out var entry))
@@ -104,7 +131,7 @@ public sealed class SyncWeekMenus(
     {
         if (entry.RecipeId is not { } id || entry.FetchedAt is not { } fetched || clock.Now - fetched >= RefreshAfter)
             return true;
-        if (await recipes.FindAsync(id, ct) is not { } stored) return true;
+        if (await recipes.FindAsync(id, ct) is not { } stored || stored.ParserVersion < source.ParserVersion) return true;
 
         foreach (var file in stored.Files)
             if (!await files.ExistsAsync(id, file.Name, ct))
@@ -114,6 +141,7 @@ public sealed class SyncWeekMenus(
 
     private async Task<MenuEntry> ReadRecipeAsync(MenuEntry entry, CancellationToken ct)
     {
+        _asked.Add(entry.Page);
         var page = await source.FetchRecipeAsync(entry.Page, ct)
             ?? throw new InvalidDataException($"No recipe at {entry.Page}");
         _run = _run with { PagesRead = _run.PagesRead + 1 };
@@ -133,7 +161,7 @@ public sealed class SyncWeekMenus(
 
         var there = await DownloadAsync(recipe.Id, page, stored, ct);
         recipe.Change(page.Content.WithFilesOnly(there.Select(f => f.Name).ToHashSet()));
-        var changed = await recipes.SaveAsync(new SyncedRecipe(recipe, page.UpdatedAt, there), ct);
+        var changed = await recipes.SaveAsync(new SyncedRecipe(recipe, page.UpdatedAt, there, source.ParserVersion), ct);
         if (changed && stored is not null) _run = _run with { ChangedRecipes = _run.ChangedRecipes + 1 };
 
         return entry with { RecipeId = recipe.Id, FetchedAt = clock.Now };

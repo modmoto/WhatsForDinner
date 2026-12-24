@@ -50,9 +50,11 @@ public sealed record RecipeDto(
 
 /// <summary>
 /// Contained also holds the allergens known of the ingredients. FromSource false: the source gives no data.
+/// Incomplete: the source declares more than we understand.
 /// </summary>
 public sealed record AllergensDto(
-    IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces, bool FromSource);
+    IReadOnlyList<string> Contained, IReadOnlyList<string> Traces, bool HasUnspecifiedTraces, bool FromSource,
+    bool Incomplete);
 
 /// <summary>One amount per serving choice; null: to taste.</summary>
 public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts);

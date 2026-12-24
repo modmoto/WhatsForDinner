@@ -21,6 +21,9 @@ public sealed class SourceRefusedException(string message) : Exception(message);
 /// <summary>Where synced recipes come from. Requests are slowed down, so every call can take a while.</summary>
 public interface IRecipeSource
 {
+    /// <summary>Goes up when pages are read differently; recipes read before are then read again.</summary>
+    int ParserVersion { get; }
+
     /// <summary>The dishes of an ISO week, empty if the source has no menu for it.</summary>
     Task<IReadOnlyList<MenuDish>> FetchMenuAsync(int year, int week, CancellationToken ct = default);
 

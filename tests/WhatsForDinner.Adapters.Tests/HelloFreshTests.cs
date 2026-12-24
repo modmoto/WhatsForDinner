@@ -182,10 +182,41 @@ public class HelloFreshTests
     }
 
     [Fact]
-    public async Task An_unknown_or_empty_list_of_allergens_is_no_data()
+    public async Task An_empty_or_wholly_unknown_list_of_allergens_is_no_data()
     {
         Assert.Null(await AllergensAsync());
-        Assert.Null(await AllergensAsync(("milk", false), ("moon-dust", false)));
+        Assert.Null(await AllergensAsync(("moon-dust", false)));
+    }
+
+    [Fact]
+    public async Task An_unknown_allergen_keeps_the_known_ones_but_marks_them_incomplete()
+    {
+        var allergens = await AllergensAsync(("milk", false), ("moon-dust", false), ("traces-of-soy", true));
+
+        Assert.True(allergens!.IsIncomplete);
+        Assert.Equal([Allergen.Milk], allergens.Contained);
+        Assert.Equal([Allergen.Soy], allergens.Traces);
+    }
+
+    [Theory]
+    [InlineData("cashew_nuts", Allergen.Nuts)]
+    [InlineData("pecan_nuts", Allergen.Nuts)]
+    [InlineData("sulfur-dioxide-or-sulfite", Allergen.Sulphites)]
+    [InlineData("crustaceans-non-is", Allergen.Crustaceans)]
+    [InlineData("almonds-non-is", Allergen.Nuts)]
+    [InlineData("traces-of-brazil_nuts", Allergen.Nuts)]
+    [InlineData("cereals-containing-gluten", Allergen.Gluten)]
+    [InlineData("gluten-containing-grains-barley-or-products", Allergen.Gluten)]
+    [InlineData("milk-non-is", Allergen.Milk)]
+    [InlineData("traces-of-egg-non-is", Allergen.Eggs)]
+    [InlineData("sulfite", Allergen.Sulphites)]
+    [InlineData("traces-of-sulfur-dioxide-and-sulfites", Allergen.Sulphites)]
+    public async Task Knows_the_other_spellings(string type, Allergen expected)
+    {
+        var allergens = await AllergensAsync((type, false));
+
+        Assert.False(allergens!.IsIncomplete);
+        Assert.Equal([expected], allergens.Contained);
     }
 
     [Fact]

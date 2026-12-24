@@ -20,7 +20,8 @@ public enum Allergen
 }
 
 public sealed class RecipeAllergens(
-    IEnumerable<Allergen> contained, IEnumerable<Allergen> traces, bool hasUnspecifiedTraces)
+    IEnumerable<Allergen> contained, IEnumerable<Allergen> traces, bool hasUnspecifiedTraces,
+    bool isIncomplete = false)
 {
     public IReadOnlySet<Allergen> Contained { get; } = contained.ToHashSet();
 
@@ -31,4 +32,7 @@ public sealed class RecipeAllergens(
 
     /// <summary>The source warns of traces without saying of what.</summary>
     public bool HasUnspecifiedTraces { get; } = hasUnspecifiedTraces;
+
+    /// <summary>The source declares something we do not understand, so the dish may contain more than listed.</summary>
+    public bool IsIncomplete { get; } = isIncomplete;
 }

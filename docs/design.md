@@ -59,7 +59,8 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
   suitable.
 - Allergens come from the source, plus those the catalogue knows of the ingredients and their substitutes; the recipe
   page shows both. No allergen data of the source, or an ingredient the catalogue does not know = filtered as soon as
-  the household has set an allergy. "May contain traces" only filters if switched on.
+  the household has set an allergy. So is one whose source declares something we do not know. "May contain traces"
+  only filters if switched on.
 - Never eat: filtered if the ingredient, or the substitute bought for it, is on the list. Unknown names do not filter.
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
 
@@ -206,6 +207,8 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 77 | Staples are not sent to REWE, the UI says so | They are probably at home; REWE leaves some of them out anyway |
 | 78 | `Adapters.Rewe` words the names for REWE: a table for names it gets wrong, "Vegan" uninflected, no hyphens. The catalogue stays free of it | It is REWE's quirk; other shops will have others. Rather no product than a wrong one |
 | 79 | Sending to REWE ticks nothing, but makes all dishes of the week chosen | The app cannot know what was ordered; what was sent is likely bought |
+| 80 | An allergen type of HelloFresh we do not know keeps the known ones and marks the data as incomplete: the recipe page says so, and it is filtered for every allergy. If no type is known, there is no data | One new spelling must not hide what is declared, nor pass as harmless |
+| 81 | Each stored recipe notes the parser version that read it. After a raise the next sync reads all pages again, also of earlier menus; files only if changed | A fixed parser repairs stored data by itself, also on the server |
 
 ## Plan
 
@@ -364,8 +367,9 @@ Technical:
   does it yet.
 - The catalogue's allergens are judged by product type and HelloFresh's declarations per ingredient, not checked against
   shop products.
-- `SourceAllergens` lacks HelloFresh's types `cashew_nuts`, `pecan_nuts`, `sulfur-dioxide-or-sulfite` and
-  `crustaceans-non-is`: such a recipe is stored without any declared allergens. Add them and sync those recipes again.
+- A recipe that no stored menu names any more is not read again after a new parser version; its allergens stay as
+  they are.
+- A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 

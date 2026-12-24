@@ -34,7 +34,7 @@ public sealed class DietProfile(
     {
         if (Allergies.Count == 0) return true;
         // the source leaves out what it expects at home, so neither side is enough on its own
-        if (recipe.Allergens is null || matches.Exists(m => !m.IsComplete)) return false;
+        if (recipe.Allergens is null or { IsIncomplete: true } || matches.Exists(m => !m.IsComplete)) return false;
         var allergens = catalogue.AllergensOf(recipe)!;
         if (Allergies.Overlaps(allergens.Contained)) return false;
         return !AvoidTraces || !(allergens.HasUnspecifiedTraces || Allergies.Overlaps(allergens.Traces));

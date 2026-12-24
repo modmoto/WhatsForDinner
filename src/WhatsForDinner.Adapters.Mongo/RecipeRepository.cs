@@ -29,6 +29,7 @@ internal sealed class RecipeDoc
     public List<string> Categories { get; set; } = [];
     public DateTimeOffset? UpdatedAt { get; set; }
     public List<FileDoc> Files { get; set; } = [];
+    public int ParserVersion { get; set; }
 }
 
 internal sealed class IngredientDoc
@@ -58,6 +59,7 @@ internal sealed class AllergensDoc
     public List<Allergen> Contained { get; set; } = [];
     public List<Allergen> Traces { get; set; } = [];
     public bool HasUnspecifiedTraces { get; set; }
+    public bool IsIncomplete { get; set; }
 }
 
 internal sealed class FileDoc
@@ -79,6 +81,17 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
 
     public async Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
         ToDomain(await context.Recipes.Find(d => d.SourceRecipeId == sourceRecipeId).FirstOrDefaultAsync(ct));
+
+    public async Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default)
+    {
+        var filter = Builders<RecipeDoc>.Filter;
+        // "not at least" also finds documents without the field
+        return await context.Recipes
+            .Find(filter.Type(d => d.SourceRecipeId, BsonType.String)
+                & filter.Not(filter.Gte(d => d.ParserVersion, parserVersion)))
+            .Project(d => d.Id)
+            .ToListAsync(ct);
+    }
 
     public async Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
     {
@@ -132,12 +145,14 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
                     Contained = [.. allergens.Contained.Order()],
                     Traces = [.. allergens.Traces.Order()],
                     HasUnspecifiedTraces = allergens.HasUnspecifiedTraces,
+                    IsIncomplete = allergens.IsIncomplete,
                 },
             Diet = content.Diet,
             Cuisines = [.. content.Cuisines],
             Categories = [.. content.Categories],
             UpdatedAt = synced.UpdatedAt,
             Files = [.. synced.Files.Select(f => new FileDoc { Name = f.Name, Url = f.Url.AbsoluteUri })],
+            ParserVersion = synced.ParserVersion,
         };
     }
 
@@ -161,13 +176,13 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
                     i.Name, i.Amounts.ToDictionary(a => a.Servings, a => new Amount(a.Value, Unit.Of(a.Unit))))),
             ],
             Steps = [.. d.Steps.Select(s => new RecipeStep(s.Text, s.Picture))],
-            Allergens = d.Allergens is { } a ? new(a.Contained, a.Traces, a.HasUnspecifiedTraces) : null,
+            Allergens = d.Allergens is { } a ? new(a.Contained, a.Traces, a.HasUnspecifiedTraces, a.IsIncomplete) : null,
             Diet = d.Diet,
             Cuisines = d.Cuisines,
             Categories = d.Categories,
         };
         return new SyncedRecipe(
             Recipe.Restore(d.Id, source, content), d.UpdatedAt,
-            [.. d.Files.Select(f => new SourceFile(f.Name, new Uri(f.Url)))]);
+            [.. d.Files.Select(f => new SourceFile(f.Name, new Uri(f.Url)))], d.ParserVersion);
     }
 }

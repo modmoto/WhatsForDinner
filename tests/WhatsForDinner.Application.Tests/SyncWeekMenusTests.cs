@@ -80,6 +80,51 @@ public class SyncWeekMenusTests
     }
 
     [Fact]
+    public async Task A_newer_parser_reads_a_page_again_at_once_but_no_file()
+    {
+        _source.Week(2026, 53, "soup");
+        await SyncAsync();
+        _source.ParserVersion = 2;
+
+        await SyncAsync();
+        await SyncAsync();
+
+        Assert.Equal((2, 2), (_source.Pages, _source.Downloads));
+        Assert.Equal(2, Assert.Single(_recipes.All).ParserVersion);
+    }
+
+    [Fact]
+    public async Task A_newer_parser_also_reads_the_dishes_of_earlier_menus_once()
+    {
+        _source.Week(2026, 53, "soup");
+        await SyncAsync();
+        _clock.Now += TimeSpan.FromDays(7);
+        _source.Menus.Clear();
+        _source.Week(2027, 1, "pie");
+        _source.ParserVersion = 2;
+
+        await SyncAsync();
+        await SyncAsync();
+
+        Assert.Equal(3, _source.Pages);
+        Assert.All(_recipes.All, r => Assert.Equal(2, r.ParserVersion));
+    }
+
+    [Fact]
+    public async Task An_outdated_recipe_that_cannot_be_read_is_asked_once_per_run()
+    {
+        _source.Week(2026, 53, "soup");
+        await SyncAsync();
+        _source.ParserVersion = 2;
+        _source.WithoutIngredients = true;
+
+        var run = await SyncAsync();
+
+        Assert.Equal((2, 1), (_source.Pages, run.Failures));
+        Assert.Equal(1, Assert.Single(_recipes.All).ParserVersion);
+    }
+
+    [Fact]
     public async Task A_lost_file_is_loaded_again()
     {
         _source.Week(2026, 53, "soup");
@@ -193,6 +238,7 @@ public class SyncWeekMenusTests
         public Dictionary<(int, int), string[]> Menus { get; } = [];
         public Dictionary<string, string> Versions { get; } = [];
         public Dictionary<string, string> Names { get; } = [];
+        public int ParserVersion { get; set; } = 1;
         public bool BrokenMenus { get; set; }
         public bool WithoutCard { get; set; }
         public bool WithoutIngredients { get; set; }
