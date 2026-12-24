@@ -7,11 +7,11 @@
 @if (Back?.StartsWith("./") == true)
 {
     @* history instead of a new visit, so the page before keeps its scroll position *@
-    <a class="back" href="@Back" @onclick="@(() => Js.InvokeVoidAsync("history.back").AsTask())" @onclick:preventDefault>‹ Zurück</a>
+    <a class="back" href="@Back" @onclick="@(() => Js.InvokeVoidAsync("history.back").AsTask())" @onclick:preventDefault><Icon Name="back" />Zurück</a>
 }
 else
 {
-    <a class="back" href="recipes">‹ Alle Rezepte</a>
+    <a class="back" href="recipes"><Icon Name="back" />Alle Rezepte</a>
 }
 
 @if (_recipe is { } recipe)
@@ -20,109 +20,121 @@ else
     {
         <img class="picture hero" src="@recipe.PictureUrl" alt="@recipe.Name" />
     }
-    <h1>@recipe.Name</h1>
-    @if (recipe.Headline is not null)
-    {
-        <p>@recipe.Headline</p>
-    }
-    <p class="muted">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)</p>
-    @if (recipe.IsOwn)
-    {
-        <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
-    }
-    <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
-                    OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
-
-    <h2>Allergene</h2>
-    @if (recipe.Allergens is not { } allergens)
-    {
-        <p>Keine Angaben.</p>
-    }
-    else
-    {
-        @if (!allergens.FromSource)
-        {
-            <p>Keine Angaben @(recipe.IsOwn ? "im Rezept" : "von HelloFresh"). Aus den Zutaten bekannt:</p>
-        }
-        @if (allergens.Incomplete)
-        {
-            <p>Angaben unvollständig: Das Gericht kann weitere Allergene enthalten.</p>
-        }
-        <p>@(allergens.Contained.Count > 0 ? Names(allergens.Contained) : "Keine angegeben.")</p>
-        @if (allergens.Traces.Count > 0)
-        {
-            <p>Spuren möglich: @Names(allergens.Traces)</p>
-        }
-        @if (allergens.HasUnspecifiedTraces)
-        {
-            <p>Kann Spuren von Allergenen enthalten.</p>
-        }
-    }
-    <p class="muted">Angaben @(recipe.IsOwn ? "aus eurem Rezept" : "von HelloFresh"), ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
-
-    @if (recipe.Ingredients.Count > 0)
-    {
-        <h2>Zutaten</h2>
-        <div class="segments" role="group" aria-label="Portionen">
-            @for (var i = 0; i < recipe.ServingChoices.Count; i++)
+    <div class="sheet">
+        <header>
+            <h1>@recipe.Name</h1>
+            @if (recipe.Headline is not null)
             {
-                var choice = i;
-                <button type="button" class="@(choice == _choice ? "" : "secondary")"
-                        aria-pressed="@(choice == _choice ? "true" : "false")" @onclick="@(() => _choice = choice)">
-                    @recipe.ServingChoices[choice] @(recipe.ServingChoices[choice] == 1 ? "Portion" : "Portionen")
-                </button>
+                <p>@recipe.Headline</p>
             }
-        </div>
-        <ul class="list">
-            @foreach (var ingredient in recipe.Ingredients)
+            <p class="facts">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)@(recipe.Calories is null ? "" : " pro Portion")</p>
+            @if (recipe.IsOwn)
             {
-                <li class="ingredient">
-                    <span>@ingredient.Name</span>
-                    @if (ingredient.Amounts[_choice] is { } amount)
+                <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
+            }
+            <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
+                            OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
+        </header>
+        <div class="recipe-body">
+            <div>
+                <section class="panel note">
+                    <h2>Allergene</h2>
+                    @if (recipe.Allergens is not { } allergens)
                     {
-                        <span class="amount">@AmountTexts.Of(amount)</span>
+                        <p>Keine Angaben.</p>
                     }
                     else
                     {
-                        <span class="amount muted">@RecipeTexts.ToTaste</span>
+                        @if (!allergens.FromSource)
+                        {
+                            <p>Keine Angaben @(recipe.IsOwn ? "im Rezept" : "von HelloFresh"). Aus den Zutaten bekannt:</p>
+                        }
+                        @if (allergens.Incomplete)
+                        {
+                            <p>Angaben unvollständig: Das Gericht kann weitere Allergene enthalten.</p>
+                        }
+                        <p><strong>@(allergens.Contained.Count > 0 ? Names(allergens.Contained) : "Keine angegeben.")</strong></p>
+                        @if (allergens.Traces.Count > 0)
+                        {
+                            <p>Spuren möglich: @Names(allergens.Traces)</p>
+                        }
+                        @if (allergens.HasUnspecifiedTraces)
+                        {
+                            <p>Kann Spuren von Allergenen enthalten.</p>
+                        }
                     }
-                    @if (ingredient.IsAtHome is { } isAtHome)
-                    {
-                        <button type="button" class="@(isAtHome ? "" : "secondary")" disabled="@_ticking"
-                                aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
-                                @onclick="@(() => TickAsync(ingredient, !isAtHome))">Hab ich</button>
-                    }
-                </li>
-            }
-        </ul>
-        @if (_tickFailed)
-        {
-            <p class="error" role="alert">Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.</p>
-        }
-        <p class="muted">„Hab ich“ legt so viel in den Vorrat, wie das Gericht braucht.</p>
-    }
-
-    @if (recipe.Steps.Count > 0)
-    {
-        <h2>Zubereitung</h2>
-        <ol class="steps">
-            @foreach (var step in recipe.Steps)
-            {
-                <li>
-                    @if (step.PictureUrl is not null)
-                    {
-                        <img class="picture" src="@step.PictureUrl" alt="" loading="lazy" />
-                    }
-                    <p>@step.Text</p>
-                </li>
-            }
-        </ol>
-    }
-
-    @if (recipe.CardUrl is not null)
-    {
-        <a class="button" href="@recipe.CardUrl" target="_blank" rel="noopener">Rezeptkarte als PDF</a>
-    }
+                    <p class="muted">Angaben @(recipe.IsOwn ? "aus eurem Rezept" : "von HelloFresh"), ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
+                </section>
+                @if (recipe.Ingredients.Count > 0)
+                {
+                    <section class="panel">
+                        <h2>Zutaten</h2>
+                        <div class="segmented" role="group" aria-label="Portionen">
+                            @for (var i = 0; i < recipe.ServingChoices.Count; i++)
+                            {
+                                var choice = i;
+                                <button type="button" aria-pressed="@(choice == _choice ? "true" : "false")"
+                                        @onclick="@(() => _choice = choice)">
+                                    @recipe.ServingChoices[choice] @(recipe.ServingChoices[choice] == 1 ? "Portion" : "Portionen")
+                                </button>
+                            }
+                        </div>
+                        <ul class="list">
+                            @foreach (var ingredient in recipe.Ingredients)
+                            {
+                                <li class="ingredient">
+                                    <span>@ingredient.Name</span>
+                                    @if (ingredient.Amounts[_choice] is { } amount)
+                                    {
+                                        <span class="amount">@AmountTexts.Of(amount)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="amount muted">@RecipeTexts.ToTaste</span>
+                                    }
+                                    @if (ingredient.IsAtHome is { } isAtHome)
+                                    {
+                                        <button type="button" class="toggle" disabled="@_ticking"
+                                                aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
+                                                @onclick="@(() => TickAsync(ingredient, !isAtHome))">Hab ich</button>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                        @if (_tickFailed)
+                        {
+                            <p class="error" role="alert">Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.</p>
+                        }
+                        <p class="muted">„Hab ich“ legt so viel in den Vorrat, wie das Gericht braucht.</p>
+                    </section>
+                }
+            </div>
+            <div>
+                @if (recipe.Steps.Count > 0)
+                {
+                    <section>
+                        <h2>Zubereitung</h2>
+                        <ol class="method">
+                            @foreach (var step in recipe.Steps)
+                            {
+                                <li>
+                                    @if (step.PictureUrl is not null)
+                                    {
+                                        <img class="picture" src="@step.PictureUrl" alt="" loading="lazy" />
+                                    }
+                                    <p>@step.Text</p>
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+                @if (recipe.CardUrl is not null)
+                {
+                    <a class="button secondary" href="@recipe.CardUrl" target="_blank" rel="noopener">Rezeptkarte als PDF</a>
+                }
+            </div>
+        </div>
+    </div>
 }
 else if (_missing)
 {

@@ -3,12 +3,12 @@
 
 <PageTitle>WhatsForDinner – Rezepte</PageTitle>
 
-<h1>Rezepte</h1>
+<h1 class="wide">Rezepte</h1>
 
-<nav class="week-switch tabs" aria-label="Liste wählen">
+<nav class="segmented" aria-label="Liste wählen">
     @foreach (var (show, title) in Tabs)
     {
-        <a class="button @(show == Show ? "" : "secondary")" aria-current="@(show == Show ? "page" : null)"
+        <a aria-current="@(show == Show ? "page" : null)"
            href="@(show is null ? "recipes" : $"recipes?show={show}")">@title</a>
     }
 </nav>
@@ -17,13 +17,13 @@
 {
     @if (favorites.Recipes.Count == 0 && favorites.Hidden == 0)
     {
-        <p class="muted">Noch keine Favoriten. Markiere Rezepte auf ihrer Seite.</p>
+        <EmptyState Icon="heart">Noch keine Favoriten. Markiere Rezepte auf ihrer Seite.</EmptyState>
     }
     @if (favorites.Hidden > 0)
     {
         <p class="hint">@HiddenText(favorites.Hidden)</p>
     }
-    <ul class="cards">
+    <ul class="cards gallery">
         @foreach (var recipe in favorites.Recipes)
         {
             <li @key="recipe.Id">
@@ -43,9 +43,9 @@ else if (Show == "own" && _own is { } own)
     <p><a class="button" href="recipes/own/new">Neues Rezept</a></p>
     @if (own.Count == 0)
     {
-        <p class="muted">Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</p>
+        <EmptyState>Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</EmptyState>
     }
-    <ul class="cards">
+    <ul class="cards gallery">
         @foreach (var recipe in own)
         {
             <li @key="recipe.Id">
@@ -61,13 +61,13 @@ else if (Show is null && _week is { } week)
     <h2>Diese Woche (KW @week.Week)</h2>
     @if (week.Recipes.Count == 0)
     {
-        <p class="muted">Für diese Woche sind noch keine Rezepte da.</p>
+        <EmptyState>Für diese Woche sind noch keine Rezepte da.</EmptyState>
     }
     @if (week.Hidden > 0)
     {
         <p class="hint">@HiddenText(week.Hidden)</p>
     }
-    <ul class="cards">
+    <ul class="cards gallery">
         @foreach (var recipe in week.Recipes)
         {
             <li @key="recipe.Id">

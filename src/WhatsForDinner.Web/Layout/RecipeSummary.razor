@@ -4,21 +4,21 @@
 {
     <img class="picture" src="@Recipe.PictureUrl" alt="" loading="lazy" />
 }
+else
+{
+    <span class="picture"><Icon Name="plate" /></span>
+}
 <span class="card-text">
-    @if (Badge is not null)
-    {
-        <span class="badge">@Badge</span>
-    }
-    else if (RecipeTexts.Badge(Recipe.Badge) is { } badge)
+    @if ((Badge ?? RecipeTexts.Badge(Recipe.Badge)) is { } badge)
     {
         <span class="badge">@badge</span>
     }
     <strong>@Recipe.Name</strong>
     @if (Recipe.Headline is not null)
     {
-        <span>@Recipe.Headline</span>
+        <span class="headline">@Recipe.Headline</span>
     }
-    <span class="muted">@RecipeTexts.Facts(Recipe.Minutes, Recipe.Calories)</span>
+    <span class="facts">@RecipeTexts.Facts(Recipe.Minutes, Recipe.Calories)</span>
 </span>
 
 @code {

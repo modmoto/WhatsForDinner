@@ -1,0 +1,13 @@
+@* Says why a page shows nothing and, if there is one, the way on. *@
+
+<div class="empty">
+    <Icon Name="@Icon" />
+    <div>@ChildContent</div>
+    @Action
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "plate";
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+    [Parameter] public RenderFragment? Action { get; set; }
+}

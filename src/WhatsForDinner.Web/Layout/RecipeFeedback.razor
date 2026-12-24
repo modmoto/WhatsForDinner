@@ -2,36 +2,38 @@
 
 @* Stars, favorite and the weeks a recipe was planned in. *@
 
-<div class="stars" role="group" aria-label="Bewertung">
-    @for (var i = 1; i <= Feedback.MaxRating; i++)
+<div class="feedback">
+    <div class="stars" role="group" aria-label="Bewertung">
+        @for (var i = 1; i <= Feedback.MaxRating; i++)
+        {
+            var stars = i;
+            <button type="button" class="@(stars <= Feedback.Rating ? "star on" : "star")" disabled="@_busy"
+                    aria-label="@stars von @Feedback.MaxRating Sternen" aria-pressed="@(stars == Feedback.Rating ? "true" : "false")"
+                    @onclick="@(() => RateAsync(stars == Feedback.Rating ? null : stars))">
+                <Icon Name="star" />
+            </button>
+        }
+    </div>
+    <button type="button" class="toggle favorite" disabled="@_busy"
+            aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
+        <Icon Name="heart" />Favorit
+    </button>
+    <p class="muted">@(Feedback.TimesCooked == 0 ? "Noch nie gekocht" : $"{Feedback.TimesCooked}× gekocht")</p>
+    @if (Feedback.Past.Count > 0)
     {
-        var stars = i;
-        <button type="button" class="@(stars <= Feedback.Rating ? "star on" : "star")" disabled="@_busy"
-                aria-label="@stars von @Feedback.MaxRating Sternen" aria-pressed="@(stars == Feedback.Rating ? "true" : "false")"
-                @onclick="@(() => RateAsync(stars == Feedback.Rating ? null : stars))">
-            @(stars <= Feedback.Rating ? "★" : "☆")
-        </button>
+        <ul class="list">
+            @foreach (var past in Feedback.Past)
+            {
+                <li @key="past">
+                    <span>KW @past.Week/@past.Year: @(past.IsSkipped ? "ausgelassen" : "gekocht")</span>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => SkipAsync(past))">
+                        @(past.IsSkipped ? "Doch gekocht" : "Nicht gekocht")
+                    </button>
+                </li>
+            }
+        </ul>
     }
 </div>
-<button type="button" class="@(Feedback.IsFavorite ? "" : "secondary")" disabled="@_busy"
-        aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
-    @(Feedback.IsFavorite ? "♥ Favorit" : "♡ Als Favorit merken")
-</button>
-<p class="muted">@(Feedback.TimesCooked == 0 ? "Noch nie gekocht" : $"{Feedback.TimesCooked}× gekocht")</p>
-@if (Feedback.Past.Count > 0)
-{
-    <ul class="list">
-        @foreach (var past in Feedback.Past)
-        {
-            <li @key="past">
-                <span>KW @past.Week/@past.Year: @(past.IsSkipped ? "ausgelassen" : "gekocht")</span>
-                <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => SkipAsync(past))">
-                    @(past.IsSkipped ? "Doch gekocht" : "Nicht gekocht")
-                </button>
-            </li>
-        }
-    </ul>
-}
 @if (_error is not null)
 {
     <p class="error" role="alert">@_error</p>

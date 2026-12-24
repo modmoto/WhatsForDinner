@@ -78,6 +78,6 @@ public static class RecipeTexts
     public static string Facts(int? minutes, int? calories) => string.Join(" · ", new[]
     {
         minutes is { } m ? $"{m} Min." : null,
-        calories is { } c ? $"{c} kcal pro Portion" : null,
+        calories is { } c ? $"{c} kcal" : null,
     }.OfType<string>());
 }

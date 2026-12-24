@@ -4,15 +4,15 @@
 
 <PageTitle>WhatsForDinner – Woche</PageTitle>
 
-<h1>Woche</h1>
+<h1 class="wide">Woche</h1>
 
 @if (_weeks.Count > 1)
 {
-    <nav class="week-switch" aria-label="Woche wählen">
+    <nav class="segmented" aria-label="Woche wählen">
         @for (var i = 0; i < _weeks.Count; i++)
         {
             var week = _weeks[i];
-            <a class="button @(week == _week ? "" : "secondary")" aria-current="@(week == _week ? "page" : null)"
+            <a aria-current="@(week == _week ? "page" : null)"
                href="./?week=@week.Week">@(i == 0 ? "Diese" : "Nächste") (KW @week.Week)</a>
         }
     </nav>
@@ -96,17 +96,14 @@
         }
     </ul>
 
-    @if (plan.MissingDishes > 0)
+    @if (plan.Dishes.Count == 0 && plan.MissingDishes > 0)
+    {
+        <EmptyState>Für diese Woche gibt es noch kein passendes Gericht.</EmptyState>
+    }
+    else if (plan.MissingDishes > 0)
     {
         <p class="hint">
-            @if (plan.Dishes.Count == 0)
-            {
-                <text>Für diese Woche gibt es noch kein passendes Gericht.</text>
-            }
-            else
-            {
-                <text>@(plan.MissingDishes == 1 ? "Ein Gericht fehlt" : $"{plan.MissingDishes} Gerichte fehlen"): Mehr passende gibt es nicht.</text>
-            }
+            @(plan.MissingDishes == 1 ? "Ein Gericht fehlt" : $"{plan.MissingDishes} Gerichte fehlen"): Mehr passende gibt es nicht.
         </p>
     }
 }

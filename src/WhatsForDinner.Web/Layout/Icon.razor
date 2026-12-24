@@ -1,0 +1,21 @@
+@* A line icon in the colour of the text around it. *@
+
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">@((MarkupString)Shapes[Name])</svg>
+
+@code {
+    private static readonly Dictionary<string, string> Shapes = new()
+    {
+        ["week"] = """<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>""",
+        ["recipes"] = """<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>""",
+        ["shopping"] = """<path d="M3 9h18l-1.7 9.4a2 2 0 0 1-2 1.6H6.7a2 2 0 0 1-2-1.6zM8 9l3-6M16 9l-3-6M9.5 13v3M14.5 13v3"/>""",
+        ["pantry"] = """<path d="M7 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M7 3h10v4H7zM5 12h14M5 17h14"/>""",
+        ["profile"] = """<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>""",
+        ["back"] = """<path d="m15 5-7 7 7 7"/>""",
+        ["check"] = """<path d="m5 12.5 4.5 4.5L19 7.5"/>""",
+        ["star"] = """<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>""",
+        ["heart"] = """<path d="M12 20s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.3 12 20 12 20z"/>""",
+        ["plate"] = """<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="4.5"/><path d="M12 5c0-1.5 1-3 3-3 0 2-1.5 3-3 3zM12 5c0-1.2-.8-2.3-2.5-2.3 0 1.5 1.2 2.3 2.5 2.3z"/>""",
+    };
+
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+}

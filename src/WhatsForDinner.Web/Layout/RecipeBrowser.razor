@@ -16,7 +16,7 @@
             @foreach (var category in categories.Categories)
             {
                 var chosen = category.Name == Category;
-                <a @key="category.Name" class="button @(chosen ? "" : "secondary")" aria-current="@(chosen ? "true" : null)"
+                <a @key="category.Name" aria-current="@(chosen ? "true" : null)"
                    href="@Address(chosen ? null : category.Name, Cuisine, Query)">@category.Name (@category.Recipes)</a>
             }
         </nav>
@@ -27,7 +27,7 @@
             @foreach (var cuisine in categories.Cuisines)
             {
                 var chosen = cuisine.Name == Cuisine;
-                <a @key="cuisine.Name" class="button @(chosen ? "" : "secondary")" aria-current="@(chosen ? "true" : null)"
+                <a @key="cuisine.Name" aria-current="@(chosen ? "true" : null)"
                    href="@Address(Category, chosen ? null : cuisine.Name, Query)">@cuisine.Name (@cuisine.Recipes)</a>
             }
         </nav>
@@ -43,7 +43,7 @@
             @(found.Hidden == 1 ? "Ein Gericht ist" : $"{found.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
         </p>
     }
-    <ul class="cards">
+    <ul class="cards gallery">
         @foreach (var recipe in found.Recipes)
         {
             <li @key="recipe.Id">

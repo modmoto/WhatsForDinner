@@ -8,11 +8,11 @@
 
 @if (_weeks.Count > 1)
 {
-    <nav class="week-switch" aria-label="Woche wählen">
+    <nav class="segmented" aria-label="Woche wählen">
         @for (var i = 0; i < _weeks.Count; i++)
         {
             var week = _weeks[i];
-            <a class="button @(week == _week ? "" : "secondary")" aria-current="@(week == _week ? "page" : null)"
+            <a aria-current="@(week == _week ? "page" : null)"
                href="shopping?week=@week.Week">@Label(i, week)</a>
         }
     </nav>
@@ -42,91 +42,101 @@
 {
     if (list.Items.Count == 0 && list.Staples.Count == 0)
     {
-        <p class="muted">Die Liste ist leer. Es gibt keine Gerichte, für die du einkaufen musst.</p>
+        <EmptyState Icon="shopping">Die Liste ist leer. Es gibt keine Gerichte, für die du einkaufen musst.</EmptyState>
     }
     else
     {
-        <div class="row actions">
-            <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Note?.NewText"
-                    disabled="@(NoteDisabled || list.Note?.NewText.Length is null or 0)"
-                    @onclick="SendToNoteAsync">
-                In Apple Notizen
-            </button>
-        </div>
-        if (list.Note is { HasSent: true } && list.Text.Length > 0)
-        {
-            if (list.Note.NewText.Length == 0)
-            {
-                <p class="muted">Alles ist schon an die Notiz gesendet.</p>
-            }
-            if (_confirmAll)
-            {
-                <p class="hint">Alle offenen Zeilen nochmal senden? Was schon in der Notiz steht, steht dann doppelt da.</p>
-                <div class="row actions">
-                    <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Text"
-                            disabled="@NoteDisabled" @onclick="SendToNoteAsync">
-                        Ja, nochmal senden
-                    </button>
-                    <button type="button" class="secondary" @onclick="() => _confirmAll = false">Abbrechen</button>
-                </div>
-            }
-            else
-            {
-                <div class="row actions">
-                    <button type="button" class="secondary" disabled="@NoteDisabled" @onclick="() => _confirmAll = true">
-                        Alles nochmal senden
-                    </button>
-                </div>
-            }
-        }
-        if (list.Basket is { } basket)
-        {
-            <form class="row actions" method="post" action="@basket.Action" target="_blank" rel="noopener">
-                <input type="hidden" name="@basket.Field" value="@basket.Value" />
-                <button type="submit" disabled="@(_busy || _savedAt is not null)" @onclick="BasketSentAsync">
-                    An REWE senden
+        <section class="panel" aria-label="Liste senden">
+            <div class="row actions">
+                <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Note?.NewText"
+                        disabled="@(NoteDisabled || list.Note?.NewText.Length is null or 0)"
+                        @onclick="SendToNoteAsync">
+                    In Apple Notizen
                 </button>
-            </form>
-        }
-        <div class="row actions">
-            <button type="button" class="secondary" data-copy-text="@list.Text"
-                    disabled="@(_busy || list.Text.Length == 0)">
-                Kopieren
-            </button>
-            <button type="button" class="secondary" data-share-text="@list.Text"
-                    disabled="@(_busy || list.Text.Length == 0)">
-                Teilen
-            </button>
-        </div>
-        <p class="muted" role="status" data-action-status></p>
+            </div>
+            @if (list.Basket is { } basket)
+            {
+                <form class="row actions" method="post" action="@basket.Action" target="_blank" rel="noopener">
+                    <input type="hidden" name="@basket.Field" value="@basket.Value" />
+                    <button type="submit" class="secondary" disabled="@(_busy || _savedAt is not null)" @onclick="BasketSentAsync">
+                        An REWE senden
+                    </button>
+                </form>
+            }
+            <div class="row actions">
+                <button type="button" class="secondary" data-copy-text="@list.Text"
+                        disabled="@(_busy || list.Text.Length == 0)">
+                    Kopieren
+                </button>
+                <button type="button" class="secondary" data-share-text="@list.Text"
+                        disabled="@(_busy || list.Text.Length == 0)">
+                    Teilen
+                </button>
+            </div>
+            @if (list.Note is { HasSent: true } && list.Text.Length > 0)
+            {
+                if (list.Note.NewText.Length == 0)
+                {
+                    <p class="muted">Alles ist schon an die Notiz gesendet.</p>
+                }
+                if (_confirmAll)
+                {
+                    <p class="hint">Alle offenen Zeilen nochmal senden? Was schon in der Notiz steht, steht dann doppelt da.</p>
+                    <div class="row actions">
+                        <button type="button" data-note-shortcut="@NoteSetup.ShortcutName" data-note-text="@list.Text"
+                                disabled="@NoteDisabled" @onclick="SendToNoteAsync">
+                            Ja, nochmal senden
+                        </button>
+                        <button type="button" class="secondary" @onclick="() => _confirmAll = false">Abbrechen</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="row actions">
+                        <button type="button" class="quiet" disabled="@NoteDisabled" @onclick="() => _confirmAll = true">
+                            Alles nochmal senden
+                        </button>
+                    </div>
+                }
+            }
+            <p class="muted" role="status" data-action-status></p>
+        </section>
         if (list.Text.Length == 0)
         {
-            <p class="hint">Alles abgehakt.</p>
+            <EmptyState Icon="check">Alles abgehakt.</EmptyState>
         }
-        <NoteSetup />
-        <ReweHelp />
     }
 
     @foreach (var aisle in list.Items.GroupBy(i => i.Aisle))
     {
-        <h2 @key="@($"heading-{aisle.Key}")">@RecipeTexts.Aisle(aisle.Key)</h2>
-        <ul class="list shopping" @key="@($"aisle-{aisle.Key}")">
-            @foreach (var item in aisle)
-            {
-                @Row(item)
-            }
-        </ul>
+        <section class="panel" @key="aisle.Key">
+            <h2>@RecipeTexts.Aisle(aisle.Key)</h2>
+            <ul class="list shopping">
+                @foreach (var item in aisle)
+                {
+                    @Row(item)
+                }
+            </ul>
+        </section>
     }
 
     if (list.Staples.Count > 0)
     {
-        <h2>Hast du wahrscheinlich</h2>
-        <ul class="list shopping">
-            @foreach (var item in list.Staples)
-            {
-                @Row(item)
-            }
-        </ul>
+        <section class="panel">
+            <h2>Hast du wahrscheinlich</h2>
+            <ul class="list shopping">
+                @foreach (var item in list.Staples)
+                {
+                    @Row(item)
+                }
+            </ul>
+        </section>
+    }
+
+    if (list.Items.Count > 0 || list.Staples.Count > 0)
+    {
+        <NoteSetup />
+        <ReweHelp />
     }
 }
 else if (!_failed)
@@ -252,22 +262,21 @@ else if (!_failed)
 
     private RenderFragment Row(ShoppingItemDto item) =>
         @<li class="@(item.Tick is null ? "" : "done")" @key="item.Key">
+            <button type="button" class="tick" aria-pressed="@Pressed(item, "Bought")" aria-label="@item.Name: Gekauft"
+                    disabled="@TickDisabled" @onclick="@(() => TickAsync(item, "Bought"))"><Icon Name="check" /></button>
             <span class="item-text">
                 <strong>@item.Name</strong>
                 <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))@(item.IsStockUp ? " · Vorratskauf" : "")</span>
                 @if (item.IsLow)
                 {
-                    <span class="muted">Noch genug da?</span>
+                    <span class="ask">Noch genug da?</span>
                 }
             </span>
-            <span class="item-ticks">
-                @TickButton(item, "Bought", "Gekauft")
-                @TickButton(item, "HaveIt", "Hab ich")
-            </span>
+            <button type="button" class="toggle" aria-pressed="@Pressed(item, "HaveIt")" aria-label="@item.Name: Hab ich"
+                    disabled="@TickDisabled" @onclick="@(() => TickAsync(item, "HaveIt"))">Hab ich</button>
         </li>;
 
-    private RenderFragment TickButton(ShoppingItemDto item, string tick, string label) =>
-        @<button type="button" class="@(item.Tick == tick ? "" : "secondary")"
-                 aria-pressed="@(item.Tick == tick ? "true" : "false")" aria-label="@item.Name: @label"
-                 disabled="@(_busy || _savedAt is not null)" @onclick="@(() => TickAsync(item, tick))">@label</button>;
+    private bool TickDisabled => _busy || _savedAt is not null;
+
+    private static string Pressed(ShoppingItemDto item, string tick) => item.Tick == tick ? "true" : "false";
 }

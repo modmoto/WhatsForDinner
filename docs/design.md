@@ -252,6 +252,11 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 119 | Photos: JPEG, PNG or WebP, told by their content, at most 8 MB; the app scales them to 1600 px first. At most 500 own recipes per household | The browser's scaling drops the place a photo was taken; the disk is limited |
 | 120 | Own recipes are changed and deleted by every member; a deleted one disappears from all weeks. Their ingredient names are not in the admin's list of unknown names | Visible to the household only |
 | 121 | An own recipe counts as proposed only when it was a dish of a week, not when it was only offered to swap to (narrows 59) | Otherwise one that is offered every week is never due |
+| 122 | Look: radish pink for actions and the current page, leaf green for "done" and "at home", amber for hints, dark aubergine text on near-white. Colours, radii and shadows are variables at the top of `app.css` | Fresh and healthy without HelloFresh's green or REWE's red; the food pictures stay the strongest colour |
+| 123 | The icon is a radish whose slice is a plate. Own line icons are in `Icon.razor`; fonts are those of the system | Works offline and needs no package |
+| 124 | Recipe lists on the phone show one large picture, then two pairs; a week's dishes and the swap page show large cards | A menu has about 100 dishes: large pictures, but still quick to look through |
+| 125 | In the shopping list a round check on the left means "Gekauft", "Hab ich" stays a button; how sending works is explained below the list | One thumb while shopping |
+| 126 | From 60rem width the navigation moves to the top and a recipe has two columns | Usable on a Mac |
 
 ## Plan
 
@@ -426,7 +431,9 @@ Technical:
   they are.
 - A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
-- Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
+- 8.2: Vorrat, Profil, Tauschen, Eigenes Rezept, Admin, Einladung and the sign-in page only have the new colours and controls. They
+  still need panels, `EmptyState`, `Icon` instead of "‹" and "✕", `toggle` buttons and wide layouts (`h1.wide`).
+- The look was checked in Chrome only, not on an iPhone (rounded system font, icon on the home screen, safe areas).
 
 ## Findings
 
