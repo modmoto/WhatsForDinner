@@ -8,10 +8,15 @@ namespace WhatsForDinner.Application.Households;
 /// <summary>The household of a signed-in user; the first sign-in creates it.</summary>
 public sealed class EnterHousehold(IHouseholdRepository households)
 {
-    public async Task<Household> ExecuteAsync(string userId, CancellationToken ct = default)
+    public async Task<Household> ExecuteAsync(string userId, string? name = null, CancellationToken ct = default)
     {
-        if (await households.FindByMemberAsync(userId, ct) is { } existing) return existing;
-        var created = Household.Create(userId);
+        if (await households.FindByMemberAsync(userId, ct) is { } existing)
+        {
+            if (existing.Rename(userId, name)) await households.SaveAsync(existing, ct);
+            return existing;
+        }
+
+        var created = Household.Create(userId, name);
         if (await households.TryAddAsync(created, ct)) return created;
         // a parallel request of the same user was faster
         return await households.FindByMemberAsync(userId, ct)

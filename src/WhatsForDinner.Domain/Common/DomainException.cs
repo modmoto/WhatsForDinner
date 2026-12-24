@@ -22,6 +22,10 @@ public enum DomainError
     RecipeNotProposed,
     TickUnknown,
     ItemNotOnList,
+    InvitationInvalid,
+    AlreadyMember,
+    CannotRemoveYourself,
+    MemberUnknown,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

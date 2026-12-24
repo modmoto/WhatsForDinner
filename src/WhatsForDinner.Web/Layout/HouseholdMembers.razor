@@ -1,0 +1,103 @@
+@inject Api Api
+@inject NavigationManager Nav
+
+@* Who belongs to the household, with inviting and removing. *@
+
+<section>
+    <h2>Haushalt</h2>
+    @if (_members is { } members)
+    {
+        <ul class="list">
+            @foreach (var member in members)
+            {
+                <li @key="member.Id">
+                    <span>@NameOf(member) @(member.IsYou ? "(du)" : "")</span>
+                    @if (!member.IsYou && _removing != member.Id)
+                    {
+                        <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => _removing = member.Id)">
+                            Entfernen
+                        </button>
+                    }
+                    @if (_removing == member.Id)
+                    {
+                        <span class="wide">@NameOf(member) sieht dann eure Daten nicht mehr.</span>
+                        <div class="row wide">
+                            <button type="button" disabled="@_busy" @onclick="@(() => RemoveAsync(member.Id))">
+                                Wirklich entfernen
+                            </button>
+                            <button type="button" class="secondary" @onclick="@(() => _removing = null)">Abbrechen</button>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (_invitation is { } invitation)
+        {
+            var link = $"{Nav.BaseUri}join#{invitation.Code}";
+            <p class="hint">
+                Schick den Link an die Person, die mitkochen soll. Er gilt einmal, bis
+                @invitation.ExpiresAt.LocalDateTime.ToString("d. MMMM", German). Sie braucht Premium-Zugang.
+            </p>
+            <p class="link">@link</p>
+            <div class="row actions">
+                <button type="button" data-copy-text="@link">Link kopieren</button>
+                <button type="button" class="secondary" data-share-text="@link">Teilen</button>
+            </div>
+            <p class="hint" role="status" data-action-status></p>
+        }
+        else
+        {
+            <button type="button" disabled="@_busy" @onclick="InviteAsync">Person einladen</button>
+        }
+    }
+    else if (!_failed)
+    {
+        <p class="muted">Lädt …</p>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+    @if (_failed)
+    {
+        <p role="alert">Der Haushalt konnte nicht geladen oder geändert werden. Prüfe deine Verbindung.</p>
+        <button type="button" class="secondary" @onclick="LoadAsync">Erneut versuchen</button>
+    }
+</section>
+
+@code {
+    private static readonly System.Globalization.CultureInfo German = new("de-DE");
+
+    private IReadOnlyList<MemberDto>? _members;
+    private InvitationDto? _invitation;
+    private string? _removing;
+    private bool _busy;
+    private bool _failed;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private static string NameOf(MemberDto member) => member.Name ?? "Mitglied";
+
+    private Task LoadAsync() => RunAsync(async () => _members = (await Api.MembersAsync()).Members);
+
+    private Task InviteAsync() => RunAsync(async () => _invitation = await Api.InviteAsync());
+
+    private Task RemoveAsync(string id) => RunAsync(async () =>
+    {
+        var result = await Api.RemoveMemberAsync(id);
+        if (result.Value is { } members) _members = members.Members;
+        else _error = ErrorTexts.For(result.Error);
+        _removing = null;
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        (_busy, _failed, _error) = (true, false, null);
+        try { await action(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+}

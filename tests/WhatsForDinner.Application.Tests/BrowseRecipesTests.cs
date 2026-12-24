@@ -32,7 +32,7 @@ public class BrowseRecipesTests
     {
         var (soup, pie) = (await StoredAsync("Moon soup"), await StoredAsync("Star pie", diet: Diet.Vegan));
         await MenuAsync(new IsoWeek(2026, 52), pie.Id, null, soup.Id, pie.Id);
-        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         household.Change(new DietProfile(Diet.Vegan, [], false, []));
         await _households.SaveAsync(household, Ct);
 
@@ -49,7 +49,7 @@ public class BrowseRecipesTests
     [Fact]
     public async Task Scales_the_ingredients_for_each_serving_choice_starting_at_the_households_default()
     {
-        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         var get = new GetHousehold(_households);
         await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, ct: Ct);
         var soup = await StoredAsync("Moon soup");
@@ -66,7 +66,7 @@ public class BrowseRecipesTests
     [InlineData(20, 2)]
     public async Task Starts_at_the_servings_asked_for_if_they_are_possible(int wanted, int servings)
     {
-        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         var soup = await StoredAsync("Moon soup");
 
         var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), new GetHousehold(_households))
@@ -78,7 +78,7 @@ public class BrowseRecipesTests
     [Fact]
     public async Task Another_households_recipe_does_not_exist()
     {
-        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         var secret = await StoredAsync("Secret stew", new HouseholdSource(Guid.NewGuid()));
         var get = new GetRecipe(_recipes, new InMemoryIngredientRepository(),
             new GetHousehold(_households));
@@ -89,7 +89,7 @@ public class BrowseRecipesTests
 
     private async Task<WeekRecipes> WeekAsync()
     {
-        var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
+        var household = await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
         return await new GetWeekRecipes(_menus, _recipes, new InMemoryIngredientRepository(),
             new GetHousehold(_households), new Clock()).ExecuteAsync(household.Id, Ct);
     }

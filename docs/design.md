@@ -209,6 +209,9 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 79 | Sending to REWE ticks nothing, but makes all dishes of the week chosen | The app cannot know what was ordered; what was sent is likely bought |
 | 80 | An allergen type of HelloFresh we do not know keeps the known ones and marks the data as incomplete: the recipe page says so, and it is filtered for every allergy. If no type is known, there is no data | One new spelling must not hide what is declared, nor pass as harmless |
 | 81 | Each stored recipe notes the parser version that read it. After a raise the next sync reads all pages again, also of earlier menus; files only if changed | A fixed parser repairs stored data by itself, also on the server |
+| 82 | The invitation link is `{app}/join#<code>`; only the hash of the code is stored, at most 10 invitations are open at a time | The part behind "#" never reaches the server's logs; a copy of the database gives no invitation |
+| 83 | Members are shown by the `given_name` of their token, stored with the household; without one as "Mitglied" | No other personal data is needed |
+| 84 | A member can remove the others, not themselves. A household nobody belongs to is deleted; its weeks and ratings stay in the database, out of reach | One leaves by joining another household; an empty one would break the rule of one household per user |
 
 ## Plan
 

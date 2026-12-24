@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Recipes;
@@ -30,6 +31,13 @@ internal static class Endpoints
             .AddEndpointFilter(CurrentHousehold.EnterAsync);
 
         MapHousehold(premium.MapGroup("/household"));
+        // not in the group that enters the own household first: who joins would get one only to leave it
+        api.MapPost("/invitations/join", async (JoinInvitationDto body, ClaimsPrincipal user, JoinHousehold join,
+            CancellationToken ct) =>
+        {
+            await join.ExecuteAsync(user.UserId(), user.DisplayName(), body.Code, ct);
+            return Results.NoContent();
+        }).RequireAuthorization(Auth.Premium);
         premium.MapGroup("/recipes").MapRecipes();
         premium.MapGroup("/weeks").MapWeeks();
         premium.MapGet("/ingredients", async (GetIngredients get, CancellationToken ct) =>
@@ -61,7 +69,30 @@ internal static class Endpoints
         household.MapPut("/diet-profile", async (CurrentHousehold current, DietProfileDto body,
             ChangeDietProfile change, CancellationToken ct) =>
             ToDto((await change.ExecuteAsync(current.Id, ToDomain(body), ct)).DietProfile));
+
+        MapMembers(household);
     }
+
+    private static void MapMembers(RouteGroupBuilder household)
+    {
+        household.MapGet("/members", async (CurrentHousehold current, ClaimsPrincipal user, GetHousehold get,
+            CancellationToken ct) => ToDto(await get.ExecuteAsync(current.Id, ct), user));
+
+        // the id in the body: addresses end up in logs
+        household.MapPost("/members/remove", async (CurrentHousehold current, ClaimsPrincipal user,
+                RemoveMemberDto body, RemoveMember remove, CancellationToken ct) =>
+            ToDto(await remove.ExecuteAsync(current.Id, user.UserId(), body.Id, ct), user));
+
+        household.MapPost("/invitations", async (CurrentHousehold current, InviteToHousehold invite,
+            CancellationToken ct) =>
+        {
+            var invitation = await invite.ExecuteAsync(current.Id, ct);
+            return new InvitationDto(invitation.Code, invitation.ExpiresAt);
+        });
+    }
+
+    private static MembersDto ToDto(Household household, ClaimsPrincipal user) => new(
+        [.. household.Members.Select(m => new MemberDto(m.UserId, m.Name, m.UserId == user.UserId()))]);
 
     private static void MapAdmin(RouteGroupBuilder admin)
     {

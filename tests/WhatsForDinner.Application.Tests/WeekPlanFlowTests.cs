@@ -121,7 +121,7 @@ public class WeekPlanFlowTests
             () => Get.ExecuteAsync(id, new IsoWeek(year, week), Ct))).Error);
     }
 
-    private async Task<Guid> EnterAsync() => (await new EnterHousehold(_households).ExecuteAsync("anna", Ct)).Id;
+    private async Task<Guid> EnterAsync() => (await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct)).Id;
 
     private static IEnumerable<string> Names(WeekPlanView plan) => plan.Dishes.Select(d => d.Recipe.Content.Name);
 

@@ -11,7 +11,7 @@ public class HouseholdTests
     {
         var household = Household.Create("anna");
 
-        Assert.Equal(["anna"], household.Members);
+        Assert.Equal([new Member("anna", null)], household.Members);
         Assert.Equal(3, household.Settings.DishesPerWeek);
         Assert.Equal(2, household.Settings.DefaultServings);
         Assert.Null(household.Settings.ProposalCount);
@@ -34,5 +34,59 @@ public class HouseholdTests
             () => new HouseholdSettings(3, 2, null, [.. Enumerable.Repeat(DishWish.Meat, 15)])).Error);
         Assert.Equal(DomainError.DishWishUnknown, Assert.Throws<DomainException>(
             () => new HouseholdSettings(3, 2, null, [(DishWish)99])).Error);
+    }
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 24, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void An_invitation_works_once()
+    {
+        var household = Household.Create("anna");
+        var (code, _) = household.Invite(Now);
+
+        household.Join(code, new Member("ben", "Ben"), Now.AddDays(6));
+
+        Assert.True(household.IsMember("ben"));
+        Assert.Equal(DomainError.InvitationInvalid, Assert.Throws<DomainException>(
+            () => household.Join(code, new Member("cleo", null), Now)).Error);
+    }
+
+    [Fact]
+    public void An_invitation_ends_after_seven_days()
+    {
+        var household = Household.Create("anna");
+        var (code, invitation) = household.Invite(Now);
+
+        Assert.Equal(Now.AddDays(7), invitation.ExpiresAt);
+        Assert.NotEqual(code, invitation.CodeHash);
+        Assert.Equal(DomainError.InvitationInvalid, Assert.Throws<DomainException>(
+            () => household.Join(code, new Member("ben", null), Now.AddDays(7))).Error);
+    }
+
+    [Fact]
+    public void A_member_cannot_join_again_and_keeps_the_invitation_for_others()
+    {
+        var household = Household.Create("anna");
+        var (code, _) = household.Invite(Now);
+
+        Assert.Equal(DomainError.AlreadyMember, Assert.Throws<DomainException>(
+            () => household.Join(code, new Member("anna", null), Now)).Error);
+        Assert.Single(household.Invitations);
+    }
+
+    [Theory]
+    [InlineData("anna", DomainError.CannotRemoveYourself)]
+    [InlineData("cleo", DomainError.MemberUnknown)]
+    public void Refuses_to_remove(string userId, DomainError error) => Assert.Equal(error,
+        Assert.Throws<DomainException>(() => Household.Create("anna").Remove(userId, "anna")).Error);
+
+    [Fact]
+    public void A_missing_name_keeps_the_known_one()
+    {
+        var household = Household.Create("anna", "Anna");
+
+        Assert.False(household.Rename("anna", null));
+        Assert.True(household.Rename("anna", "Anni"));
+        Assert.Equal("Anni", household.Members[0].Name);
     }
 }

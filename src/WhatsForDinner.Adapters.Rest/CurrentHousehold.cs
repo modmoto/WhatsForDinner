@@ -14,7 +14,7 @@ internal sealed record CurrentHousehold(Guid Id)
         // asked by the parameter binding and by the filter: look it up once per request
         if (context.Features.Get<CurrentHousehold>() is { } known) return known;
         var household = await context.RequestServices.GetRequiredService<EnterHousehold>()
-            .ExecuteAsync(context.User.FindFirstValue("sub")!, context.RequestAborted);
+            .ExecuteAsync(context.User.UserId(), context.User.DisplayName(), context.RequestAborted);
         var current = new CurrentHousehold(household.Id);
         context.Features.Set(current);
         return current;

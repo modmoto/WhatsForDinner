@@ -31,6 +31,10 @@ public static class ErrorTexts
             DomainError.RecipeNotProposed => "Dieses Rezept steht nicht mehr zur Auswahl.",
             DomainError.TickUnknown => "Das kannst du hier nicht abhaken.",
             DomainError.ItemNotOnList => "Das steht nicht mehr auf der Einkaufsliste.",
+            DomainError.InvitationInvalid => "Die Einladung ist abgelaufen oder wurde schon benutzt.",
+            DomainError.AlreadyMember => "Du gehörst schon zu diesem Haushalt.",
+            DomainError.CannotRemoveYourself => "Dich selbst kannst du nicht entfernen.",
+            DomainError.MemberUnknown => "Diese Person gehört nicht mehr zum Haushalt.",
             _ => Unknown,
         }
         : Unknown;

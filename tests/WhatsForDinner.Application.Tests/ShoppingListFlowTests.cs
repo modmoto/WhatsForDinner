@@ -146,7 +146,7 @@ public class ShoppingListFlowTests
     private async Task<Guid> EnterAsync()
     {
         await NewMenuAsync();
-        return (await new EnterHousehold(_households).ExecuteAsync("anna", Ct)).Id;
+        return (await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct)).Id;
     }
 
     private int _menusSynced;

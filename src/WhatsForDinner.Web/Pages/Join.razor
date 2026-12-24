@@ -1,0 +1,57 @@
+@page "/join"
+@inject Api Api
+@inject ShoppingCache Shopping
+@inject NavigationManager Nav
+
+<PageTitle>WhatsForDinner – Einladung</PageTitle>
+
+<h1>Einladung</h1>
+
+@if (_joined)
+{
+    <p role="status">Du gehörst jetzt zum Haushalt.</p>
+    <a class="button" href="">Zur Woche</a>
+}
+else if (_code.Length == 0)
+{
+    <p>Der Link ist unvollständig. Öffne ihn noch einmal aus der Nachricht.</p>
+}
+else
+{
+    <p>Du wurdest eingeladen, in einem Haushalt mitzukochen.</p>
+    <p class="hint">Du verlässt dabei deinen bisherigen Haushalt und siehst seine Wochen, Listen und Bewertungen nicht mehr.</p>
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+    <button type="button" disabled="@_busy" @onclick="JoinAsync">Beitreten</button>
+}
+
+@code {
+    private string _code = "";
+    private bool _joined;
+    private bool _busy;
+    private string? _error;
+
+    // behind "#", so the code is not sent to the server with the page
+    protected override void OnInitialized() => _code = new Uri(Nav.Uri).Fragment.TrimStart('#');
+
+    private async Task JoinAsync()
+    {
+        (_busy, _error) = (true, null);
+        try
+        {
+            if (await Api.JoinAsync(_code) is { } code) _error = ErrorTexts.For(code);
+            else
+            {
+                await Shopping.ClearAsync(); // the lists of the old household
+                _joined = true;
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Das Beitreten hat nicht geklappt. Prüfe deine Verbindung.";
+        }
+        finally { _busy = false; }
+    }
+}

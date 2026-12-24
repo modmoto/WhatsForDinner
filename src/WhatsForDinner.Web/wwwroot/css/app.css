@@ -84,6 +84,8 @@ fieldset .check { padding: 0 var(--pad); }
 [data-action-status] { margin: 0; }
 
 input[type=search] { width: 100%; }
+.link { overflow-wrap: anywhere; user-select: all; }
+.row.wide > * { flex: 1; min-width: 0; }
 .list li:has(button) { align-items: center; }
 
 /* new version ready (js/update.js) */

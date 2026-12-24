@@ -72,6 +72,10 @@ public static class Auth
         }
     }
 
+    public static string UserId(this ClaimsPrincipal user) => user.FindFirstValue("sub")!;
+
+    public static string? DisplayName(this ClaimsPrincipal user) => user.FindFirstValue(NameClaim);
+
     /// <summary>The admin's identity as the dashboard cookie carries it.</summary>
     public static ClaimsPrincipal ForDashboard(ClaimsPrincipal admin) =>
         new(new ClaimsIdentity(admin.Claims.Where(c => c.Type is "sub" or NameClaim or RoleClaim), Dashboard,

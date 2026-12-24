@@ -128,6 +128,14 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
 
         public Task<Household?> FindAsync(Guid id, CancellationToken ct = default) => Task.FromResult(_only);
 
+        public Task<Household?> FindByInvitationAsync(string codeHash, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<bool> TryTakeInvitationAsync(Guid householdId, string codeHash, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+
         public Task<bool> TryAddAsync(Household household, CancellationToken ct = default)
         {
             _only = household;

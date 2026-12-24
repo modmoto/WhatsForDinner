@@ -27,6 +27,35 @@ public sealed class Api(HttpClient http)
     public Task<Saved<DietProfileDto>> ChangeDietProfileAsync(DietProfileDto profile) =>
         PutAsync<DietProfileDto, DietProfileDto>("api/household/diet-profile", profile);
 
+    public Task<MembersDto> MembersAsync() => http.GetFromJsonAsync<MembersDto>("api/household/members")!;
+
+    public async Task<Saved<MembersDto>> RemoveMemberAsync(string id)
+    {
+        using var response = await http.PostAsJsonAsync("api/household/members/remove", new RemoveMemberDto(id));
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<MembersDto>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new Saved<MembersDto>(await response.Content.ReadFromJsonAsync<MembersDto>(), null);
+    }
+
+    public async Task<InvitationDto> InviteAsync()
+    {
+        using var response = await http.PostAsync("api/household/invitations", null);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<InvitationDto>())!;
+    }
+
+    /// <summary>The error code if the invitation was refused, else null.</summary>
+    public async Task<string?> JoinAsync(string code)
+    {
+        using var response = await http.PostAsJsonAsync("api/invitations/join", new JoinInvitationDto(code));
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "";
+        response.EnsureSuccessStatusCode();
+        ForgetWeeks();
+        return null;
+    }
+
     public async Task<IReadOnlyList<IngredientChoiceDto>> IngredientsAsync() =>
         await http.GetFromJsonAsync<IngredientChoiceDto[]>("api/ingredients") ?? [];
 

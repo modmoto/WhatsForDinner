@@ -18,6 +18,18 @@ public sealed record HouseholdSettingsDto(
 public sealed record DietProfileDto(
     string? Diet, IReadOnlyList<string> Allergies, bool AvoidTraces, IReadOnlyList<string> NeverEat);
 
+/// <summary>Name null: not known.</summary>
+public sealed record MemberDto(string Id, string? Name, bool IsYou);
+
+public sealed record MembersDto(IReadOnlyList<MemberDto> Members);
+
+public sealed record RemoveMemberDto(string Id);
+
+/// <summary>Code: of the invitation link; it can be used once.</summary>
+public sealed record InvitationDto(string Code, DateTimeOffset ExpiresAt);
+
+public sealed record JoinInvitationDto(string Code);
+
 /// <summary>An ingredient to choose; Aliases are other names to find it by.</summary>
 public sealed record IngredientChoiceDto(string Id, string Name, IReadOnlyList<string> Aliases);
 
