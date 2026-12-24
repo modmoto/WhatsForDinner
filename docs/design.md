@@ -9,7 +9,8 @@ picks, the app turns the picks into a shopping list.
 
 **Week**
 - Each week holds N dishes (setting, default 3). If nobody does anything, the app has already picked them.
-- About 30 varied proposals with picture to swap from, sensibly sorted. Weekly only, no other interval.
+- Varied proposals with picture to swap from, sensibly sorted. How many is a setting; default: as many as HelloFresh's
+  menu of that week (about 70-110). Weekly only, no other interval.
 - Mix: wishes such as one meat, one fish, one reduced-calorie dish. Set in general, can be changed for one week.
 - Badges: new recipe, never cooked, liked last time (4-5 stars).
 
@@ -125,6 +126,13 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 16 | The shopping list is calculated, not stored | It cannot get out of step with week and pantry |
 | 17 | Data goes to Apple Notes one way and is only appended | The household's own entries are never overwritten |
 | 18 | Test fixtures hold made-up recipes in HelloFresh's format | No copied content in the repo |
+| 19 | The HelloFresh sync may be built and started, weekly menus first | Approved by the user |
+| 20 | The number of proposals is a household setting, default: all dishes of the week's menu | The user wants to see as much as HelloFresh shows |
+| 21 | Invited people need the premium role, the admin grants it once | Closed beta |
+| 22 | 2 servings by default, changeable per dish | Household size |
+| 23 | Dishes of a week that is over count as cooked unless marked as skipped | The pantry needs no tap after every meal |
+| 24 | The app opens the next week from Thursday | In time for the weekend shopping |
+| 25 | "May contain traces" does not filter, switchable | Would hide too much |
 
 ## Plan
 
@@ -231,16 +239,10 @@ Can move to any place after M3, the UI holds no logic.
 
 ## Open points
 
-For the user, with the recommended answer:
+For the user:
 
-1. May the HelloFresh sync be built and started, weekly menus first? Yes.
-2. One rating per recipe and household? Yes (latest statement; the first idea was one per person plus average).
-3. Do invited people, children included, need the premium role? Yes, the admin grants it once.
-4. How many servings by default? HelloFresh has amounts for 2, 3 and 4. Recommended: 2, changeable per dish.
-5. Do dishes count as cooked when the week is over? Yes, otherwise the pantry needs a tap after every meal.
-6. From which day does the app open the next week? Thursday, in time for the weekend shopping.
-7. Do traces count for allergies? No, with a switch.
-8. Which iOS version do the household's iPhones have? 27 can add to a section of a note, 26 only at its end.
+- Which iOS version do the household's iPhones have (needed for task 4.1)? 27 can add to a section of a note, 26 only at
+  its end.
 
 Technical:
 
@@ -262,7 +264,7 @@ Technical:
   |---|---|---|---|---|---|---|---|
   | Dishes | 89 | 100 | 74 | 94 | 94 | 106 | 107 |
 
-  HelloFresh advertises "over 30". Our 30 proposals are a selection, "show more" leads to browsing.
+  HelloFresh advertises "over 30".
 - W53: 94 different dishes, 15 tagged vegetarian, 5 vegan. A vegan household needs the archive soon.
 - Only 14 of these 94 are in the recipe sitemap. The three others checked had a complete recipe page with PDF card.
 - Tags: diet, "Family", "High Protein", "Low Carb", "Kalorien im Blick" (reduced calories), "Schnell", "Neu",
