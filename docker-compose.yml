@@ -9,6 +9,10 @@ services:
       - Mongo__ConnectionString=mongodb://admin:${DB_SECRET}@mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}:27017/?authSource=admin
       # host of this stage's identity provider (no "https://"); unset or empty = production
       - Auth__Authority=https://${IDENTITY_BASE_URI:-identity.modmoto.dev}
+      # recipe pictures and PDF cards; the image prepares /data/files for the app user
+      - Files__Path=${FILES_PATH:-/data/files}
+    volumes:
+      - files-whats-for-dinner:${FILES_PATH:-/data/files}
     depends_on:
       - mongo-db
     networks:
@@ -40,3 +44,5 @@ networks:
 volumes:
   mongo-db-whats-for-dinner:
     name: mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}
+  files-whats-for-dinner:
+    name: files-whats-for-dinner-${CONTAINER_SUFFIX}

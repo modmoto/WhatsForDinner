@@ -44,6 +44,14 @@ The provider needs the client with the redirect URIs `{app}/authentication/login
 `{app}/authentication/logout-callback` (local: `http://localhost:5180`). Admins carry the role `admin-whats-for-dinner` and
 get `/admin` (sync, job dashboard).
 
+## Recipe files
+
+Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them with signed links that expire.
+
+| Setting (env: `Files__…`) | Default |
+|---|---|
+| `Files:Path` | `WhatsForDinner/files` in the local app data folder; in the container `/data/files` (volume) |
+
 ## PWA
 
 The service worker only caches in the published build. Test offline:
@@ -77,6 +85,7 @@ docker build -t whats-for-dinner .
 | `DB_SECRET` (secret) | letters and digits only; password of `admin`, applied on the first start only | own value |
 | `TAG` | build id of the artifact | build id of the artifact |
 | `IDENTITY_BASE_URI` | `identity.modmoto.dev` | `test.identity.modmoto.dev` |
+| `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.
 4. Sign-in: client `whats-for-dinner` in the repo `modmoto/IdentityServer`; give admins the role `admin-whats-for-dinner` in the

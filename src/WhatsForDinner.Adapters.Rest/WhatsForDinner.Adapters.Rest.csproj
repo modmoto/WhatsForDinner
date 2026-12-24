@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WhatsForDinner.Application\WhatsForDinner.Application.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.Files\WhatsForDinner.Adapters.Files.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Contracts\WhatsForDinner.Contracts.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Mongo\WhatsForDinner.Adapters.Mongo.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Web\WhatsForDinner.Web.csproj" />
@@ -11,6 +12,10 @@
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WhatsForDinner.Adapters.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

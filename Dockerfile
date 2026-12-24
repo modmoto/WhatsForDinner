@@ -4,6 +4,7 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+COPY ["src/WhatsForDinner.Adapters.Files/WhatsForDinner.Adapters.Files.csproj", "src/WhatsForDinner.Adapters.Files/"]
 COPY ["src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj", "src/WhatsForDinner.Adapters.Mongo/"]
 COPY ["src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj", "src/WhatsForDinner.Adapters.Rest/"]
 COPY ["src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj", "src/WhatsForDinner.Adapters.Sync/"]
@@ -27,5 +28,8 @@ COPY docker-entrypoint.sh .
 ENV ASPNETCORE_HTTP_PORTS=80
 # sync process: only reachable inside the container, its /sync/* URLs have no login
 ENV SYNC_URLS=http://127.0.0.1:5090
+# recipe pictures and PDF cards; a new volume mounted here takes over the owner
+ENV Files__Path=/data/files
+RUN mkdir -p /data/files && chown $APP_UID /data/files
 USER $APP_UID
 ENTRYPOINT ["bash", "docker-entrypoint.sh"]

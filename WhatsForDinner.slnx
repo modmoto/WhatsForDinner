@@ -18,9 +18,11 @@
     <File Path="docs/design.md" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/WhatsForDinner.Adapters.Tests/WhatsForDinner.Adapters.Tests.csproj" />
     <Project Path="tests/WhatsForDinner.Application.Tests/WhatsForDinner.Application.Tests.csproj" />
     <Project Path="tests/WhatsForDinner.Domain.Tests/WhatsForDinner.Domain.Tests.csproj" />
   </Folder>
+  <Project Path="src/WhatsForDinner.Adapters.Files/WhatsForDinner.Adapters.Files.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Mongo/WhatsForDinner.Adapters.Mongo.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Rest/WhatsForDinner.Adapters.Rest.csproj" />
   <Project Path="src/WhatsForDinner.Adapters.Sync/WhatsForDinner.Adapters.Sync.csproj" />

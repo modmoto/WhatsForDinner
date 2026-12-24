@@ -1,5 +1,6 @@
 using Hangfire;
 using Hangfire.Dashboard;
+using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
 using WhatsForDinner.Application;
@@ -10,6 +11,7 @@ var mongo = builder.Configuration.GetSection("Mongo").Get<MongoOptions>() ?? new
 builder.Services
     .AddApplication()
     .AddMongo(mongo)
+    .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
     .AddMongoSyncQueue(mongo);
 // dashboard only – jobs run in the sync process (no AddHangfireServer here)
 builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
@@ -27,6 +29,7 @@ app.UseAuthorization();
 // in WhatsForDinner.Web) – no MapFallbackToFile on top: two fallbacks are ambiguous (500)
 app.MapStaticAssets();
 app.MapApi();
+app.MapRecipeFiles();
 app.MapHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new CheckedByEndpoint()] })
     .RequireAuthorization(Auth.Dashboard);
 

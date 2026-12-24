@@ -140,6 +140,8 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 30 | An amount that does not lie between those of the fewest and most servings is a mistake of the source and is interpolated instead | HelloFresh has "450 pieces" of salmon for 3 persons |
 | 31 | Allergens are the 14 of the EU; wheat, spelt etc. count as gluten, almonds etc. as nuts | Enough for a filter, errs on the safe side |
 | 32 | "To taste" is an ingredient without an amount; unknown units keep the source's name | Nothing is guessed or lost |
+| 33 | Files are served by signed links, valid for 1-2 hours; the key is random per process | An `<img>` sends no token; no secret to manage, a restart only voids open links |
+| 34 | File names are ASCII letters, digits, `-`, `_` and `.` | No path can leave the recipe's folder |
 
 ## Plan
 
@@ -252,9 +254,9 @@ Technical:
 
 - How to get REWE and Aldi prices: in the user's browser, for example with an extension. Blocks against server requests
   are not circumvented.
-- An `<img>` sends no token, so the API hands out short-lived signed links to the files.
-- Files: `<volume>/recipes/<recipeId>/`, path configurable, also in `docker-compose.yml`. Room needed: up to 30 GB for
-  PDF cards, main images about 3 GB, step images more (not measured).
+- Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
+  measured).
+- The files volume is not backed up. Own recipe photos (7.3) need it.
 - HelloFresh's texts and photos are protected by copyright; showing them to other users is a legal risk.
 - The household settings have API endpoints but no page yet (task 2.2).
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.

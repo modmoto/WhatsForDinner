@@ -1,4 +1,5 @@
 using Hangfire;
+using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Sync;
 using WhatsForDinner.Application;
@@ -14,6 +15,7 @@ builder.Services
     .AddSync()
     .AddSingleton<IGreetingSource, FakeGreetingSource>()
     .AddMongo(mongo)
+    .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
     .AddMongoSyncQueue(mongo);
 
 builder.Services.AddHangfire((sp, c) => c.UseStorage(sp.GetRequiredService<JobStorage>()));
