@@ -17,6 +17,7 @@ public interface IArchiveRepository
     /// <summary>Adds or replaces the pages of these addresses.</summary>
     Task SavePagesAsync(IReadOnlyList<ArchivePage> pages, CancellationToken ct = default);
 
+    /// <summary>The latest changed first: the oldest recipes of the source are mostly empty.</summary>
     Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default);
 
     Task<ArchiveCounts> CountAsync(CancellationToken ct = default);

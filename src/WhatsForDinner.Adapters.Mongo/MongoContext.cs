@@ -64,7 +64,7 @@ internal sealed class MongoContext
                 PartialFilterExpression = Builders<RecipeDoc>.Filter.Type(d => d.SourceRecipeId, BsonType.String),
             }));
         await ArchivePages.Indexes.CreateOneAsync(new CreateIndexModel<ArchivePageDoc>(
-            Builders<ArchivePageDoc>.IndexKeys.Ascending(d => d.State)));
+            Builders<ArchivePageDoc>.IndexKeys.Ascending(d => d.State).Descending(d => d.ChangedAt).Ascending(d => d.Id)));
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));

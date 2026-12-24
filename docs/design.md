@@ -241,7 +241,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 108 | Estimates are shown rounded with "ca.", counted amounts as entered | They must not look more exact than they are |
 | 109 | The pantry takes g, kg, ml, l, pieces and packs, no spoons | That is what one reads off at home |
 | 110 | The archive sync is started and stopped on the admin page only; a restart of the sync process resumes a running one. Each start reads the sitemap again, then only what is new, changed (`lastmod`), failed or read by an older parser | It needs about 40 GB and the server's disk is unverified |
-| 111 | It works in parts of 5 minutes, each queueing the next, in the same single worker as the menu sync and through the same source | One request per second over both; a menu sync waits a few minutes, not days |
+| 111 | It works in parts of 5 minutes, newest recipes first, each part queueing the next, in the same single worker as the menu sync and through the same source | One request per second over both; a menu sync waits a few minutes, not days |
 | 112 | It stops when less than `Archive:KeepFreeGigabytes` (5) is free on the disk of the files, on a 403 or 429, or after 10 failures in a row | A full disk would also stop the database |
 | 113 | A recipe already stored in the current version with all its files is not asked for again | Menu recipes are not loaded twice |
 

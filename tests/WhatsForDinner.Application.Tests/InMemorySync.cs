@@ -144,7 +144,10 @@ internal sealed class InMemoryArchiveRepository : IArchiveRepository
 
     public Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<ArchivePage>>(
-            [.. _pages.Values.Where(p => p.State == ArchivePageState.Pending).Take(count)]);
+            [
+                .. _pages.Values.Where(p => p.State == ArchivePageState.Pending)
+                    .OrderByDescending(p => p.ChangedAt).ThenBy(p => p.Page.AbsoluteUri).Take(count),
+            ]);
 
     public Task<ArchiveCounts> CountAsync(CancellationToken ct = default) =>
         Task.FromResult(new ArchiveCounts(_pages.Count, _pages.Values.Count(p => p.State == ArchivePageState.Done),

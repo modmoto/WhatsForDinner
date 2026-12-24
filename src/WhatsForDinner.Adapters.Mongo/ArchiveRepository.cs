@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
@@ -21,6 +23,8 @@ internal sealed class ArchivePageDoc
     public string Id { get; set; } = "";
 
     public string? RecipeId { get; set; }
+
+    [BsonRepresentation(BsonType.DateTime)]
     public DateTimeOffset? ChangedAt { get; set; }
     public ArchivePageState State { get; set; }
     public int ParserVersion { get; set; }
@@ -71,7 +75,8 @@ internal sealed class ArchiveRepository(MongoContext context) : IArchiveReposito
 
     public async Task<IReadOnlyList<ArchivePage>> PendingAsync(int count, CancellationToken ct = default) =>
     [
-        .. (await context.ArchivePages.Find(d => d.State == ArchivePageState.Pending).Limit(count).ToListAsync(ct))
+        .. (await context.ArchivePages.Find(d => d.State == ArchivePageState.Pending)
+                .SortByDescending(d => d.ChangedAt).ThenBy(d => d.Id).Limit(count).ToListAsync(ct))
             .Select(ToDomain),
     ];
 
