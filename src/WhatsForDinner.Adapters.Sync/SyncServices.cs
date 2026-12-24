@@ -22,8 +22,11 @@ public static class SyncServices
             .AddHelloFresh()
             .AddIngredients()
             .AddMongo(mongo)
-            .AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions())
             .AddMongoSyncQueue(mongo);
+
+        var upload = builder.Configuration.GetSection("Upload").Get<UploadOptions>() ?? new UploadOptions();
+        if (upload.Url.Length > 0) builder.Services.AddRemoteRecipeFiles(upload);
+        else builder.Services.AddRecipeFiles(builder.Configuration.GetSection("Files").Get<FilesOptions>() ?? new FilesOptions());
 
         var console = new JobConsole();
         builder.Logging.AddProvider(console);

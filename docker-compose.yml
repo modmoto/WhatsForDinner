@@ -13,6 +13,8 @@ services:
       - Files__Path=${FILES_PATH:-/data/files}
       # false: the jobs run elsewhere (deploy/home), this server only queues them
       - Sync__Enabled=${SYNC_ENABLED:-true}
+      # lets a sync elsewhere store files here; unset = no uploads
+      - Upload__Key=${FILES_UPLOAD_KEY:-}
       # the archive sync stops when less than this is free on the disk of the files
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
     volumes:

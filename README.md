@@ -128,15 +128,14 @@ Open the page once, stop the server, reload.
 ## Sync at home
 
 HelloFresh refuses the server, so the jobs of both stages run on a machine at home (`SYNC_ENABLED=false` on the server).
-`deploy/home` connects to the server's database through SSH and uploads new files with `rsync`.
+`deploy/home` connects to the server's database and stores files through `/api/upload`, protected by
+`FILES_UPLOAD_KEY`. It runs the image the pipeline builds.
 
-1. Create a key without passphrase, add it on the server, keep the server's key in a `known_hosts` file.
-2. Copy `deploy/home/env.example` to `deploy/home/prod.env` and `test.env` and fill them in.
-3. `docker compose --env-file prod.env up -d --build` in `deploy/home`, the same with `test.env`; again after each
-   release, so both run the same version.
+1. Clone the repo into the home directory of the home server.
+2. `deploy/home/setup-secrets.sh <server> <server ip> <home server>` once; add the key to both variable groups; release.
+3. On the home server add to `crontab -e`: `*/15 * * * * $HOME/WhatsForDinner/deploy/home/update.sh`
 
-The SSH user must be allowed to write into the files volume (usually `root`). The disk check of the archive looks at
-the home machine, which keeps a copy of all files (about 40 GB per stage).
+The database connection is not encrypted.
 
 ## Release (Azure DevOps)
 
@@ -157,6 +156,7 @@ docker build -t whats-for-dinner .
 | `DB_SECRET` (secret) | letters and digits only; password of `admin`, applied on the first start only | own value |
 | `TAG` | build id of the artifact | build id of the artifact |
 | `IDENTITY_BASE_URI` | `identity.modmoto.dev` | `test.identity.modmoto.dev` |
+| `FILES_UPLOAD_KEY` (secret) | at least 32 characters, same as in `deploy/home` | same or own value |
 | `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.

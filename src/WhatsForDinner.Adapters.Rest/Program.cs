@@ -1,5 +1,6 @@
 using Hangfire;
 using Hangfire.Dashboard;
+using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
 
@@ -19,6 +20,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapApi();
 app.MapRecipeFiles();
+app.MapUpload(app.Configuration.GetSection("Upload").Get<UploadOptions>() ?? new UploadOptions());
 app.MapHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new CheckedByEndpoint()] })
     .RequireAuthorization(Auth.Dashboard);
 
