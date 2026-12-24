@@ -196,9 +196,32 @@ public class SyncWeekMenusTests
     }
 
     [Fact]
+    public async Task Dishes_without_a_published_page_are_no_failure()
+    {
+        _source.Week(2026, 53, [.. Enumerable.Range(1, 20).Select(i => $"gone-{i}"), "soup"]);
+
+        var run = await SyncAsync();
+
+        Assert.Equal((SyncState.Done, 0, 1), (run.State, run.Failures, run.PagesRead));
+        Assert.Null(_menus[2026, 53].Entries[0].RecipeId);
+    }
+
+    [Fact]
+    public async Task Only_four_weeks_ahead_are_read()
+    {
+        foreach (var week in new[] { (2026, 53), (2027, 1), (2027, 2), (2027, 3), (2027, 4), (2027, 5) })
+            _source.Week(week.Item1, week.Item2, "soup");
+
+        var run = await SyncAsync();
+
+        Assert.Equal(5, run.Weeks);
+    }
+
+    [Fact]
     public async Task Many_failures_in_a_row_stop_the_run()
     {
-        _source.Week(2026, 53, [.. Enumerable.Range(1, 20).Select(i => $"gone-{i}")]);
+        _source.Week(2026, 53, [.. Enumerable.Range(1, 20).Select(i => $"dish-{i}")]);
+        _source.Fails = true;
 
         var run = await SyncAsync();
 

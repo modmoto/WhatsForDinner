@@ -283,6 +283,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 144 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns. Blank pages (PDFsharp) let every recipe start on a front, for printing on both sides | One file to print; merging needs no work in the browser |
 | 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 140 | Apple Notes is removed: button, shortcut guide, stored sent lines. The list is copied or shared by hand. Replaces 17, 71 to 75 and 138 | The user finds the shortcut way too clumsy |
+| 147 | The menu sync reads this week and at most four ahead. A recipe page that does not exist yet (404) is no failure and does not count to the limit of 39 | More is not needed; menus name dishes before their pages are published |
 
 ## Plan
 

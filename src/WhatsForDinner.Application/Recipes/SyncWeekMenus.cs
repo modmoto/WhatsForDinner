@@ -21,7 +21,7 @@ public sealed class SyncWeekMenus(
     ILogger<SyncWeekMenus> log)
 {
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromDays(7);
-    public const int MostWeeks = 9;
+    public const int MostWeeks = 5;
     public const int FailuresInARow = 10;
     private const int NamedFailures = 10;
 
@@ -157,8 +157,14 @@ public sealed class SyncWeekMenus(
     private async Task<MenuEntry> ReadRecipeAsync(MenuEntry entry, CancellationToken ct)
     {
         _asked.Add(entry.Page);
-        var page = await source.FetchRecipeAsync(entry.Page, ct)
-            ?? throw new InvalidDataException($"No recipe at {entry.Page}");
+        var page = await source.FetchRecipeAsync(entry.Page, ct);
+        // a menu can name a dish before its page is published: no failure, the next run asks again
+        if (page is null)
+        {
+            log.LogInformation("No recipe yet at {Page}", entry.Page);
+            return entry;
+        }
+
         _run = _run with { PagesRead = _run.PagesRead + 1 };
 
         var imported = await import.StoreAsync(page, () => _run = _run with { NewRecipes = _run.NewRecipes + 1 }, ct);
