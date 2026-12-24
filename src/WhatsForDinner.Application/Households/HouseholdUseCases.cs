@@ -1,6 +1,7 @@
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 
 namespace WhatsForDinner.Application.Households;
 
@@ -28,9 +29,9 @@ public sealed class GetHousehold(IHouseholdRepository households)
 public sealed class ChangeHouseholdSettings(IHouseholdRepository households, GetHousehold get)
 {
     public async Task<Household> ExecuteAsync(Guid householdId, int dishesPerWeek, int defaultServings,
-        int? proposalCount, CancellationToken ct = default)
+        int? proposalCount, IReadOnlyList<DishWish>? mix = null, CancellationToken ct = default)
     {
-        var settings = new HouseholdSettings(dishesPerWeek, defaultServings, proposalCount);
+        var settings = new HouseholdSettings(dishesPerWeek, defaultServings, proposalCount, mix);
         var household = await get.ExecuteAsync(householdId, ct);
         household.Change(settings);
         await households.SaveAsync(household, ct);

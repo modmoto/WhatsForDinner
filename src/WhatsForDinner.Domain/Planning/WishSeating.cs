@@ -9,12 +9,14 @@ internal sealed class WishSeating
     private readonly IReadOnlyList<Candidate> _candidates;
     private readonly IReadOnlyList<DishWish> _wishes;
     private readonly int _dishesPerWeek;
+    private readonly IReadOnlyList<Candidate> _picked;
     private readonly SortedDictionary<int, Candidate> _dishByWish = [];
 
-    public WishSeating(IReadOnlyList<Candidate> candidates, IReadOnlyList<DishWish> wishes, int dishesPerWeek)
+    public WishSeating(IReadOnlyList<Candidate> candidates, IReadOnlyList<DishWish> wishes, int places,
+        int dishesPerWeek, IReadOnlyList<Candidate>? picked = null)
     {
-        (_candidates, _wishes, _dishesPerWeek) = (candidates, wishes, dishesPerWeek);
-        for (var wish = 0; wish < wishes.Count && _dishByWish.Count < dishesPerWeek; wish++) TrySeat(wish, []);
+        (_candidates, _wishes, _dishesPerWeek, _picked) = (candidates, wishes, dishesPerWeek, picked ?? []);
+        for (var wish = 0; wish < wishes.Count && _dishByWish.Count < places; wish++) TrySeat(wish, []);
     }
 
     public IEnumerable<Candidate> Dishes => _dishByWish.Values;
@@ -24,7 +26,8 @@ internal sealed class WishSeating
     private bool TrySeat(int wish, HashSet<Candidate> tried)
     {
         List<Candidate> fitting = [.. _candidates.Where(c => c.Fulfils(_wishes[wish]))];
-        if (Variety.BestPick(fitting.Except(_dishByWish.Values), _dishByWish.Values, _dishesPerWeek) is { } free)
+        if (Variety.BestPick(
+                fitting.Except(_dishByWish.Values), [.. _picked, .. _dishByWish.Values], _dishesPerWeek) is { } free)
         {
             _dishByWish[wish] = free;
             return true;

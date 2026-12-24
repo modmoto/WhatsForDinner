@@ -1,5 +1,6 @@
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 
 namespace WhatsForDinner.Domain.Tests;
 
@@ -25,4 +26,13 @@ public class HouseholdTests
     public void Refuses_invalid_settings(int dishes, int servings, int? proposals, DomainError expected) =>
         Assert.Equal(expected, Assert.Throws<DomainException>(
             () => new HouseholdSettings(dishes, servings, proposals)).Error);
+
+    [Fact]
+    public void Refuses_a_mix_that_cannot_be_planned()
+    {
+        Assert.Equal(DomainError.MixTooLong, Assert.Throws<DomainException>(
+            () => new HouseholdSettings(3, 2, null, [.. Enumerable.Repeat(DishWish.Meat, 15)])).Error);
+        Assert.Equal(DomainError.DishWishUnknown, Assert.Throws<DomainException>(
+            () => new HouseholdSettings(3, 2, null, [(DishWish)99])).Error);
+    }
 }

@@ -23,7 +23,7 @@ internal static class RecipeEndpoints
                 : Results.NotFound());
     }
 
-    private static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links)
+    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links)
     {
         var c = recipe.Content;
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),

@@ -15,8 +15,15 @@ public sealed record Proposals(
         var settings = request.Household.Settings;
         var candidates = CandidatesOf(request);
 
-        var wishes = new WishSeating(candidates, request.Mix, settings.DishesPerWeek);
-        List<Candidate> picked = [.. wishes.Dishes];
+        List<Candidate> kept =
+        [
+            .. request.Kept.Select(id => candidates.Find(c => c.Recipe.Id == id)).OfType<Candidate>()
+                .Take(settings.DishesPerWeek),
+        ];
+        var open = new WishSeating(kept, request.Mix, kept.Count, settings.DishesPerWeek).Unfilled;
+        var wishes = new WishSeating(
+            [.. candidates.Except(kept)], open, settings.DishesPerWeek - kept.Count, settings.DishesPerWeek, kept);
+        List<Candidate> picked = [.. kept, .. wishes.Dishes];
         while (picked.Count < settings.DishesPerWeek
                && Variety.BestPick(candidates.Except(picked), picked, settings.DishesPerWeek) is { } next)
             picked.Add(next);
@@ -28,13 +35,17 @@ public sealed record Proposals(
             [.. picked.Select(c => c.Recipe)], [.. others.Select(c => c.Recipe)], wishes.Unfilled);
     }
 
+    /// <summary>Ids of all recipes that may be proposed, in no particular order.</summary>
+    internal static IEnumerable<Guid> SuitableFor(ProposalRequest request) =>
+        CandidatesOf(request).Select(c => c.Recipe.Id);
+
     /// <summary>Best first; what is equally good keeps the order of the menu.</summary>
     private static List<Candidate> CandidatesOf(ProposalRequest request)
     {
         var (household, catalogue) = (request.Household, request.Catalogue);
         var places = (request.Menu?.Entries ?? []).Select(e => e.RecipeId).OfType<Guid>().Distinct()
             .Index().ToDictionary(e => e.Item, e => e.Index);
-        return
+        List<Candidate> all =
         [
             .. request.Recipes
                 .Where(r => r.IsVisibleTo(household.Id) && r.Content.IsComplete)
@@ -43,7 +54,14 @@ public sealed record Proposals(
                 .OrderBy(r => places.GetValueOrDefault(r.Id, int.MaxValue))
                 .Select(r => new Candidate(r, request, places.ContainsKey(r.Id)))
                 .OrderByDescending(c => c.Score).ThenByDescending(c => c.StaplesAtHome)
-                .DistinctBy(c => c.Recipe.Id)
+                .DistinctBy(c => c.Recipe.Id),
+        ];
+        // of two with the same name, the one that is kept wins
+        var keptNames = all.Where(c => request.Kept.Contains(c.Recipe.Id)).Select(c => c.Recipe.Content.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return
+        [
+            .. all.Where(c => request.Kept.Contains(c.Recipe.Id) || !keptNames.Contains(c.Recipe.Content.Name))
                 .DistinctBy(c => c.Recipe.Content.Name, StringComparer.OrdinalIgnoreCase),
         ];
     }

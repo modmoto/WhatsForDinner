@@ -1,6 +1,7 @@
 using MongoDB.Driver;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo;
@@ -12,6 +13,7 @@ internal sealed class HouseholdDoc
     public int DishesPerWeek { get; set; }
     public int DefaultServings { get; set; }
     public int? ProposalCount { get; set; }
+    public List<DishWish> Mix { get; set; } = [];
 
     /// <summary>Null: never set.</summary>
     public DietProfileDoc? DietProfile { get; set; }
@@ -56,6 +58,7 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
         DishesPerWeek = household.Settings.DishesPerWeek,
         DefaultServings = household.Settings.DefaultServings,
         ProposalCount = household.Settings.ProposalCount,
+        Mix = [.. household.Settings.Mix],
         DietProfile = new DietProfileDoc
         {
             Diet = household.DietProfile.Diet,
@@ -67,6 +70,6 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
 
     private static Household? ToDomain(HouseholdDoc? d) => d is null
         ? null
-        : Household.Restore(d.Id, d.Members, new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount),
+        : Household.Restore(d.Id, d.Members, new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount, d.Mix),
             d.DietProfile is { } p ? new(p.Diet, p.Allergies, p.AvoidTraces, p.NeverEat) : DietProfile.Empty);
 }

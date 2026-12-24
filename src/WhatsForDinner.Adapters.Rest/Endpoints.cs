@@ -4,6 +4,7 @@ using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Rest;
@@ -30,6 +31,7 @@ internal static class Endpoints
 
         MapHousehold(premium.MapGroup("/household"));
         premium.MapGroup("/recipes").MapRecipes();
+        premium.MapGroup("/weeks").MapWeeks();
         premium.MapGet("/ingredients", async (GetIngredients get, CancellationToken ct) =>
             (await get.ExecuteAsync(ct)).Select(i => new IngredientChoiceDto(i.Id, i.Name, i.Aliases)));
 
@@ -50,8 +52,8 @@ internal static class Endpoints
 
         household.MapPut("/settings", async (CurrentHousehold current, HouseholdSettingsDto body,
             ChangeHouseholdSettings change, CancellationToken ct) =>
-            ToDto((await change.ExecuteAsync(current.Id, body.DishesPerWeek, body.DefaultServings, body.ProposalCount, ct))
-                .Settings));
+            ToDto((await change.ExecuteAsync(current.Id, body.DishesPerWeek, body.DefaultServings, body.ProposalCount,
+                ParseMix(body.Mix), ct)).Settings));
 
         household.MapGet("/diet-profile", async (CurrentHousehold current, GetHousehold get, CancellationToken ct) =>
             ToDto((await get.ExecuteAsync(current.Id, ct)).DietProfile));
@@ -84,7 +86,10 @@ internal static class Endpoints
     }
 
     private static HouseholdSettingsDto ToDto(HouseholdSettings s) =>
-        new(s.DishesPerWeek, s.DefaultServings, s.ProposalCount);
+        new(s.DishesPerWeek, s.DefaultServings, s.ProposalCount, [.. s.Mix.Select(w => w.ToString())]);
+
+    public static IReadOnlyList<DishWish> ParseMix(IReadOnlyList<string> mix) =>
+        [.. mix.Select(w => Parse<DishWish>(w, DomainError.DishWishUnknown))];
 
     private static DietProfileDto ToDto(DietProfile p) => new(p.Diet?.ToString(),
         [.. p.Allergies.Order().Select(a => a.ToString())], p.AvoidTraces, [.. p.NeverEat.Order()]);

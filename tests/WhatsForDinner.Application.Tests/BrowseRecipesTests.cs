@@ -51,7 +51,7 @@ public class BrowseRecipesTests
     {
         var household = await new EnterHousehold(_households).ExecuteAsync("anna", Ct);
         var get = new GetHousehold(_households);
-        await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, Ct);
+        await new ChangeHouseholdSettings(_households, get).ExecuteAsync(household.Id, 3, 6, null, ct: Ct);
         var soup = await StoredAsync("Moon soup");
 
         var view = await new GetRecipe(_recipes, new InMemoryIngredientRepository(), get).ExecuteAsync(household.Id, soup.Id, Ct);

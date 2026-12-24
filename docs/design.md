@@ -75,7 +75,14 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
    reload.
 
 **Week**
-- Created when it is opened for the first time; no deadline, the plan can always be changed.
+- This week and, from Thursday, the next one can be planned; weeks and days count in Europe/Berlin.
+- Created when it is opened for the first time; no deadline, the plan can always be changed until the week is over.
+- A dish can be swapped for another proposal, its servings changed and it can be marked as skipped. A dish touched
+  like this is chosen.
+- A week has the general mix of the household until it gets one of its own.
+- An open week is computed again when it is opened and the dishes per week, default servings, number of proposals,
+  mix, menu, set of suitable recipes or the dishes of an earlier week have changed. Chosen dishes keep their places as
+  long as they may be proposed; the others are picked again.
 - When a week is over, its dishes count as cooked unless marked as skipped.
 
 **Shopping list**
@@ -169,6 +176,10 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 53 | "Reduced calories" means at most 650 kcal per serving | 28 of 31 dishes with HelloFresh's tag are below, the others have up to 675; it also works for own recipes |
 | 54 | Limits of variety hold for the picked dishes only | A limit on all proposals would drop dishes of the menu |
 | 55 | "As many as the menu" counts the menu's entries. Other recipes take the places of dishes that are filtered or lead to the same recipe | The household sees as many as HelloFresh shows, as far as there are recipes |
+| 56 | Besides the menu of the week, the dishes of the four menus before can be proposed (and own recipes once they exist, 7.3) | Fills the places of filtered dishes and a week whose menu is not synced yet |
+| 57 | A plan stores a fingerprint of what it was computed from and is only computed again when that changes; a week that is over never is | The page does not change on reload, but a plan does not stay empty or unsuitable |
+| 58 | Skipping a dish of an earlier week does not compute a planned week again | Its dishes may already be bought |
+| 59 | What was cooked and proposed comes from the stored plans of the six weeks before; a dish not marked as skipped counts as cooked, also of this week when next week is planned | No second store until ratings need one (5.2) |
 
 ## Plan
 
@@ -298,7 +309,9 @@ Technical:
   of 2026-W52 and W53). Later every new name hides its dishes until it is in the catalogue.
 - Meat and fish wishes and the main ingredient also need task 1.6. Different cuts (chicken breast, sliced chicken) count
   as different main ingredients; the catalogue has no group for them.
-- The mix is no household setting yet (2.4).
+- A plan can change its dishes that were not chosen while the menu is still syncing, or after a change of the
+  ingredient catalogue. Once there is a shopping list (M3), decide whether that needs to stop.
+- Own recipes are not yet among what a week can propose (7.3).
 - The catalogue's allergens are judged by product type, not checked against products; to be spot checked in 1.6.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 

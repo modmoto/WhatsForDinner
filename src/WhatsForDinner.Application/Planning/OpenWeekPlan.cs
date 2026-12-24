@@ -1,0 +1,60 @@
+using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Planning;
+using WhatsForDinner.Domain.Recipes;
+
+namespace WhatsForDinner.Application.Planning;
+
+/// <summary>A plan that can still be changed, with what it was computed from.</summary>
+public sealed record OpenPlan(WeekPlan Plan, ProposalRequest Request, IReadOnlyList<WeekPlan> Earlier);
+
+/// <summary>Creates the plan of an open week when it is first opened, and brings it up to date afterwards.</summary>
+public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository menus, IRecipeRepository recipes,
+    IIngredientRepository ingredients, GetHousehold households, IClock clock)
+{
+    // enough for the longest memory of the proposals, which is six weeks
+    private const int EarlierPlans = 6;
+
+    // recipes of the menus before fill the places of dishes the household does not eat, and a menu not yet there
+    private const int WeeksOfMenus = 4;
+
+    public async Task<OpenPlan> ExecuteAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
+    {
+        var open = WeekPlan.OpenWeeks(clock.Now);
+        if (!open.Contains(week))
+            throw new DomainException(week.Exists && week.WeeksSince(open[0]) < 0
+                ? DomainError.WeekOver
+                : DomainError.WeekNotOpen);
+
+        var plan = await plans.FindAsync(householdId, week, ct);
+        var earlier = await plans.ListBeforeAsync(householdId, week, EarlierPlans, ct);
+        List<WeekMenu> recent =
+        [
+            .. (await menus.AllAsync(ct)).Where(m => week.WeeksSince(m.Week) is >= 0 and <= WeeksOfMenus)
+                .OrderBy(m => week.WeeksSince(m.Week)),
+        ];
+        Guid[] ids =
+        [
+            .. recent.SelectMany(m => m.Entries).Select(e => e.RecipeId).OfType<Guid>()
+                .Concat(plan?.Dishes.Where(d => d.IsChosen).Select(d => d.RecipeId) ?? [])
+                .Distinct(),
+        ];
+        var places = ids.Index().ToDictionary(i => i.Item, i => i.Index);
+        var request = new ProposalRequest(week, await households.ExecuteAsync(householdId, ct),
+            await ingredients.LoadAsync(ct), recent.Find(m => m.Week == week),
+            [.. (await recipes.ListAsync(ids, ct)).OrderBy(r => places[r.Id])]);
+
+        if (plan is null)
+        {
+            plan = WeekPlan.Create(request, earlier);
+            await plans.SaveAsync(plan, ct);
+        }
+        else if (plan.Refresh(request, earlier))
+        {
+            await plans.SaveAsync(plan, ct);
+        }
+
+        return new OpenPlan(plan, request, earlier);
+    }
+}

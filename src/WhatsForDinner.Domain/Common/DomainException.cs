@@ -14,6 +14,12 @@ public enum DomainError
     DietUnknown,
     AllergenUnknown,
     IngredientUnknown,
+    DishWishUnknown,
+    MixTooLong,
+    WeekNotOpen,
+    WeekOver,
+    DishNotPlanned,
+    RecipeNotProposed,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

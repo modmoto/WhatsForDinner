@@ -22,6 +22,7 @@ internal sealed class MongoContext
         WeekMenus = db.GetCollection<WeekMenuDoc>("weekMenus");
         SyncRuns = db.GetCollection<SyncRunDoc>("syncRuns");
         Households = db.GetCollection<HouseholdDoc>("households");
+        WeekPlans = db.GetCollection<WeekPlanDoc>("weekPlans");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -31,6 +32,8 @@ internal sealed class MongoContext
     public IMongoCollection<SyncRunDoc> SyncRuns { get; }
 
     public IMongoCollection<HouseholdDoc> Households { get; }
+
+    public IMongoCollection<WeekPlanDoc> WeekPlans { get; }
 
     public async Task EnsureIndexesAsync()
     {
@@ -45,5 +48,7 @@ internal sealed class MongoContext
         // unique: a user belongs to one household only
         await Households.Indexes.CreateOneAsync(new CreateIndexModel<HouseholdDoc>(
             Builders<HouseholdDoc>.IndexKeys.Ascending(d => d.Members), new CreateIndexOptions { Unique = true }));
+        await WeekPlans.Indexes.CreateOneAsync(new CreateIndexModel<WeekPlanDoc>(
+            Builders<WeekPlanDoc>.IndexKeys.Ascending(d => d.HouseholdId).Descending(d => d.Year).Descending(d => d.Week)));
     }
 }

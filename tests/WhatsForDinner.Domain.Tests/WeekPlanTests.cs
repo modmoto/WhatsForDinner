@@ -1,3 +1,5 @@
+using System.Globalization;
+using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
@@ -284,6 +286,160 @@ public class WeekPlanTests
     }
 
     [Fact]
+    public void A_plan_stays_as_it_is_as_long_as_nothing_changes()
+    {
+        for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+
+        Assert.False(plan.Refresh(Request()));
+    }
+
+    [Fact]
+    public void A_plan_without_a_menu_is_filled_when_the_menu_arrives()
+    {
+        var plan = WeekPlan.Create(new ProposalRequest(Week, _household, Catalogue, null, []));
+        for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
+
+        Assert.True(plan.Refresh(Request()));
+        Assert.Equal((5, 3), (plan.Proposals.Count, plan.Dishes.Count));
+    }
+
+    [Fact]
+    public void Chosen_dishes_keep_their_places_when_the_plan_is_computed_again()
+    {
+        for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+        plan.Swap(plan.Dishes[1].RecipeId, plan.Proposals[4]);
+        plan.ChangeServings(plan.Dishes[1].RecipeId, 4);
+        InMenu("Favorite", history: new() { IsFavorite = true });
+
+        Assert.True(plan.Refresh(Request()));
+
+        Assert.Equal(["Favorite", "Dish 5", "Dish 1"], Picked(plan));
+        Assert.Equal(new PlannedDish(plan.Dishes[1].RecipeId, 4) { IsChosen = true }, plan.Dishes[1]);
+    }
+
+    [Fact]
+    public void A_chosen_dish_the_household_no_longer_eats_is_replaced()
+    {
+        InMenu("Rice 1");
+        InMenu("Rice 2");
+        InMenu("Rice 3");
+        InMenu("Steak", Of("beef", 200));
+        var plan = Plan();
+        plan.Swap(plan.Dishes[0].RecipeId, _menu[3].Id);
+        _household.Change(new DietProfile(Diet.Vegetarian, [], false, []));
+
+        plan.Refresh(Request());
+
+        Assert.DoesNotContain("Steak", Proposed(plan));
+        Assert.Equal(3, plan.Dishes.Count);
+    }
+
+    [Fact]
+    public void Fewer_dishes_per_week_keep_the_chosen_one()
+    {
+        for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+        plan.ChangeServings(plan.Dishes[2].RecipeId, 4);
+        _household.Change(new HouseholdSettings(1, 2, null));
+
+        plan.Refresh(Request());
+
+        Assert.Equal(["Dish 3"], Picked(plan));
+    }
+
+    [Fact]
+    public void A_mix_of_its_own_beats_the_general_one_until_it_is_taken_back()
+    {
+        for (var i = 1; i <= 3; i++) InMenu($"Rice {i}");
+        InMenu("Salmon", Of("salmon", 200));
+        InMenu("Beef", Of("beef", 200));
+        var plan = Plan(DishWish.Meat);
+
+        plan.Change([DishWish.Fish], Request());
+
+        Assert.Equal(["Salmon", "Rice 1", "Rice 2"], Picked(plan));
+        Assert.True(plan.HasOwnMix);
+
+        plan.Change(null, Request());
+
+        Assert.Equal(["Beef", "Rice 1", "Rice 2"], Picked(plan));
+        Assert.Equal([DishWish.Meat], plan.Mix);
+        Assert.False(plan.HasOwnMix);
+    }
+
+    [Fact]
+    public void A_chosen_dish_that_fulfils_a_wish_leaves_the_places_to_the_other_wishes()
+    {
+        InMenu("Salmon", Of("salmon", 200));
+        InMenu("Trout", Of("trout", 200));
+        InMenu("Rice");
+        InMenu("Beef", Of("beef", 200));
+        var plan = Plan();
+        plan.ChangeServings(_menu[0].Id, 4);
+
+        plan.Change([DishWish.Fish, DishWish.Meat], Request());
+
+        Assert.Equal(["Salmon", "Beef", "Trout"], Picked(plan));
+        Assert.Empty(plan.UnfilledWishes);
+    }
+
+    [Fact]
+    public void What_was_planned_the_weeks_before_counts_as_cooked_unless_skipped()
+    {
+        _household.Change(new HouseholdSettings(1, 2, null));
+        InMenu("Soup");
+        InMenu("Pie");
+        var last = WeekPlan.Create(Request() with { Week = new IsoWeek(2026, 52) });
+
+        Assert.Equal(["Pie"], Picked(WeekPlan.Create(Request(), [last])));
+
+        last.Skip(_menu[0].Id, true);
+        Assert.Equal(["Soup"], Picked(WeekPlan.Create(Request(), [last])));
+    }
+
+    [Fact]
+    public void Skipping_a_dish_of_an_earlier_week_does_not_shuffle_a_planned_week()
+    {
+        _household.Change(new HouseholdSettings(1, 2, null));
+        InMenu("Soup");
+        InMenu("Pie");
+        var last = WeekPlan.Create(Request() with { Week = new IsoWeek(2026, 52) });
+        var plan = WeekPlan.Create(Request(), [last]);
+
+        last.Skip(_menu[0].Id, true);
+        Assert.False(plan.Refresh(Request(), [last]));
+
+        last.Swap(_menu[0].Id, _menu[1].Id);
+        Assert.True(plan.Refresh(Request(), [last]));
+        Assert.Equal(["Soup"], Picked(plan));
+    }
+
+    [Fact]
+    public void Only_a_proposal_not_yet_picked_can_be_swapped_in()
+    {
+        for (var i = 1; i <= 5; i++) InMenu($"Dish {i}");
+        var plan = Plan();
+
+        Assert.Equal(DomainError.RecipeNotProposed, Error(() => plan.Swap(_menu[0].Id, _menu[1].Id)));
+        Assert.Equal(DomainError.RecipeNotProposed, Error(() => plan.Swap(_menu[0].Id, Guid.NewGuid())));
+        Assert.Equal(DomainError.DishNotPlanned, Error(() => plan.Swap(_menu[3].Id, _menu[4].Id)));
+        Assert.Equal(DomainError.ServingsOutOfRange, Error(() => plan.ChangeServings(_menu[0].Id, 9)));
+
+        static DomainError Error(Action action) => Assert.Throws<DomainException>(action).Error;
+    }
+
+    [Theory]
+    [InlineData("2026-12-23T22:59:00Z", new[] { 52 })] // Wednesday 23:59 in Berlin
+    [InlineData("2026-12-23T23:00:00Z", new[] { 52, 53 })]
+    [InlineData("2026-12-27T22:59:00Z", new[] { 52, 53 })] // Sunday 23:59
+    [InlineData("2026-12-27T23:00:00Z", new[] { 53 })]
+    public void The_next_week_opens_on_thursday_in_Berlin(string now, int[] weeks) => Assert.Equal(
+        weeks.Select(w => new IsoWeek(2026, w)),
+        WeekPlan.OpenWeeks(DateTimeOffset.Parse(now, CultureInfo.InvariantCulture)));
+
+    [Fact]
     public void Weeks_are_counted_across_the_year()
     {
         Assert.Equal(1, new IsoWeek(2027, 1).WeeksSince(new(2026, 53)));
@@ -296,11 +452,19 @@ public class WeekPlanTests
 
     private WeekPlan Plan(DishWish[] mix, HashSet<string> atHome)
     {
+        var settings = _household.Settings;
+        _household.Change(new HouseholdSettings(
+            settings.DishesPerWeek, settings.DefaultServings, settings.ProposalCount, mix));
+        return WeekPlan.Create(Request() with { AtHome = atHome });
+    }
+
+    private ProposalRequest Request()
+    {
         var entries = _menu.Select((r, i) =>
             new MenuEntry($"d{i}", r.Content.Name, new Uri("https://example.com/"), r.Id, null));
         // the order of the recipes must not matter for those of the menu
-        return WeekPlan.Create(new ProposalRequest(Week, _household, Catalogue, new WeekMenu(Week, [.. entries]),
-            [.. _others, .. _menu.AsEnumerable().Reverse()]) { Mix = mix, History = _history, AtHome = atHome });
+        return new ProposalRequest(Week, _household, Catalogue, new WeekMenu(Week, [.. entries]),
+            [.. _others, .. _menu.AsEnumerable().Reverse()]) { History = _history };
     }
 
     private List<string> Proposed(WeekPlan plan) => [.. plan.Proposals.Select(NameOf)];

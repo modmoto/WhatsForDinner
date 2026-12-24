@@ -4,8 +4,12 @@ public sealed record ErrorDto(string Code);
 
 public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyList<string> Scopes);
 
-/// <summary>ProposalCount null: as many as the menu of the week has.</summary>
-public sealed record HouseholdSettingsDto(int DishesPerWeek, int DefaultServings, int? ProposalCount);
+/// <summary>
+/// ProposalCount null: as many as the menu of the week has. Mix: wishes of every week without its own, each Meat,
+/// Fish, Vegetarian or ReducedCalories.
+/// </summary>
+public sealed record HouseholdSettingsDto(
+    int DishesPerWeek, int DefaultServings, int? ProposalCount, IReadOnlyList<string> Mix);
 
 /// <summary>
 /// Diet: Vegetarian, Vegan or null for everything. AvoidTraces: allergies also rule out "may contain traces".
@@ -56,3 +60,26 @@ public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amount
 public sealed record AmountDto(decimal Value, string Unit);
 
 public sealed record StepDto(string Text, string? PictureUrl);
+
+public sealed record WeekDto(int Year, int Week);
+
+/// <summary>
+/// Alternatives: what a dish can be swapped for, empty for a week that is over. HasOwnMix false: Mix is the general
+/// one of the household. UnfilledWishes: wishes of the mix no dish could be found for.
+/// </summary>
+public sealed record WeekPlanDto(
+    int Year, int Week, bool IsOver, bool HasMenu, IReadOnlyList<PlannedDishDto> Dishes,
+    IReadOnlyList<RecipeCardDto> Alternatives, IReadOnlyList<string> Mix, bool HasOwnMix,
+    IReadOnlyList<string> UnfilledWishes);
+
+public sealed record PlannedDishDto(RecipeCardDto Recipe, int Servings, bool IsSkipped);
+
+/// <summary>The proposal that takes the place of a dish.</summary>
+public sealed record SwapDishDto(Guid RecipeId);
+
+public sealed record DishServingsDto(int Servings);
+
+public sealed record SkippedDto(bool IsSkipped);
+
+/// <summary>Mix null: the general one of the household again.</summary>
+public sealed record WeekMixDto(IReadOnlyList<string>? Mix);

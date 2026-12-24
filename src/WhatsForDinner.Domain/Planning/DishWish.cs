@@ -1,3 +1,5 @@
+using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Domain.Planning;
@@ -15,6 +17,14 @@ public static class DishWishes
 {
     /// <summary>Per serving; HelloFresh draws the line for its reduced-calorie dishes about there too.</summary>
     public const int MostReducedCalories = 650;
+
+    /// <summary>A copy of a mix that can be planned with.</summary>
+    public static IReadOnlyList<DishWish> Checked(IReadOnlyList<DishWish> mix)
+    {
+        if (mix.Count > HouseholdSettings.MaxDishesPerWeek) throw new DomainException(DomainError.MixTooLong);
+        if (!mix.All(Enum.IsDefined)) throw new DomainException(DomainError.DishWishUnknown);
+        return [.. mix];
+    }
 
     public static bool IsMetBy(this DishWish wish, RecipeContent recipe, IngredientCatalogue catalogue) => wish switch
     {

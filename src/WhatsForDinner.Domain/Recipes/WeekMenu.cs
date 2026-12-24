@@ -4,8 +4,20 @@ namespace WhatsForDinner.Domain.Recipes;
 
 public readonly record struct IsoWeek(int Year, int Week)
 {
-    public static IsoWeek Of(DateTimeOffset time) =>
-        new(ISOWeek.GetYear(time.UtcDateTime), ISOWeek.GetWeekOfYear(time.UtcDateTime));
+    private const string HouseholdZone = "Europe/Berlin";
+
+    /// <summary>The week the household is in at that time.</summary>
+    public static IsoWeek Of(DateTimeOffset time)
+    {
+        var local = LocalTime(time);
+        return new(ISOWeek.GetYear(local), ISOWeek.GetWeekOfYear(local));
+    }
+
+    /// <summary>What the household's clock and calendar show.</summary>
+    public static DateTime LocalTime(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, TimeZoneInfo.FindSystemTimeZoneById(HouseholdZone)).DateTime;
+
+    public bool Exists => Year is >= 1 and <= 9998 && Week >= 1 && Week <= ISOWeek.GetWeeksInYear(Year);
 
     public IsoWeek Next() => Week < ISOWeek.GetWeeksInYear(Year) ? this with { Week = Week + 1 } : new(Year + 1, 1);
 

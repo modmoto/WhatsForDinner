@@ -23,6 +23,12 @@ public static class ErrorTexts
             DomainError.DietUnknown => "Diese Ernährungsform gibt es nicht.",
             DomainError.AllergenUnknown => "Dieses Allergen gibt es nicht.",
             DomainError.IngredientUnknown => "Diese Zutat gibt es nicht.",
+            DomainError.DishWishUnknown => "Diesen Wunsch gibt es nicht.",
+            DomainError.MixTooLong => $"Wähle höchstens {HouseholdSettings.MaxDishesPerWeek} Wünsche.",
+            DomainError.WeekNotOpen => "Diese Woche kann noch nicht geplant werden.",
+            DomainError.WeekOver => "Diese Woche ist schon vorbei.",
+            DomainError.DishNotPlanned => "Dieses Gericht steht nicht mehr im Wochenplan.",
+            DomainError.RecipeNotProposed => "Dieses Rezept steht nicht mehr zur Auswahl.",
             _ => Unknown,
         }
         : Unknown;

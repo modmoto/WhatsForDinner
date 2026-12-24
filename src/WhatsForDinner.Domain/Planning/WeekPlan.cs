@@ -1,39 +1,170 @@
+using System.Security.Cryptography;
+using System.Text;
+using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Domain.Planning;
 
-public sealed record PlannedDish(Guid RecipeId, int Servings);
+/// <summary>IsChosen: the household touched it, so it stays when the plan is computed again.</summary>
+public sealed record PlannedDish(Guid RecipeId, int Servings)
+{
+    public bool IsChosen { get; init; }
+    public bool IsSkipped { get; init; }
+}
 
 /// <summary>What a household cooks in a week, and what it can swap from.</summary>
 public sealed class WeekPlan
 {
-    private WeekPlan(Guid householdId, IsoWeek week, IReadOnlyList<DishWish> mix, IReadOnlyList<Guid> proposals,
-        IReadOnlyList<PlannedDish> dishes, IReadOnlyList<DishWish> unfilledWishes) =>
-        (HouseholdId, Week, Mix, Proposals, Dishes, UnfilledWishes) =
-        (householdId, week, mix, proposals, dishes, unfilledWishes);
+    private const DayOfWeek NextWeekOpens = DayOfWeek.Thursday;
+
+    private WeekPlan(Guid householdId, IsoWeek week) => (HouseholdId, Week) = (householdId, week);
 
     public Guid HouseholdId { get; }
     public IsoWeek Week { get; }
 
-    public IReadOnlyList<DishWish> Mix { get; }
+    public IReadOnlyList<DishWish> Mix { get; private set; } = [];
 
-    /// <summary>Recipe ids in the order to show, the dishes picked first at the start.</summary>
-    public IReadOnlyList<Guid> Proposals { get; }
+    /// <summary>False: the plan follows the general mix of the household.</summary>
+    public bool HasOwnMix { get; private set; }
+
+    /// <summary>Recipe ids in the order to show, the dishes picked by the app at the start.</summary>
+    public IReadOnlyList<Guid> Proposals { get; private set; } = [];
 
     /// <summary>Picked to be cooked.</summary>
-    public IReadOnlyList<PlannedDish> Dishes { get; }
+    public IReadOnlyList<PlannedDish> Dishes { get; private set; } = [];
 
     /// <summary>Wishes of the mix no proposal could fulfil.</summary>
-    public IReadOnlyList<DishWish> UnfilledWishes { get; }
+    public IReadOnlyList<DishWish> UnfilledWishes { get; private set; } = [];
+
+    /// <summary>Fingerprint of what the proposals were computed from.</summary>
+    public string Basis { get; private set; } = "";
+
+    /// <summary>The weeks that can be planned: this one and, from Thursday, the next.</summary>
+    public static IReadOnlyList<IsoWeek> OpenWeeks(DateTimeOffset now)
+    {
+        var week = IsoWeek.Of(now);
+        // Sunday is the last day of an ISO week, but the first of DayOfWeek
+        var day = IsoWeek.LocalTime(now).DayOfWeek;
+        return day >= NextWeekOpens || day == DayOfWeek.Sunday ? [week, week.Next()] : [week];
+    }
 
     /// <summary>A new plan with the dishes already picked, so a week nobody touches is complete.</summary>
-    public static WeekPlan Create(ProposalRequest request)
+    public static WeekPlan Create(ProposalRequest request, IReadOnlyList<WeekPlan>? earlier = null)
     {
-        var proposals = Planning.Proposals.For(request);
+        var plan = new WeekPlan(request.Household.Id, request.Week);
+        plan.Refresh(request, earlier);
+        return plan;
+    }
+
+    /// <summary>For the persistence adapter.</summary>
+    public static WeekPlan Restore(Guid householdId, IsoWeek week, IReadOnlyList<DishWish> mix, bool hasOwnMix,
+        IReadOnlyList<Guid> proposals, IReadOnlyList<PlannedDish> dishes, IReadOnlyList<DishWish> unfilledWishes,
+        string basis) => new(householdId, week)
+    {
+        Mix = mix, HasOwnMix = hasOwnMix, Proposals = proposals, Dishes = dishes, UnfilledWishes = unfilledWishes,
+        Basis = basis,
+    };
+
+    /// <summary>
+    /// Computes the proposals again if the settings, the mix, the menu, what may be proposed or the dishes of earlier
+    /// weeks have changed. Chosen dishes stay in their places as long as they may be proposed. False: nothing changed.
+    /// </summary>
+    public bool Refresh(ProposalRequest request, IReadOnlyList<WeekPlan>? earlier = null)
+    {
+        List<WeekPlan> before = [.. (earlier ?? []).Where(p => Week.WeeksSince(p.Week) > 0)
+            .OrderByDescending(p => Week.WeeksSince(p.Week))];
+        request = request with
+        {
+            Mix = HasOwnMix ? Mix : request.Household.Settings.Mix,
+            History = HistoryAfter(request.History, before),
+        };
+        var basis = BasisOf(request, before);
+        if (basis == Basis) return false;
+
+        var chosen = Dishes.Where(d => d.IsChosen).ToList();
+        var proposals = Planning.Proposals.For(request with { Kept = [.. chosen.Select(d => d.RecipeId)] });
+        var picked = proposals.Picked.Select(r => r.Id).ToHashSet();
+        List<PlannedDish> kept = [.. chosen.Where(d => picked.Contains(d.RecipeId))];
         var servings = request.Household.Settings.DefaultServings;
-        return new WeekPlan(request.Household.Id, request.Week, [.. request.Mix],
-            [.. proposals.Picked.Concat(proposals.Others).Select(r => r.Id)],
-            [.. proposals.Picked.Select(r => new PlannedDish(r.Id, servings))],
-            proposals.UnfilledWishes);
+        List<PlannedDish> dishes =
+        [
+            .. proposals.Picked.Where(r => kept.All(d => d.RecipeId != r.Id)).Select(r => new PlannedDish(r.Id, servings)),
+        ];
+        foreach (var dish in kept) dishes.Insert(Math.Min(Dishes.Index().First(d => d.Item == dish).Index, dishes.Count), dish);
+
+        Mix = [.. request.Mix];
+        Proposals = [.. proposals.Picked.Concat(proposals.Others).Select(r => r.Id)];
+        Dishes = dishes;
+        UnfilledWishes = proposals.UnfilledWishes;
+        Basis = basis;
+        return true;
+    }
+
+    /// <summary>Null: the general mix of the household again.</summary>
+    public void Change(IReadOnlyList<DishWish>? mix, ProposalRequest request, IReadOnlyList<WeekPlan>? earlier = null)
+    {
+        HasOwnMix = mix is not null;
+        if (mix is not null) Mix = DishWishes.Checked(mix);
+        Refresh(request, earlier);
+    }
+
+    /// <summary>The new dish takes the place and the servings of the old one.</summary>
+    public void Swap(Guid recipeId, Guid proposalId)
+    {
+        var dish = DishOf(recipeId);
+        if (!Proposals.Contains(proposalId) || Dishes.Any(d => d.RecipeId == proposalId))
+            throw new DomainException(DomainError.RecipeNotProposed);
+        Replace(dish, new PlannedDish(proposalId, dish.Servings) { IsChosen = true });
+    }
+
+    public void ChangeServings(Guid recipeId, int servings)
+    {
+        if (servings is < 1 or > HouseholdSettings.MaxServings)
+            throw new DomainException(DomainError.ServingsOutOfRange);
+        var dish = DishOf(recipeId);
+        Replace(dish, dish with { Servings = servings, IsChosen = true });
+    }
+
+    /// <summary>A skipped dish does not count as cooked.</summary>
+    public void Skip(Guid recipeId, bool isSkipped)
+    {
+        var dish = DishOf(recipeId);
+        Replace(dish, dish with { IsSkipped = isSkipped, IsChosen = true });
+    }
+
+    private PlannedDish DishOf(Guid recipeId) =>
+        Dishes.FirstOrDefault(d => d.RecipeId == recipeId) ?? throw new DomainException(DomainError.DishNotPlanned);
+
+    private void Replace(PlannedDish old, PlannedDish dish) => Dishes = [.. Dishes.Select(d => d == old ? dish : d)];
+
+    /// <summary>What is known of the recipes, updated by the plans of earlier weeks, the oldest first.</summary>
+    private static Dictionary<Guid, RecipeHistory> HistoryAfter(
+        IReadOnlyDictionary<Guid, RecipeHistory> known, IEnumerable<WeekPlan> earlier)
+    {
+        var history = known.ToDictionary();
+        foreach (var plan in earlier)
+        {
+            foreach (var id in plan.Proposals)
+                history[id] = history.GetValueOrDefault(id, RecipeHistory.None) with { LastProposed = plan.Week };
+            foreach (var dish in plan.Dishes.Where(d => !d.IsSkipped))
+                history[dish.RecipeId] =
+                    history.GetValueOrDefault(dish.RecipeId, RecipeHistory.None) with { LastCooked = plan.Week };
+        }
+
+        return history;
+    }
+
+    private static string BasisOf(ProposalRequest request, IEnumerable<WeekPlan> earlier)
+    {
+        var settings = request.Household.Settings;
+        var text = string.Join('\n',
+            $"{settings.DishesPerWeek} {settings.DefaultServings} {settings.ProposalCount}",
+            string.Join(' ', request.Mix),
+            $"{request.Menu?.Entries.Count} {string.Join(' ', request.Menu?.Entries.Select(e => e.RecipeId) ?? [])}",
+            string.Join(' ', Planning.Proposals.SuitableFor(request).Order()),
+            // skipping one later must not shuffle a week that is already planned
+            string.Join(' ', earlier.SelectMany(p => p.Dishes).Select(d => d.RecipeId)));
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 }

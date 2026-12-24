@@ -1,6 +1,7 @@
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Planning;
 
 namespace WhatsForDinner.Application.Tests;
 
@@ -28,7 +29,9 @@ public class HouseholdFlowTests
         var ben = await Enter.ExecuteAsync("ben", Ct);
         var get = new GetHousehold(_households);
 
-        await new ChangeHouseholdSettings(_households, get).ExecuteAsync(anna.Id, 4, 3, 94, Ct);
+        await new ChangeHouseholdSettings(_households, get).ExecuteAsync(anna.Id, 4, 3, 94, [DishWish.Fish, DishWish.Fish], Ct);
+
+        Assert.Equal([DishWish.Fish, DishWish.Fish], (await get.ExecuteAsync(anna.Id, Ct)).Settings.Mix);
 
         Assert.Equal(94, (await get.ExecuteAsync(anna.Id, Ct)).Settings.ProposalCount);
         Assert.Null((await get.ExecuteAsync(ben.Id, Ct)).Settings.ProposalCount);

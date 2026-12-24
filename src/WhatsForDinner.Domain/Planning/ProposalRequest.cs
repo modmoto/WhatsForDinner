@@ -9,6 +9,9 @@ public sealed record ProposalRequest(
 {
     public IReadOnlyList<DishWish> Mix { get; init; } = [];
 
+    /// <summary>Recipe ids of dishes that stay picked as long as they may be proposed.</summary>
+    public IReadOnlyList<Guid> Kept { get; init; } = [];
+
     /// <summary>By recipe id; a recipe without an entry is new to the household.</summary>
     public IReadOnlyDictionary<Guid, RecipeHistory> History { get; init; } = new Dictionary<Guid, RecipeHistory>();
 
