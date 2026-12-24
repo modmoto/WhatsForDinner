@@ -11,6 +11,8 @@ services:
     entrypoint: ["dotnet", "WhatsForDinner.Adapters.Sync.dll", "--urls", "http://127.0.0.1:5090"]
     environment:
       - Mongo__ConnectionString=mongodb://admin:${DB_SECRET:?}@tunnel:27017/?authSource=admin&directConnection=true
+      # test: the server runs the jobs. true again together with SYNC_ENABLED=false in prod.env
+      - Sync__Enabled=false
     volumes:
       - files:/data/files
     depends_on:
