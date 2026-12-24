@@ -40,7 +40,7 @@ services:
       # NordVPN's service credentials, not the account login
       - OPENVPN_USER=${NORDVPN_USER:-}
       - OPENVPN_PASSWORD=${NORDVPN_PASSWORD:-}
-      - SERVER_COUNTRIES=${VPN_COUNTRY:-Czech Republic}
+      - SERVER_COUNTRIES=${VPN_COUNTRY:-Germany}
     # connecting can take several attempts; without this a deployment gives up after seconds
     healthcheck:
       start_period: 5m

@@ -265,7 +265,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 132 | The sync at home connects to the database directly, stores files through the app's upload API (`Upload__Key`, https) and runs the pipeline's `latest` image, updated by cron. Replaces the SSH tunnel and `rsync` of 131 | No keys on the server, no second copy of the files; same code on both sides. The user accepts an unencrypted database connection |
 | 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
-| 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN) whose network it shares | HelloFresh refuses the server's address |
+| 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN), always with an exit in Germany, whose network it shares | HelloFresh refuses the server's address |
 
 ## Plan
 
