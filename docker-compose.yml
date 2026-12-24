@@ -23,6 +23,26 @@ services:
       - default
       - db
 
+  # the sync's way out: HelloFresh refuses the server's own address
+  whats-for-dinner-vpn:
+    image: qmcgaw/gluetun:v3.41
+    container_name: whats-for-dinner-vpn-${CONTAINER_SUFFIX}
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=nordvpn
+      - VPN_TYPE=openvpn
+      # NordVPN's service credentials, not the account login
+      - OPENVPN_USER=${NORDVPN_USER:-}
+      - OPENVPN_PASSWORD=${NORDVPN_PASSWORD:-}
+      - SERVER_COUNTRIES=${VPN_COUNTRY:-Czech Republic}
+    networks:
+      - default
+      - db
+
   # the sync jobs: same image, a container of its own; files go to the app through its upload API
   whats-for-dinner-sync:
     image: modmoto/whats-for-dinner:${TAG}
@@ -36,12 +56,15 @@ services:
       - Upload__Key=${FILES_UPLOAD_KEY:-}
       # the archive sync stops when less than this is free on the disk of the files
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
+    # shares the network of the VPN container, so it has no networks of its own
+    network_mode: "service:whats-for-dinner-vpn"
     depends_on:
-      - mongo-db
-      - whats-for-dinner
-    networks:
-      - default
-      - db
+      mongo-db:
+        condition: service_started
+      whats-for-dinner:
+        condition: service_started
+      whats-for-dinner-vpn:
+        condition: service_healthy
 
   mongo-db:
     image: mongo:latest

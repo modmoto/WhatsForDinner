@@ -128,7 +128,9 @@ Open the page once, stop the server, reload.
 ## Sync container
 
 `docker-compose.yml` runs the sync jobs in a container of their own (`whats-for-dinner-sync`, same image). It stores
-files through the app's `/api/upload` (`UPLOAD_URL`, `FILES_UPLOAD_KEY`). HelloFresh currently refuses the server.
+files through the app's `/api/upload` (`UPLOAD_URL`, `FILES_UPLOAD_KEY`). It goes out
+through NordVPN (`whats-for-dinner-vpn`, Gluetun), because HelloFresh refuses the server's own address. The sync shares
+that container's network: after recreating the VPN container, recreate the sync too.
 
 ## Release (Azure DevOps)
 
@@ -152,6 +154,8 @@ docker build -t whats-for-dinner .
 | `IDENTITY_BASE_URI` | `identity.modmoto.dev` | `test.identity.modmoto.dev` |
 | `FILES_UPLOAD_KEY` (secret) | at least 32 characters, used by app and sync | same or own value |
 | `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
+| `NORDVPN_USER`, `NORDVPN_PASSWORD` (secret) | NordVPN's service credentials (Nord Account, "Set up NordVPN manually") | same |
+| `VPN_COUNTRY` | `Czech Republic` | same |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.
 4. Sign-in: client `whats-for-dinner` in the repo `modmoto/IdentityServer`; give admins the role `admin-whats-for-dinner` in the

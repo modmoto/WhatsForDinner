@@ -56,5 +56,7 @@ stages:
                       export TAG='$(Build.BuildId)'
                       export DB_SECRET='$(DB_SECRET)'
                       export FILES_UPLOAD_KEY='$(FILES_UPLOAD_KEY)'
+                      export NORDVPN_USER='$(NORDVPN_USER)'
+                      export NORDVPN_PASSWORD='$(NORDVPN_PASSWORD)'
                       docker-compose pull
                       docker-compose up -d
