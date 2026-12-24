@@ -437,7 +437,7 @@ Technical:
 - A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - The look was checked in Chrome only, not on an iPhone (rounded system font, icon on the home screen, safe areas).
-- HelloFresh answers the server with 403 (2026-12-24). The sync at home (`deploy/home`) is not yet run against the server. The test stage still syncs itself and is refused. For a test (2026-12-24) it is reversed: production runs the jobs, home does not.
+- HelloFresh answers the server with 403 (2026-12-24). The sync at home (`deploy/home`) is not yet run against the server. The test stage still syncs itself and is refused. For a test (2026-12-24) both run the jobs; afterwards set SYNC_ENABLED=false in prod.env again.
 
 ## Findings
 
