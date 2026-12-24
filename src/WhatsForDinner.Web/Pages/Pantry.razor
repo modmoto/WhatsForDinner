@@ -5,9 +5,16 @@
 <PageTitle>WhatsForDinner – Vorrat</PageTitle>
 
 <h1>Vorrat</h1>
-<p class="muted">Hier siehst du, was zu Hause ist. Gekochte Gerichte zieht die App geschätzt ab.</p>
+<nav class="segmented" aria-label="Ansicht wählen">
+    <a aria-current="@(IsBasics ? null : "page")" href="pantry">Zu Hause</a>
+    <a aria-current="@(IsBasics ? "page" : null)" href="pantry?view=basics">Grundvorrat</a>
+</nav>
 
-@if (_items is null)
+@if (IsBasics)
+{
+    <BasicsList />
+}
+else if (_items is null)
 {
     if (_failed)
     {
@@ -23,6 +30,7 @@
 }
 else
 {
+    <p class="muted">Gekochte Gerichte zieht die App geschätzt ab.</p>
     <input type="search" placeholder="Was ist zu Hause?" aria-label="Zutat für den Vorrat suchen"
            @bind="_search" @bind:event="oninput" />
     var matches = Matches;
@@ -63,6 +71,10 @@ else
 }
 
 @code {
+    [Parameter, SupplyParameterFromQuery(Name = "view")] public string? View { get; set; }
+
+    private bool IsBasics => View == "basics";
+
     private IReadOnlyList<PantryItemDto>? _items;
     private IReadOnlyList<IngredientChoiceDto> _ingredients = [];
     private string _search = "";
@@ -79,7 +91,8 @@ else
         : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && _items!.All(p => p.IngredientId != i.Id)),
             _search.Trim());
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    // also when coming back from the basics, which change the pantry
+    protected override Task OnParametersSetAsync() => IsBasics ? Task.CompletedTask : LoadAsync();
 
     private async Task LoadAsync()
     {

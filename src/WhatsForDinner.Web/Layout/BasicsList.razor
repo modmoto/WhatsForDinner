@@ -1,0 +1,122 @@
+@* What is worth having at home: what is missing first, the rest folded away. *@
+@inject Api Api
+
+@if (_basics is null)
+{
+    if (_failed)
+    {
+        <p class="error" role="alert">Der Grundvorrat konnte nicht geladen werden. Prüfe deine Verbindung.</p>
+        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+    }
+    else
+    {
+        <p class="muted">Lädt …</p>
+    }
+}
+else
+{
+    var missing = _basics.Items.Where(i => i.IsWanted && i.State != "AtHome").ToList();
+    var atHome = _basics.Items.Where(i => i.IsWanted && i.State == "AtHome").ToList();
+    var unwanted = _basics.Items.Where(i => !i.IsWanted).ToList();
+
+    <p class="muted">Hält lange und kommt in vielen Rezepten vor. Hake ab, was du hast oder gekauft hast.</p>
+
+    @if (_failed)
+    {
+        <p class="error" role="alert">Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.</p>
+    }
+    @if (missing.Count == 0)
+    {
+        <EmptyState Icon="check">Alles da.</EmptyState>
+    }
+    else
+    {
+        <section class="panel" aria-label="Liste senden">
+            @if (_basics.Basket is { } basket)
+            {
+                <form class="row actions" method="post" action="@basket.Action" target="_blank" rel="noopener">
+                    <input type="hidden" name="@basket.Field" value="@basket.Value" />
+                    <button type="submit" class="secondary" disabled="@_busy">An REWE senden</button>
+                </form>
+            }
+            <div class="row actions">
+                <button type="button" class="secondary" data-copy-text="@_basics.Text" disabled="@_busy">Kopieren</button>
+                <button type="button" class="secondary" data-share-text="@_basics.Text" disabled="@_busy">Teilen</button>
+            </div>
+            <p class="muted" role="status" data-action-status></p>
+        </section>
+
+        @foreach (var aisle in missing.GroupBy(i => i.Aisle))
+        {
+            <section class="panel" @key="aisle.Key">
+                <h2>@RecipeTexts.Aisle(aisle.Key)</h2>
+                <ul class="list shopping">
+                    @foreach (var item in aisle)
+                    {
+                        @Row(item)
+                    }
+                </ul>
+            </section>
+        }
+    }
+
+    @if (atHome.Count > 0)
+    {
+        <details>
+            <summary>Zu Hause (@atHome.Count)</summary>
+            <ul class="list">
+                @foreach (var item in atHome)
+                {
+                    <li @key="item.Id">@item.Name</li>
+                }
+            </ul>
+        </details>
+    }
+    @if (unwanted.Count > 0)
+    {
+        <details>
+            <summary>Brauchen wir nicht (@unwanted.Count)</summary>
+            <ul class="list">
+                @foreach (var item in unwanted)
+                {
+                    <li @key="item.Id">
+                        <span>@item.Name</span>
+                        <button type="button" class="secondary" disabled="@_busy" aria-label="@item.Name doch vorrätig halten"
+                                @onclick="@(() => ChangeAsync(() => Api.KeepBasicAsync(item.Id, true)))">Doch</button>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+}
+
+@code {
+    private BasicsDto? _basics;
+    private bool _busy;
+    private bool _failed;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task LoadAsync() => ChangeAsync(Api.BasicsAsync);
+
+    private async Task ChangeAsync(Func<Task<BasicsDto>> change)
+    {
+        if (_busy) return;
+        (_busy, _failed) = (true, false);
+        try { _basics = await change(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+
+    private RenderFragment Row(BasicDto item) =>
+        @<li @key="item.Id">
+            <button type="button" class="tick" aria-pressed="false" aria-label="@item.Name: Haben wir" disabled="@_busy"
+                    @onclick="@(() => ChangeAsync(() => Api.HaveBasicAsync(item.Id)))"><Icon Name="check" /></button>
+            <span class="item-text">
+                <strong>@item.Name</strong>
+                <span>@AmountTexts.Of(item.Pack)@(item.State == "Low" ? " · wird knapp" : "")</span>
+            </span>
+            <button type="button" class="toggle" disabled="@_busy" aria-label="@item.Name brauchen wir nicht"
+                    @onclick="@(() => ChangeAsync(() => Api.KeepBasicAsync(item.Id, false)))">Nicht nötig</button>
+        </li>;
+}

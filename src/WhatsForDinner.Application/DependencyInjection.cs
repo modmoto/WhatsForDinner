@@ -42,6 +42,8 @@ public static class DependencyInjection
         services.AddScoped<LoadPantry>();
         services.AddScoped<GetPantry>();
         services.AddScoped<ChangePantry>();
+        services.AddScoped<GetBasics>();
+        services.AddScoped<ChangeBasics>();
         services.AddScoped<TickRecipeIngredient>();
         services.AddScoped<OpenWeekPlan>();
         services.AddScoped<GetOpenWeeks>();
@@ -51,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();
         services.AddScoped<TickShoppingItem>();
+        services.AddScoped<AddBasicToList>();
         services.AddScoped<SubscribeToReminders>();
         services.AddScoped<UnsubscribeFromReminders>();
         services.AddScoped<MarkWeekSeen>();

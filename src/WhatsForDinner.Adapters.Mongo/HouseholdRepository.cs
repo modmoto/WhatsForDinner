@@ -22,6 +22,8 @@ internal sealed class HouseholdDoc
 
     /// <summary>Null: never set.</summary>
     public DietProfileDoc? DietProfile { get; set; }
+
+    public List<string> UnwantedBasics { get; set; } = [];
 }
 
 internal sealed class MemberNameDoc
@@ -101,6 +103,7 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
         DefaultServings = household.Settings.DefaultServings,
         ProposalCount = household.Settings.ProposalCount,
         Mix = [.. household.Settings.Mix],
+        UnwantedBasics = [.. household.UnwantedBasics.Order()],
         DietProfile = new DietProfileDoc
         {
             Diet = household.DietProfile.Diet,
@@ -116,5 +119,6 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
             d.Members.Select(id => new Member(id, d.Names.Find(n => n.UserId == id)?.Name)),
             new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount, DishWishes.Known(d.Mix)),
             d.DietProfile is { } p ? new(p.Diet, p.Allergies, p.AvoidTraces, p.NeverEat) : DietProfile.Empty,
-            d.Invitations.Select(i => new Invitation(i.CodeHash, new DateTimeOffset(i.ExpiresAt, TimeSpan.Zero))));
+            d.Invitations.Select(i => new Invitation(i.CodeHash, new DateTimeOffset(i.ExpiresAt, TimeSpan.Zero))),
+            d.UnwantedBasics);
 }

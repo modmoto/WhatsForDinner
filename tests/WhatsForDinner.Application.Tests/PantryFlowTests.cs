@@ -35,7 +35,7 @@ public class PantryFlowTests
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 
-    private GetShoppingList List => new(Plan, Load, _ticks);
+    private GetShoppingList List => new(Plan, Load, _ticks, _households);
 
     private TickShoppingItem Tick => new(List, _ticks, _plans, Load, _pantry, _clock);
 
@@ -211,6 +211,65 @@ public class PantryFlowTests
             () => tick.ExecuteAsync(id, recipe, "Moon", 4, true, [4], Ct))).Error);
         Assert.Null(await tick.ExecuteAsync(id, Guid.NewGuid(), "Mint", 4, true, [4], Ct));
     }
+
+    [Fact]
+    public async Task A_missing_basic_is_to_be_bought_until_it_is_there_or_not_wanted()
+    {
+        var id = await EnterAsync();
+
+        Assert.Equal([new Amount(500, Unit.Gram)], Assert.Single(GetBasics.ToBuy(await BasicsAsync(id))).Amounts);
+
+        await Basics.KeepAsync(id, "rice", false, Ct);
+        Assert.Empty(GetBasics.ToBuy(await BasicsAsync(id)));
+
+        await Basics.KeepAsync(id, "rice", true, Ct);
+        await Basics.HaveAsync(id, "rice", Ct);
+        Assert.Equal(BasicState.AtHome, Assert.Single(await BasicsAsync(id)).State);
+        await Assert.ThrowsAsync<DomainException>(() => Basics.HaveAsync(id, "mint", Ct));
+    }
+
+    [Fact]
+    public async Task What_is_left_of_a_bought_basic_stays_in_the_pantry_and_the_tick_on_the_list()
+    {
+        var id = await EnterAsync(Rice(150));
+        await Plan.ExecuteAsync(id, This, Ct);
+
+        var list = await Tick.ExecuteAsync(id, This, "rice", TickState.Bought, Ct);
+
+        var rice = list!.List.Items.Single(i => i.Key == "rice");
+        Assert.Equal((TickState.Bought, new Amount(150, Unit.Gram)), (rice.Tick, Assert.Single(rice.Amounts)));
+        _clock.Now = _clock.Now.AddDays(7);
+        Assert.Equal(320, await RestAsync(id, Next)); // 500 minus 150 and a fifth
+    }
+
+    [Fact]
+    public async Task A_basic_that_ran_out_is_offered_for_the_list_and_added_by_hand()
+    {
+        var id = await EnterAsync();
+        Assert.Empty((await List.ExecuteAsync(id, This, Ct))!.Refill);
+        await Basics.HaveAsync(id, "rice", Ct);
+        await Change.MarkEmptyAsync(id, "rice", Ct);
+
+        var view = await List.ExecuteAsync(id, This, Ct);
+        Assert.Equal("rice", Assert.Single(view!.Refill).Ingredient.Id);
+        Assert.DoesNotContain(view.List.Items, i => i.Key == "rice");
+
+        view = await new AddBasicToList(List, _ticks).ExecuteAsync(id, This, "rice", Ct);
+        var rice = view!.List.Items.Single(i => i.Key == "rice");
+        Assert.Equal((null, true), (rice.Tick, rice.IsStockUp));
+        Assert.Empty(view.Refill);
+
+        view = await Tick.ExecuteAsync(id, This, "rice", TickState.Bought, Ct);
+        Assert.Equal(TickState.Bought, view!.List.Items.Single(i => i.Key == "rice").Tick);
+        Assert.Equal(500, (await Load.ExecuteAsync(id, Ct)).Find("rice")!.RestBefore(This));
+    }
+
+    private static RecipeIngredient Rice(int grams) =>
+        new("Rice", new Dictionary<int, Amount> { [2] = new(grams, Unit.Gram) });
+
+    private ChangeBasics Basics => new(Load, _pantry, _households, _clock);
+
+    private Task<IReadOnlyList<Basic>> BasicsAsync(Guid id) => new GetBasics(Load, _households).ExecuteAsync(id, Ct);
 
     private ChangePantry Change => new(Load, _pantry, _clock);
 

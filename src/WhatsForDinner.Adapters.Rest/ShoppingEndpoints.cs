@@ -22,6 +22,10 @@ internal static class ShoppingEndpoints
             Result(basket, await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
                 body.Tick is null ? null : Endpoints.Parse<TickState>(body.Tick, DomainError.TickUnknown), ct)));
 
+        list.MapPut("/basics/{ingredientId}", async (int year, int number, string ingredientId,
+                CurrentHousehold current, AddBasicToList add, HandOverToBasket basket, CancellationToken ct) =>
+            Result(basket, await add.ExecuteAsync(current.Id, new IsoWeek(year, number), ingredientId, ct)));
+
         list.MapPost("/basket-sent", async (int year, int number, CurrentHousehold current, HandOverToBasket basket,
                 CancellationToken ct) =>
             await basket.MarkSentAsync(current.Id, new IsoWeek(year, number), ct)
@@ -38,10 +42,11 @@ internal static class ShoppingEndpoints
         ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsProbablyAtHome).Select(ToDto)];
         return new ShoppingListDto(view.Week.Year, view.Week.Week, view.IsOver, items, staples,
             ShoppingText.For(items, staples),
-            basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value));
+            basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value),
+            [.. view.Refill.Select(PantryEndpoints.ToDto)]);
     }
 
-    private static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),
+    internal static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),
         [.. item.Amounts.Select(a => new AmountDto(a.Value, a.Unit.Code))], item.IsUsedToTaste, item.Tick?.ToString(),
         item.IsStockUp, item.IsLow);
 }

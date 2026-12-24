@@ -170,6 +170,30 @@ public sealed class Api(HttpClient http)
         return new Saved<PantryDto>(await response.Content.ReadFromJsonAsync<PantryDto>(), null);
     }
 
+    public async Task<BasicsDto> BasicsAsync() => (await http.GetFromJsonAsync<BasicsDto>("api/pantry/basics"))!;
+
+    public Task<BasicsDto> KeepBasicAsync(string ingredientId, bool isWanted) =>
+        ChangedBasicsAsync(http.PutAsJsonAsync($"api/pantry/basics/{ingredientId}", new KeepBasicDto(isWanted)));
+
+    public Task<BasicsDto> HaveBasicAsync(string ingredientId) =>
+        ChangedBasicsAsync(http.PutAsync($"api/pantry/basics/{ingredientId}/at-home", null));
+
+    private static async Task<BasicsDto> ChangedBasicsAsync(Task<HttpResponseMessage> request)
+    {
+        using var response = await request;
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<BasicsDto>())!;
+    }
+
+    public async Task<Saved<ShoppingListDto>> AddBasicAsync(WeekDto week, string ingredientId)
+    {
+        using var response = await http.PutAsync($"{Url(week)}/shopping-list/basics/{ingredientId}", null);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<ShoppingListDto>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
+    }
+
     public Task<PushKeyDto> PushKeyAsync() => http.GetFromJsonAsync<PushKeyDto>("api/push")!;
 
     public async Task SubscribeAsync(PushSubscriptionDto subscription) =>

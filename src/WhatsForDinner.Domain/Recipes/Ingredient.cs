@@ -95,6 +95,9 @@ public sealed class Ingredient
     /// <summary>Bought in a pack that lasts for several dishes.</summary>
     public bool IsStaple { get; init; }
 
+    /// <summary>Keeps long and many dishes use it, so it is worth having at home.</summary>
+    public bool IsBasic { get; init; }
+
     /// <summary>Content of a usual pack. Null: not known.</summary>
     public Amount? Pack { get; init; }
 

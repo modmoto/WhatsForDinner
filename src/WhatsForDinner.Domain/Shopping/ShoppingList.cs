@@ -28,16 +28,33 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
     /// Pantry: what is there before the dishes of the week, by ingredient id. Ticks: by the key of the item.
     /// </summary>
     public static ShoppingList For(IEnumerable<ScaledIngredient> needed, IngredientCatalogue catalogue,
-        IReadOnlyDictionary<string, WeekStock> pantry, IReadOnlyDictionary<string, Tick> ticks) => new(
-    [
-        .. needed.SelectMany(n => ItemsFor(n, catalogue))
+        IReadOnlyDictionary<string, WeekStock> pantry, IReadOnlyDictionary<string, Tick> ticks)
+    {
+        var items = needed.SelectMany(n => ItemsFor(n, catalogue))
             .Where(i => i.Aisle != Aisle.NotBought)
             .GroupBy(i => i.Key)
-            .Select(same => ItemFor([.. same], pantry.GetValueOrDefault(same.Key), ticks.GetValueOrDefault(same.Key)))
+            .Select(same => ItemFor([.. same], pantry.GetValueOrDefault(same.Key), TickOff(ticks, same.Key)))
             .OfType<ShoppingItem>()
-            .OrderBy(i => i.Aisle is null).ThenBy(i => i.Aisle)
-            .ThenBy(i => i.Name, StringComparer.InvariantCultureIgnoreCase),
-    ]);
+            .ToDictionary(i => i.Key);
+        // what was put onto the list for the pantry stays on it, whether a dish needs it or not
+        foreach (var (key, tick) in ticks)
+        {
+            if (!tick.IsStockUp || catalogue.Find(key) is not { } ingredient) continue;
+            var isAdded = tick.State == TickState.Added;
+            if (items.TryGetValue(key, out var item) && !(isAdded && item.IsProbablyAtHome)) continue;
+            items[key] = new ShoppingItem(key, ingredient.Name, ingredient.Aisle, ingredient.IsStaple, tick.Amounts,
+                IsUsedToTaste: false, isAdded ? null : tick.State, IsStockUp: true);
+        }
+
+        return new(
+        [
+            .. items.Values.OrderBy(i => i.Aisle is null).ThenBy(i => i.Aisle)
+                .ThenBy(i => i.Name, StringComparer.InvariantCultureIgnoreCase),
+        ]);
+    }
+
+    private static Tick? TickOff(IReadOnlyDictionary<string, Tick> ticks, string key) =>
+        ticks.GetValueOrDefault(key) is { State: not TickState.Added } tick ? tick : null;
 
     /// <summary>What to order in a shop: the open items without the staples that are probably at home.</summary>
     public IReadOnlyList<ShoppingItem> ToOrder => [.. Items.Where(i => i.Tick is null && !i.IsProbablyAtHome)];
@@ -77,7 +94,11 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
         if (stock is { Rest: > 0 })
         {
             var missing = Missing(sums, stock);
-            if (missing.Count == 0) return null;
+            // buying a basic fills the pantry, which then covers it: it stays on the list as ticked
+            if (missing.Count == 0)
+                return stock.Ingredient.IsBasic && tick is not null
+                    ? item with { Amounts = tick.Amounts, Tick = tick.State, IsStockUp = tick.IsStockUp }
+                    : null;
             item = item with { Amounts = ToBuy(missing, onlySpoons) };
         }
 

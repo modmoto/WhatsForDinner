@@ -100,6 +100,26 @@
         </section>
     }
 
+    if (list.Refill is { Count: > 0 } refill)
+    {
+        <details>
+            <summary>Vorrat auffüllen (@refill.Count)</summary>
+            <ul class="list">
+                @foreach (var basic in refill)
+                {
+                    <li @key="basic.Id">
+                        <span class="item-text">
+                            <strong>@basic.Name</strong>
+                            <span>@AmountTexts.Of(basic.Pack)@(basic.State == "Low" ? " · wird knapp" : " · leer")</span>
+                        </span>
+                        <button type="button" class="secondary" disabled="@TickDisabled" aria-label="@basic.Name auf die Liste"
+                                @onclick="@(() => AddAsync(basic))">Dazu</button>
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+
     if (list.Items.Count > 0 || list.Staples.Count > 0)
     {
         <ReweHelp />
@@ -162,13 +182,18 @@ else if (!_failed)
         _weeksKnown ? $"{(index == 0 ? "Diese" : "Nächste")} Woche" : $"KW {week.Week}";
 
     /// <summary>The tick the item has already takes it back.</summary>
-    private async Task TickAsync(ShoppingItemDto item, string tick)
+    private Task TickAsync(ShoppingItemDto item, string tick) =>
+        SaveAsync(week => Api.TickAsync(week, item.Key, item.Tick == tick ? null : tick));
+
+    private Task AddAsync(BasicDto basic) => SaveAsync(week => Api.AddBasicAsync(week, basic.Id));
+
+    private async Task SaveAsync(Func<WeekDto, Task<Saved<ShoppingListDto>>> save)
     {
         if (_busy || _savedAt is not null || _week is not { } week) return;
         (_busy, _failed, _error) = (true, false, null);
         try
         {
-            var saved = await Api.TickAsync(week, item.Key, item.Tick == tick ? null : tick);
+            var saved = await save(week);
             if (saved.Value is null)
             {
                 await LoadAsync();

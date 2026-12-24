@@ -31,7 +31,7 @@ public class ShoppingListFlowTests
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 
-    private GetShoppingList Get => new(Plan, Load, _ticks);
+    private GetShoppingList Get => new(Plan, Load, _ticks, _households);
 
     private Task ChangeServingsAsync(Guid id, int servings) =>
         new ChangeHouseholdSettings(_households, new GetHousehold(_households)).ExecuteAsync(id, 3, servings, null, ct: Ct);

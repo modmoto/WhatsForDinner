@@ -99,6 +99,7 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `staple` | `true` if a pack lasts for several dishes; needs `pack`. Leave it out otherwise |
 | `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
 | `gramsPerMl` | Rough weight of 1 ml (oil 0.92, honey 1.4, ground spices 0.5, dried herbs 0.2), so spoons, g and ml convert in the pantry. Required for a staple |
+| `basic` | `true` if it is worth keeping at home (part of "Grundvorrat"); needs `pack`. Leave it out otherwise |
 | `substitute` | `id` of what to buy instead of a HelloFresh product, such as its spice mixes. It must suit the same diets |
 
 - Same product in the shopping trolley = same ingredient. Cut, size, "geröstet", "gewachst" or "Bio" make no new one.

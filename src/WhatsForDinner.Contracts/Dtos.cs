@@ -37,6 +37,17 @@ public sealed record JoinInvitationDto(string Code);
 public sealed record IngredientChoiceDto(
     string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true);
 
+/// <summary>State: Missing, Low or AtHome. IsWanted false: the household does not keep it at home.</summary>
+public sealed record BasicDto(string Id, string Name, string Aisle, AmountDto Pack, string State, bool IsWanted);
+
+/// <summary>
+/// In the order one walks through the shop. Text and Basket: a pack of each wanted basic that is not at home, empty
+/// and null if nothing is missing.
+/// </summary>
+public sealed record BasicsDto(IReadOnlyList<BasicDto> Items, string Text, BasketFormDto? Basket = null);
+
+public sealed record KeepBasicDto(bool IsWanted);
+
 public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
 
 /// <summary>
@@ -187,13 +198,13 @@ public sealed record WeekMixDto(IReadOnlyList<string>? Mix);
 /// </summary>
 public sealed record ShoppingListDto(
     int Year, int Week, bool IsOver, IReadOnlyList<ShoppingItemDto> Items, IReadOnlyList<ShoppingItemDto> Staples,
-    string Text, BasketFormDto? Basket = null);
+    string Text, BasketFormDto? Basket = null, IReadOnlyList<BasicDto>? Refill = null);
 
 /// <summary>
 /// Aisle: a value of the domain's Aisle; null: unknown ingredient, named as in the recipe. Amounts: stand side by side
 /// if their units do not convert, none if only used to taste. IsUsedToTaste: at least one dish gives no amount. Tick:
 /// Bought, HaveIt or null for open; it opens again by itself when the week needs more than at the time of ticking.
-/// IsStockUp: a staple that is empty at home, Amounts are packs to buy. IsLow: there may not be enough of the staple.
+/// IsStockUp: for the pantry, Amounts are packs to buy. IsLow: there may not be enough of the staple.
 /// </summary>
 public sealed record ShoppingItemDto(
     string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick,

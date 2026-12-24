@@ -8,11 +8,14 @@ public enum TickState
 
     /// <summary>Was at home already.</summary>
     HaveIt,
+
+    /// <summary>Not ticked off: a basic the household put onto the list itself.</summary>
+    Added,
 }
 
 /// <summary>
-/// What the household did about an item. Amounts: what the list asked for at that time. IsStockUp: it asked for packs of
-/// an empty staple.
+/// What the household did about an item. Amounts: what the list asked for at that time. IsStockUp: it asked for packs for
+/// the pantry, not for what the dishes need.
 /// </summary>
 public sealed record Tick(TickState State, IReadOnlyList<Amount> Amounts, bool IsStockUp = false)
 {

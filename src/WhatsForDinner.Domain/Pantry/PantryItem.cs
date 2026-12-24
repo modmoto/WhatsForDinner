@@ -76,9 +76,9 @@ public sealed class PantryItem
     /// <summary>There is still this much or more; the household did not measure it.</summary>
     public void Confirm(decimal enough, DateTimeOffset now) => Set(new PantryCount(enough, now, IsGuess: true));
 
-    /// <summary>A staple is remembered as empty, so that it is bought again; anything else is forgotten.</summary>
+    /// <summary>A staple or basic is remembered as empty, so that it is bought again; anything else is forgotten.</summary>
     public void MarkEmpty(Ingredient ingredient, DateTimeOffset now) =>
-        Set(ingredient.IsStaple ? new PantryCount(0, now) : null);
+        Set(ingredient.IsStaple || ingredient.IsBasic ? new PantryCount(0, now) : null);
 
     /// <summary>Replaces what a tick on the same list added before.</summary>
     public void Add(IsoWeek list, decimal value, DateTimeOffset now)

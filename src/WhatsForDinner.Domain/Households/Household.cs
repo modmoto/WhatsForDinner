@@ -18,11 +18,12 @@ public sealed class Household
 
     private readonly List<Member> _members;
     private readonly List<Invitation> _invitations;
+    private readonly HashSet<string> _unwantedBasics;
 
     private Household(Guid id, IEnumerable<Member> members, HouseholdSettings settings, DietProfile dietProfile,
-        IEnumerable<Invitation> invitations) =>
-        (Id, _members, Settings, DietProfile, _invitations) =
-        (id, [.. members], settings, dietProfile, [.. invitations]);
+        IEnumerable<Invitation> invitations, IEnumerable<string> unwantedBasics) =>
+        (Id, _members, Settings, DietProfile, _invitations, _unwantedBasics) =
+        (id, [.. members], settings, dietProfile, [.. invitations], [.. unwantedBasics]);
 
     public Guid Id { get; }
 
@@ -37,17 +38,27 @@ public sealed class Household
     public static Household Create(string userId, string? name = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        return new Household(Guid.NewGuid(), [new Member(userId, name)], HouseholdSettings.Default, DietProfile.Empty, []);
+        return new Household(Guid.NewGuid(), [new Member(userId, name)], HouseholdSettings.Default, DietProfile.Empty, [], []);
     }
 
     /// <summary>For the persistence adapter.</summary>
     public static Household Restore(Guid id, IEnumerable<Member> members, HouseholdSettings settings,
-        DietProfile dietProfile, IEnumerable<Invitation>? invitations = null) =>
-        new(id, members, settings, dietProfile, invitations ?? []);
+        DietProfile dietProfile, IEnumerable<Invitation>? invitations = null,
+        IEnumerable<string>? unwantedBasics = null) =>
+        new(id, members, settings, dietProfile, invitations ?? [], unwantedBasics ?? []);
 
     public void Change(HouseholdSettings settings) => Settings = settings;
 
     public void Change(DietProfile dietProfile) => DietProfile = dietProfile;
+
+    /// <summary>Ids of the basic ingredients the household does not want to keep at home.</summary>
+    public IReadOnlySet<string> UnwantedBasics => _unwantedBasics;
+
+    public void KeepBasic(string ingredientId, bool isWanted)
+    {
+        if (isWanted) _unwantedBasics.Remove(ingredientId);
+        else _unwantedBasics.Add(ingredientId);
+    }
 
     public bool IsMember(string userId) => _members.Exists(m => m.UserId == userId);
 

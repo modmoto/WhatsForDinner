@@ -35,6 +35,7 @@ picks, the app turns the picks into a shopping list.
 - What is at home, with amount. Maintained in the pantry or ticked off from a recipe or the list.
 - Recipe cards and the recipe page show how many of a recipe's ingredients are at home ("7/10 Zutaten da").
 - Every list of recipes can be sorted: ingredients at home, quickest, fewest calories.
+- Basic stock ("Grundvorrat"): what is worth having at home, to buy in one go.
 - Staples: a dish needs 3 ml pumpkin seed oil, the shop sells 200 ml. The bottle is bought once, the app estimates how
   long it lasts and asks a bit early "still there?". The household can also mark it as empty.
 
@@ -309,6 +310,10 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 159 | "x/y Zutaten da" stands with time and calories on cards and the recipe page, only if something is there. Counted are the ingredients that can be ticked off. No filter | The user wants to see cheap dishes at a glance |
 | 160 | An ingredient counts as at home, also for "Hab ich", only if there is as much as the dish needs; to taste or in a unit that cannot be compared, some is enough. What other planned dishes need is not subtracted | 50 g of flour do not help with 300 g |
 | 161 | Lists of recipes are sorted in the filter menu: ingredients at home (most there, then fewest missing), quickest, fewest calories. The wish "reduced calories" and the category "Kalorien im Blick" are gone; stored wishes are ignored | Sorting by calories says more than a fixed line at 650 kcal |
+| 162 | The catalogue marks about 50 ingredients as "basic": they keep long and are frequent in 912 synced recipes. The pantry page has a second view "Grundvorrat": missing ones by aisle with copy and REWE, the rest folded away. The household can say "Nicht nötig" per ingredient | A new household can buy a base stock in one go |
+| 163 | A basic goes into the pantry with its pack when ticked, also if it is no staple, and is remembered as empty (changes 100 and 105). On the list it stays ticked | What is left of a pack of rice or a bag of onions counts for later weeks |
+| 164 | The shopping list offers basics the pantry knows that are empty or low under "Vorrat auffüllen"; "Dazu" puts one on the list as "Vorratskauf" | Nothing lands on the list unasked |
+| 165 | REWE gets garlic as "Zehen" | A bare number would be bulbs |
 
 ## Plan
 
@@ -457,9 +462,10 @@ Technical:
 - `gramsPerMl` and the usual packs in the catalogue are general knowledge, not measured.
 - The pantry's guesses (20 % more than the recipe, a quarter pack, half a teaspoon for "to taste") were not checked over
   real weeks. All three are constants in `Stock`.
-- Leftovers of bought ingredients that are not staples (half a pack of rice) enter the pantry only by hand or from a
-  recipe (100).
-- Garlic is counted in cloves, but the list says "Knoblauch: 8 Stück". The catalogue has no pieces per bulb.
+- Leftovers of bought ingredients that are neither staples nor basics enter the pantry only by hand or from a recipe.
+- Basics: pack sizes and the choice of ingredients are a first guess. Fresh ones (onions, carrots, potatoes, milk) are
+  only used up by the dishes; spoilage is not considered, mark them as empty then.
+- The list says "Knoblauch: 8 Stück" for cloves. The catalogue has no pieces per bulb.
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
 - Every new ingredient name hides its dishes from households with an allergy or diet until it is in the catalogue.

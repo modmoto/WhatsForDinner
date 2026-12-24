@@ -1,5 +1,8 @@
 using WhatsForDinner.Application.Pantry;
+using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Shopping;
 using WhatsForDinner.Contracts;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Rest;
@@ -11,6 +14,24 @@ internal static class PantryEndpoints
     {
         pantry.MapGet("/", (CurrentHousehold current, GetPantry get, CancellationToken ct) =>
             ToDtoAsync(get, current, ct));
+
+        pantry.MapGet("/basics", (CurrentHousehold current, GetBasics get, HandOverToBasket shop, IClock clock,
+            CancellationToken ct) => ToBasicsAsync(get, shop, clock, current, ct));
+
+        pantry.MapPut("/basics/{ingredientId}", async (string ingredientId, KeepBasicDto body,
+            CurrentHousehold current, ChangeBasics change, GetBasics get, HandOverToBasket shop, IClock clock,
+            CancellationToken ct) =>
+        {
+            await change.KeepAsync(current.Id, ingredientId, body.IsWanted, ct);
+            return await ToBasicsAsync(get, shop, clock, current, ct);
+        });
+
+        pantry.MapPut("/basics/{ingredientId}/at-home", async (string ingredientId, CurrentHousehold current,
+            ChangeBasics change, GetBasics get, HandOverToBasket shop, IClock clock, CancellationToken ct) =>
+        {
+            await change.HaveAsync(current.Id, ingredientId, ct);
+            return await ToBasicsAsync(get, shop, clock, current, ct);
+        });
 
         pantry.MapPut("/{ingredientId}", async (string ingredientId, AmountDto body, CurrentHousehold current,
             ChangePantry change, GetPantry get, CancellationToken ct) =>
@@ -44,6 +65,20 @@ internal static class PantryEndpoints
     private static async Task<PantryDto> ToDtoAsync(GetPantry get, CurrentHousehold current, CancellationToken ct) =>
         new([.. (await get.ExecuteAsync(current.Id, ct)).Select(e => new PantryItemDto(
             e.Ingredient.Id, e.Ingredient.Name, ToDto(e.Rest), e.IsEstimate, e.State.ToString(), ToDto(e.Planned)))]);
+
+    private static async Task<BasicsDto> ToBasicsAsync(
+        GetBasics get, HandOverToBasket shop, IClock clock, CurrentHousehold current, CancellationToken ct)
+    {
+        var basics = await get.ExecuteAsync(current.Id, ct);
+        var toBuy = GetBasics.ToBuy(basics);
+        var basket = shop.FormFor(IsoWeek.Of(clock.Now), toBuy);
+        return new BasicsDto([.. basics.Select(ToDto)],
+            ShoppingText.For([.. toBuy.Select(ShoppingEndpoints.ToDto)], []),
+            basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value));
+    }
+
+    internal static BasicDto ToDto(Basic basic) => new(basic.Ingredient.Id, basic.Ingredient.Name,
+        basic.Ingredient.Aisle.ToString(), ToDto(basic.Ingredient.Pack)!, basic.State.ToString(), basic.IsWanted);
 
     private static AmountDto? ToDto(Amount? amount) => amount is null ? null : new(amount.Value, amount.Unit.Code);
 }

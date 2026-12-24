@@ -104,6 +104,9 @@ public sealed class IngredientCatalogue
             yield return $"'{ingredient.Id}': a staple needs a pack";
         if (ingredient.IsStaple && ingredient.Aisle == Aisle.NotBought)
             yield return $"'{ingredient.Id}': a staple is bought, so it needs another aisle";
+        if (ingredient.IsBasic && (ingredient.Pack is null || ingredient.Aisle == Aisle.NotBought
+                                                        || ingredient.SubstituteId is not null))
+            yield return $"'{ingredient.Id}': a basic needs a pack and is sold in shops";
         if (ingredient.Pack is { } pack && pack.Unit != Unit.Gram && pack.Unit != Unit.Milliliter && pack.Unit != Unit.Piece)
             yield return $"'{ingredient.Id}': a pack is measured in g, ml or piece, not in '{pack.Unit}'";
         if (ingredient.GramsPerMilliliter <= 0)

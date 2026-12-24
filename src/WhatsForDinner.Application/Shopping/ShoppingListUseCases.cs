@@ -1,17 +1,19 @@
 using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Domain.Shopping;
 
 namespace WhatsForDinner.Application.Shopping;
 
-public sealed record ShoppingListView(IsoWeek Week, bool IsOver, ShoppingList List);
+/// <summary>Refill: basics that run out and are not on the list.</summary>
+public sealed record ShoppingListView(IsoWeek Week, bool IsOver, ShoppingList List, IReadOnlyList<Basic> Refill);
 
 /// <summary>Calculated from the plan each time; only the ticks are stored.</summary>
 public sealed class GetShoppingList(
-    GetWeekPlan plans, LoadPantry pantry, IShoppingTickRepository ticks)
+    GetWeekPlan plans, LoadPantry pantry, IShoppingTickRepository ticks, IHouseholdRepository households)
 {
     /// <summary>Null: a week that is over and was never planned.</summary>
     public async Task<ShoppingListView?> ExecuteAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
@@ -22,12 +24,33 @@ public sealed class GetShoppingList(
         var household = await pantry.ExecuteAsync(householdId, ct);
         // what was at home before a week that is over is not known any more
         var atHome = plan.IsOver ? [] : household.Stocks.ToDictionary(s => s.Ingredient.Id, s => s.Before(week));
-        return new ShoppingListView(week, plan.IsOver, ShoppingList.For(needed, household.Catalogue, atHome,
-            await ticks.ListAsync(householdId, week, ct)));
+        var list = ShoppingList.For(needed, household.Catalogue, atHome, await ticks.ListAsync(householdId, week, ct));
+        var unwanted = (await households.FindAsync(householdId, ct))!.UnwantedBasics;
+        IReadOnlyList<Basic> refill = plan.IsOver ? [] :
+        [
+            .. Basic.Of(household, unwanted)
+                .Where(b => b.IsToRefill && list.Items.All(i => i.Key != b.Ingredient.Id)),
+        ];
+        return new ShoppingListView(week, plan.IsOver, list, refill);
     }
 }
 
-/// <summary>A ticked staple of an open week also goes into the pantry: "bought" its pack, "have it" a full pack or enough for the plan.</summary>
+/// <summary>Puts a basic that runs out onto the list of an open week.</summary>
+public sealed class AddBasicToList(GetShoppingList get, IShoppingTickRepository ticks)
+{
+    /// <summary>Returns null for a week that is over and was never planned.</summary>
+    public async Task<ShoppingListView?> ExecuteAsync(
+        Guid householdId, IsoWeek week, string ingredientId, CancellationToken ct = default)
+    {
+        if (await get.ExecuteAsync(householdId, week, ct) is not { } view) return null;
+        var basic = view.Refill.FirstOrDefault(b => b.Ingredient.Id == ingredientId)?.Ingredient
+                    ?? throw new DomainException(DomainError.IngredientUnknown);
+        await ticks.SaveAsync(householdId, week, basic.Id, new Tick(TickState.Added, [basic.Pack!], true), ct);
+        return await get.ExecuteAsync(householdId, week, ct);
+    }
+}
+
+/// <summary>A ticked staple or basic of an open week also goes into the pantry: "bought" its pack, "have it" a full pack or enough for the plan.</summary>
 public sealed class TickShoppingItem(
     GetShoppingList get, IShoppingTickRepository ticks, IWeekPlanRepository plans, LoadPantry load,
     IPantryRepository pantry, IClock clock)
@@ -57,13 +80,13 @@ public sealed class TickShoppingItem(
         Guid householdId, IsoWeek week, string key, TickState? state, CancellationToken ct)
     {
         var household = await load.ExecuteAsync(householdId, ct);
-        if (household.Catalogue.Find(key) is not { IsStaple: true } staple) return;
+        if (household.Catalogue.Find(key) is not { } ingredient || !(ingredient.IsStaple || ingredient.IsBasic)) return;
         var isNew = household.Find(key) is null;
-        if (isNew && state is null) return;
+        if (isNew && state is null or TickState.Added) return;
 
-        var stock = household.StockOf(staple, Unit.Gram);
+        var stock = household.StockOf(ingredient, Unit.Gram);
         stock.Item.TakeBack(week);
-        if (state is not null)
+        if (state is TickState.Bought or TickState.HaveIt)
         {
             var now = household.OpenWeeks[0];
             var value = state is TickState.Bought
@@ -79,8 +102,10 @@ public sealed class TickShoppingItem(
 public sealed class HandOverToBasket(IBasketHandover shop, GetShoppingList get, IWeekPlanRepository plans)
 {
     /// <summary>Null: nothing left to buy.</summary>
-    public BasketForm? FormFor(ShoppingListView view) =>
-        view.List.ToOrder is { Count: > 0 } items ? shop.FormFor(view.Week, items) : null;
+    public BasketForm? FormFor(ShoppingListView view) => FormFor(view.Week, view.List.ToOrder);
+
+    public BasketForm? FormFor(IsoWeek week, IReadOnlyList<ShoppingItem> items) =>
+        items.Count > 0 ? shop.FormFor(week, items) : null;
 
     /// <summary>
     /// The browser sent the form. What was bought there cannot be known, so nothing is ticked. Returns false for a week

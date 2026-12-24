@@ -49,7 +49,9 @@ internal static partial class ReweWording
     public static IEnumerable<string> LinesFor(ShoppingItem item)
     {
         var name = Name(item.Name);
-        return item.Amounts.Count == 0 ? [name] : item.Amounts.Select(a => $"{Text(a)} {name}");
+        // recipes count garlic in cloves, a bare number would be bulbs
+        return item.Amounts.Count == 0 ? [name] : item.Amounts.Select(a =>
+            name == "Knoblauch" && a.Unit == Unit.Piece ? $"{Text(a)} Zehen {name}" : $"{Text(a)} {name}");
     }
 
     private static string Name(string name)

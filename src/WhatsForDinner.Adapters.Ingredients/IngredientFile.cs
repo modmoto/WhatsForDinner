@@ -25,6 +25,7 @@ internal static class IngredientFile
         public required string[] Allergens { get; init; }
         public string[] Aliases { get; init; } = [];
         public bool Staple { get; init; }
+        public bool Basic { get; init; }
         public string? Pack { get; init; }
         public decimal? GramsPerMl { get; init; }
         public string? Substitute { get; init; }
@@ -62,6 +63,7 @@ internal static class IngredientFile
         Aisle = line.Aisle,
         Allergens = [.. line.Allergens.Select(ToAllergen)],
         IsStaple = line.Staple,
+        IsBasic = line.Basic,
         Pack = line.Pack is null ? null : ToAmount(line.Pack),
         GramsPerMilliliter = line.GramsPerMl,
         SubstituteId = line.Substitute,
