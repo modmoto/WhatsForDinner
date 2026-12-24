@@ -1,0 +1,26 @@
+@* The lists of recipes: one for each open week, then all, favourites and own ones. *@
+
+<nav class="segmented lists" aria-label="Liste wählen">
+    @foreach (var week in Planner.Weeks)
+    {
+        <a @key="week" aria-current="@(Show is null && week == Planner.WeekOf(WeekNumber) ? "page" : null)" href="recipes?week=@week.Week">
+            @(week == Planner.Weeks[0] ? "Diese" : "Nächste")<span class="long">Woche</span>
+            @if (Planner.PlanOf(week) is { } plan)
+            {
+                <span>@Planner.ChosenIn(week)/@(plan.Dishes.Count + plan.MissingDishes)</span>
+            }
+        </a>
+    }
+    @foreach (var (show, title) in Others)
+    {
+        <a @key="show" aria-current="@(show == Show ? "page" : null)" href="recipes?show=@show">@title</a>
+    }
+</nav>
+
+@code {
+    private static readonly (string Show, string Title)[] Others = [("all", "Alle"), ("favorites", "Favoriten"), ("own", "Eigene")];
+
+    [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
+    [Parameter] public string? Show { get; set; }
+    [Parameter] public int? WeekNumber { get; set; }
+}

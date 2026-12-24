@@ -2,7 +2,7 @@
 
 @if (Recipe.PictureUrl is not null)
 {
-    <img class="picture" src="@Recipe.PictureUrl" alt="" loading="lazy" />
+    <img class="picture" src="@Recipe.PictureUrl" alt="" loading="@(IsEager ? "eager" : "lazy")" />
 }
 else
 {
@@ -27,4 +27,7 @@ else
 
 @code {
     [Parameter, EditorRequired] public RecipeCardDto Recipe { get; set; } = null!;
+
+    /// <summary>Loads the picture before it can be seen.</summary>
+    [Parameter] public bool IsEager { get; set; }
 }

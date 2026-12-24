@@ -1,18 +1,23 @@
 @page "/recipes"
 @inject Api Api
+@inject RecipeView View
 
 <PageTitle>WhatsForDinner – Rezepte</PageTitle>
 
-<h1 class="wide">Rezepte</h1>
-
 <RecipePlanner>
-<nav class="segmented" aria-label="Liste wählen">
-    @foreach (var (show, title) in Tabs)
+<CascadingValue Value="View.IsSingle" Name="SingleRecipes">
+<div class="page-head wide">
+    <h1>Rezepte</h1>
+    <RecipeFilter Show="@Show" WeekNumber="@WeekNumber" Filter="@Filter" Category="@Category" Cuisine="@Cuisine" Query="@Query" />
+    @if (View.IsSingle is { } single)
     {
-        <a aria-current="@(show == Show ? "page" : null)"
-           href="@(show is null ? "recipes" : $"recipes?show={show}")">@title</a>
+        var other = single ? "Als Raster anzeigen" : "Einzeln anzeigen";
+        <button type="button" class="secondary" title="@other" aria-label="@other" @onclick="View.ToggleAsync">
+            <Icon Name="@(single ? "grid" : "single")" />
+        </button>
     }
-</nav>
+</div>
+<RecipeTabs Show="@Show" WeekNumber="@WeekNumber" />
 
 @if (ShowsFavorites && _favorites is { } favorites)
 {
@@ -24,17 +29,7 @@
     {
         <p class="hint">@HiddenText(favorites.Hidden)</p>
     }
-    <ul class="cards gallery">
-        @foreach (var recipe in favorites.Recipes)
-        {
-            <li @key="recipe.Id">
-                <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./recipes?show=favorites")">
-                    <RecipeSummary Recipe="recipe" />
-                </a>
-                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" />
-            </li>
-        }
-    </ul>
+    <RecipeList Recipes="favorites.Recipes" Address="recipes?show=favorites" />
 }
 else if (Show == "all")
 {
@@ -47,17 +42,7 @@ else if (Show == "own" && _own is { } own)
     {
         <EmptyState>Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</EmptyState>
     }
-    <ul class="cards gallery">
-        @foreach (var recipe in own)
-        {
-            <li @key="recipe.Id">
-                <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./recipes?show=own")">
-                    <RecipeSummary Recipe="recipe" />
-                </a>
-                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" />
-            </li>
-        }
-    </ul>
+    <RecipeList Recipes="own" Address="recipes?show=own" />
 }
 else if (Show is null)
 {
@@ -73,12 +58,10 @@ else if (!_failed)
     <p role="alert">Die Rezepte konnten nicht geladen werden. Prüfe deine Verbindung.</p>
     <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
 }
+</CascadingValue>
 </RecipePlanner>
 
 @code {
-    private static readonly (string? Show, string Title)[] Tabs =
-        [(null, "Woche"), ("all", "Alle"), ("favorites", "Favoriten"), ("own", "Eigene")];
-
     /// <summary>"all", "favorites", "own" or null for the proposals of a week.</summary>
     [Parameter, SupplyParameterFromQuery(Name = "show")] public string? Show { get; set; }
 
@@ -93,6 +76,8 @@ else if (!_failed)
     private IReadOnlyList<RecipeCardDto>? _own;
 
     private bool ShowsFavorites => Show == "favorites";
+
+    protected override Task OnInitializedAsync() => View.LoadAsync();
 
     protected override Task OnParametersSetAsync()
     {

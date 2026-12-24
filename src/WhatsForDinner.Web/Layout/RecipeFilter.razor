@@ -1,0 +1,96 @@
+@* Button with a menu: the wishes for a week's proposals, categories and cuisines for all recipes. *@
+@inject Api Api
+@inject NavigationManager Nav
+
+@if (HasChoices)
+{
+    <button type="button" class="secondary" title="Filter" aria-label="Filter, @Chosen aktiv"
+            aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen" @onkeydown="CloseOnEscape">
+        <Icon Name="filter" />
+        @if (Chosen > 0)
+        {
+            <span class="count">@Chosen</span>
+        }
+    </button>
+    @if (_isOpen)
+    {
+        <div class="menu-backdrop" @onclick="Close"></div>
+        <section class="panel menu" aria-label="Filter" @onkeydown="CloseOnEscape">
+            @if (OfWeek is { } plan)
+            {
+                <h2>Filter</h2>
+                <div class="chips">
+                    <a aria-current="@(Filter is null ? "true" : null)" href="@WithFilter(null)" @onclick="Close">Alle (@plan.Proposals.Count)</a>
+                    @foreach (var group in plan.Proposals.SelectMany(p => p.Wishes).GroupBy(w => w).OrderBy(g => g.Key))
+                    {
+                        <a @key="group.Key" aria-current="@(Filter == group.Key ? "true" : null)" href="@WithFilter(group.Key)"
+                           @onclick="Close">@RecipeTexts.Wish(group.Key) (@group.Count())</a>
+                    }
+                </div>
+            }
+            else if (_categories is { } all)
+            {
+                @if (all.Categories.Count > 0)
+                {
+                    <h2>Kategorie</h2>
+                    <div class="chips">
+                        @foreach (var category in all.Categories)
+                        {
+                            var chosen = category.Name == Category;
+                            <a @key="category.Name" aria-current="@(chosen ? "true" : null)" @onclick="Close"
+                               href="@RecipeBrowser.Address(chosen ? null : category.Name, Cuisine, Query)">@category.Name (@category.Recipes)</a>
+                        }
+                    </div>
+                }
+                @if (all.Cuisines.Count > 0)
+                {
+                    <h2>Küche</h2>
+                    <div class="chips">
+                        @foreach (var cuisine in all.Cuisines)
+                        {
+                            var chosen = cuisine.Name == Cuisine;
+                            <a @key="cuisine.Name" aria-current="@(chosen ? "true" : null)" @onclick="Close"
+                               href="@RecipeBrowser.Address(Category, chosen ? null : cuisine.Name, Query)">@cuisine.Name (@cuisine.Recipes)</a>
+                        }
+                    </div>
+                }
+            }
+        </section>
+    }
+}
+
+@code {
+    [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
+    [Parameter] public string? Show { get; set; }
+    [Parameter] public int? WeekNumber { get; set; }
+    [Parameter] public string? Filter { get; set; }
+    [Parameter] public string? Category { get; set; }
+    [Parameter] public string? Cuisine { get; set; }
+    [Parameter] public string? Query { get; set; }
+
+    private RecipeCategoriesDto? _categories;
+    private bool _isOpen;
+
+    private WeekPlanDto? OfWeek => Show is null && Planner.WeekOf(WeekNumber) is { } week ? Planner.PlanOf(week) : null;
+
+    private bool HasChoices => OfWeek is { Proposals.Count: > 0 }
+        || Show == "all" && _categories is { } all && all.Categories.Count + all.Cuisines.Count > 0;
+
+    private int Chosen => Show is null ? Filter is null ? 0 : 1 : (Category is null ? 0 : 1) + (Cuisine is null ? 0 : 1);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Show != "all" || (_categories ??= Api.LastCategories) is not null) return;
+        try { _categories = await Api.CategoriesAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { /* the list says so */ }
+    }
+
+    private string WithFilter(string? filter) => Nav.GetUriWithQueryParameter("filter", filter);
+
+    private void Close() => _isOpen = false;
+
+    private void CloseOnEscape(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+}

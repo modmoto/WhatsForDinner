@@ -119,18 +119,19 @@ button.tick[aria-pressed=true] .icon { stroke: #fff; background: var(--leaf); bo
 .page-head .count { position: absolute; top: -.375rem; right: -.375rem; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 29; }
 .menu { position: absolute; z-index: 30; top: calc(100% + .5rem); right: 0; width: min(100%, 22rem); margin: 0; box-shadow: 0 .5rem 2rem rgb(35 26 41 / .22); }
+.menu:has(.chips) { max-height: 70vh; overflow-y: auto; }
 .menu > a.button { display: flex; margin-top: .5rem; }
+.lists > * { gap: .25rem; padding: 0 .3125rem; font-size: .8125rem; }
+.lists .long { display: none; }
 .count { min-width: 1.25rem; border-radius: 1rem; background: var(--radish); color: #fff; font-size: .75rem; line-height: 1.25rem; }
 
 /* Filters */
-.chips { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 0; background: var(--paper); }
-.scroller { display: flex; gap: .4rem; margin: 0 calc(-1 * var(--pad)) .5rem; padding: .1875rem var(--pad); overflow-x: auto; scrollbar-width: none; }
-.scroller::-webkit-scrollbar { display: none; }
-.chips button, .scroller a {
-    flex: none; display: flex; align-items: center; min-height: var(--tap); padding: 0 .9rem; border-radius: 2rem;
-    background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .875rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips a {
+    display: flex; align-items: center; min-height: var(--tap); padding: 0 .9rem; border-radius: 2rem;
+    box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .875rem; font-weight: 600; text-decoration: none;
 }
-.chips [aria-pressed=true], .scroller [aria-current] { background: var(--ink); color: #fff; box-shadow: none; }
+.chips [aria-current] { background: var(--ink); color: #fff; box-shadow: none; }
 
 /* Forms: 1rem text, or iOS zooms in on focus */
 input, select, textarea { min-height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--card); color: var(--ink); font: inherit; }
@@ -251,6 +252,26 @@ span.picture .icon { width: 3rem; height: 3rem; stroke-width: 1.4; }
 .toast:not(.error) { background: var(--ink); color: #fff; }
 .toast a { margin-left: .5rem; color: #fff; white-space: nowrap; }
 
+/* One recipe at a time: earlier pages lie turned over on the left, the next ones below (js/deck.js) */
+.deck { position: relative; display: grid; max-width: calc(34rem + 2 * var(--pad)); margin: 0 calc(-1 * var(--pad)); padding: .5rem var(--pad) 1rem; overflow-x: clip; perspective: 110rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.deck-page {
+    --shade: 0; grid-area: 1 / 1; position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    border-radius: var(--r-l); background: var(--card); box-shadow: var(--shadow); transform-origin: left center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; transition: transform .6s cubic-bezier(.35, .1, .25, 1);
+}
+.deck-page.before { --shade: 1; z-index: 3; transform: rotateY(-120deg); }
+.deck-page.after { z-index: 1; }
+/* the page darkens towards its fold while it turns */
+.deck-page::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(35 26 41 / .55), rgb(35 26 41 / .1) 60%, rgb(255 255 255 / .25)); opacity: var(--shade); transition: opacity .6s; pointer-events: none; }
+.deck-page > a { position: relative; display: block; color: inherit; text-decoration: none; -webkit-touch-callout: none; }
+.deck-page .picture { aspect-ratio: 4 / 3; }
+.deck-page .card-text { padding: .875rem var(--pad) .25rem; }
+.deck-page .plan-buttons { padding: .5rem var(--pad) var(--pad); }
+.deck-arrows { grid-area: 1 / 1; z-index: 4; align-self: start; display: flex; align-items: center; justify-content: space-between; aspect-ratio: 4 / 3; padding: 0 .625rem; pointer-events: none; }
+.deck-arrows button { width: var(--tap); padding: 0; border-radius: 50%; background: rgb(255 255 255 / .88); box-shadow: 0 1px 6px rgb(35 26 41 / .25); pointer-events: auto; }
+.deck-arrows button:disabled { visibility: hidden; }
+.deck-place { max-width: 34rem; font-size: .875rem; font-variant-numeric: tabular-nums; text-align: center; }
+
 /* Recipes to look through: one large picture, then two pairs */
 .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
 .gallery .picture { aspect-ratio: 1; border-radius: var(--r-m); }
@@ -339,10 +360,12 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
     :root { --pad: 1.5rem; }
     h1 { font-size: 2.25rem; }
     .cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.5rem; }
+    .deck, .deck-place { margin-inline: auto; }
     .gallery { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.25rem; }
     .gallery .picture { aspect-ratio: 4 / 3; }
     .gallery .card-text strong { font-size: 1.0625rem; }
     .content > .segmented { width: fit-content; max-width: 100%; }
+    .lists .long { display: inline; }
     .content > .segmented > * { padding: 0 1.25rem; font-size: .9375rem; }
     .content:has(> .wide) > :is(details, .panel) { max-width: 37rem; }
     .cards a .picture { transition: filter .2s; }
@@ -350,9 +373,8 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
     button:not(.toggle):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
     button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .topbar button:hover:not(:disabled):not(.toggle) { background: var(--track); }
     button.toggle[aria-pressed=false]:hover:not(:disabled) { background: var(--line) padding-box; }
-    .segmented button:hover:not(:disabled):not(.toggle), .chips button:hover:not(:disabled):not(.toggle) { background: none; }
+    .segmented button:hover:not(:disabled):not(.toggle) { background: none; }
     .segmented button[aria-pressed=true]:hover:not(:disabled):not(.toggle) { background: var(--card); }
-    .chips button[aria-pressed=true]:hover:not(:disabled):not(.toggle) { background: var(--ink); }
 
     .back + .hero { width: 100%; margin: 0; border-radius: var(--r-l); aspect-ratio: 5 / 2; }
     .back:has(+ .hero) { margin: 1rem 0 0 1rem; }
@@ -363,7 +385,6 @@ button.favorite[aria-pressed=true] .icon { fill: currentColor; }
     .topbar { position: sticky; top: 0; z-index: 20; height: 4rem; padding-inline: var(--pad); border-bottom: 1px solid var(--line); background: rgb(247 248 245 / .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
     .content { padding-top: 1.5rem; padding-bottom: 4rem; }
     [data-action-status], .toast { bottom: 2rem; }
-    .chips { top: 4rem; }
     .recipe-body { display: grid; grid-template-columns: 23rem 1fr; gap: 2.5rem; align-items: start; }
     .recipe-body h2 { margin-top: 0; }
     .bottom-nav { z-index: 21; top: 0; right: auto; bottom: auto; left: 50%; height: 4rem; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; transform: translateX(-50%); }

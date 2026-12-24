@@ -61,6 +61,9 @@
     public bool IsBusy { get; private set; }
     public bool HasFailed { get; private set; }
 
+    /// <summary>The week with this ISO number; not open or null: this week.</summary>
+    public WeekDto? WeekOf(int? number) => Weeks.FirstOrDefault(w => w.Week == number) ?? Weeks.FirstOrDefault();
+
     /// <summary>Null: not loaded yet.</summary>
     public WeekPlanDto? PlanOf(WeekDto week) => _plans.GetValueOrDefault(week);
 

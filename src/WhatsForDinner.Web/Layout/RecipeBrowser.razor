@@ -1,4 +1,4 @@
-@* Search and categories over all recipes; what is chosen stands in the address. *@
+@* Search over all recipes; what is chosen stands in the address. *@
 @inject Api Api
 @inject NavigationManager Nav
 
@@ -8,56 +8,17 @@
     <button type="submit">Suchen</button>
 </form>
 
-@if (_categories is { } categories)
-{
-    @if (categories.Categories.Count > 0)
-    {
-        <nav class="scroller" aria-label="Kategorien">
-            @foreach (var category in categories.Categories)
-            {
-                var chosen = category.Name == Category;
-                <a @key="category.Name" aria-current="@(chosen ? "true" : null)"
-                   href="@Address(chosen ? null : category.Name, Cuisine, Query)">@category.Name (@category.Recipes)</a>
-            }
-        </nav>
-    }
-    @if (categories.Cuisines.Count > 0)
-    {
-        <nav class="scroller" aria-label="Küchen">
-            @foreach (var cuisine in categories.Cuisines)
-            {
-                var chosen = cuisine.Name == Cuisine;
-                <a @key="cuisine.Name" aria-current="@(chosen ? "true" : null)"
-                   href="@Address(Category, chosen ? null : cuisine.Name, Query)">@cuisine.Name (@cuisine.Recipes)</a>
-            }
-        </nav>
-    }
-}
-
 @if (_found is { } found)
 {
-    <p class="muted" role="status">@(found.Total == 1 ? "1 Rezept" : $"{found.Total} Rezepte")</p>
+    <p class="muted" role="status">@string.Join(" · ", new[] { found.Total == 1 ? "1 Rezept" : $"{found.Total} Rezepte", Category, Cuisine }.OfType<string>())</p>
     @if (found.Hidden > 0)
     {
         <p class="hint">
             @(found.Hidden == 1 ? "Ein Gericht ist" : $"{found.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
         </p>
     }
-    <ul class="cards gallery">
-        @foreach (var recipe in found.Recipes)
-        {
-            <li @key="recipe.Id">
-                <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./" + Address(Category, Cuisine, Query))">
-                    <RecipeSummary Recipe="recipe" />
-                </a>
-                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" />
-            </li>
-        }
-    </ul>
-    @if (found.HasMore)
-    {
-        <p><button type="button" class="secondary" disabled="@_loading" @onclick="@(() => LoadAsync(more: true))">Mehr anzeigen</button></p>
-    }
+    <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query)" Total="found.Total"
+                HasMore="found.HasMore" IsLoading="_loading" LoadMore="@(() => LoadAsync(more: true))" />
 }
 else if (!_failed)
 {
@@ -76,7 +37,6 @@ else if (!_failed)
     [Parameter] public string? Query { get; set; }
 
     private string? _text;
-    private RecipeCategoriesDto? _categories;
     private FoundRecipesDto? _found;
     private bool _loading;
     private bool _failed;
@@ -86,9 +46,8 @@ else if (!_failed)
     protected override Task OnParametersSetAsync()
     {
         _text = Query;
-        _categories = Api.LastCategories;
         _found = Api.LastSearch is { } last && last.Query == Search ? last.Found : null;
-        return _found is null || _categories is null ? LoadAsync(more: false) : Task.CompletedTask;
+        return _found is null ? LoadAsync(more: false) : Task.CompletedTask;
     }
 
     private async Task LoadAsync(bool more)
@@ -101,7 +60,6 @@ else if (!_failed)
             // something else may have been chosen meanwhile
             if (search != Search) return;
             _found = found;
-            _categories ??= await Api.CategoriesAsync();
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
         finally { _loading = false; }
@@ -109,7 +67,7 @@ else if (!_failed)
 
     private void Show(string? category, string? cuisine, string? text) => Nav.NavigateTo(Address(category, cuisine, text));
 
-    private static string Address(string? category, string? cuisine, string? text) =>
+    internal static string Address(string? category, string? cuisine, string? text) =>
         $"recipes?show=all&{Parameters(("category", category), ("cuisine", cuisine), ("q", text?.Trim()))}".TrimEnd('&');
 
     private static string Parameters(params (string Name, string? Value)[] parameters) => string.Join('&',

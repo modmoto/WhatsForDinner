@@ -1,0 +1,85 @@
+@* Recipes to look through: as a grid, or one at a time like the pages of a book (js/deck.js turns them by swiping). *@
+@inject RecipeView View
+
+@if (IsSingle == false)
+{
+    <ul class="cards gallery">
+        @foreach (var recipe in Recipes)
+        {
+            <li @key="recipe.Id">
+                <a href="@Url(recipe)"><RecipeSummary Recipe="recipe" /></a>
+                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" />
+            </li>
+        }
+    </ul>
+    @if (HasMore)
+    {
+        <p><button type="button" class="secondary" disabled="@IsLoading" @onclick="LoadMore">Mehr anzeigen</button></p>
+    }
+}
+else if (IsSingle == true && Recipes.Count > 0)
+{
+    <section class="deck" aria-label="Rezepte einzeln" @onkeydown="OnKeyAsync">
+        @for (var i = Math.Max(0, _index - Behind); i <= Math.Min(Recipes.Count - 1, _index + Ahead); i++)
+        {
+            var recipe = Recipes[i];
+            <article @key="recipe.Id" class="deck-page @(i < _index ? "before" : i > _index ? "after" : "current")" inert="@(i != _index)">
+                <a href="@Url(recipe)" draggable="false"><RecipeSummary Recipe="recipe" IsEager="true" /></a>
+                <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" />
+            </article>
+        }
+        <div class="deck-arrows">
+            <button type="button" class="secondary" data-turn="back" aria-label="Voriges Rezept"
+                    disabled="@(_index == 0)" @onclick="@(() => TurnAsync(-1))"><Icon Name="back" /></button>
+            <button type="button" class="secondary" data-turn="on" aria-label="Nächstes Rezept"
+                    disabled="@(_index == Recipes.Count - 1)" @onclick="@(() => TurnAsync(1))"><Icon Name="next" /></button>
+        </div>
+    </section>
+    <p class="muted deck-place" role="status">@(_index + 1) von @(Total ?? Recipes.Count)</p>
+}
+
+@code {
+    // pages kept in the document, so the next pictures are loaded before they are turned to
+    private const int Behind = 2;
+    private const int Ahead = 3;
+
+    [CascadingParameter(Name = "SingleRecipes")] public bool? IsSingle { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeCardDto> Recipes { get; set; } = [];
+
+    /// <summary>Address of the list, for the way back from a recipe.</summary>
+    [Parameter, EditorRequired] public string Address { get; set; } = null!;
+
+    /// <summary>Null: a button for each open week.</summary>
+    [Parameter] public WeekDto? OnlyWeek { get; set; }
+
+    /// <summary>Null: Recipes are all there are.</summary>
+    [Parameter] public int? Total { get; set; }
+
+    [Parameter] public bool HasMore { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public EventCallback LoadMore { get; set; }
+
+    private int _index;
+
+    protected override void OnParametersSet() =>
+        _index = View.OpenedIn(Address) is { } opened ? Math.Max(0, Recipes.ToList().FindIndex(r => r.Id == opened)) : 0;
+
+    private string Url(RecipeCardDto recipe) => $"recipes/{recipe.Id}?back={Uri.EscapeDataString("./" + Address)}";
+
+    private async Task TurnAsync(int by)
+    {
+        var index = _index + by;
+        if (index < 0 || index >= Recipes.Count) return;
+        _index = index;
+        View.Open(Address, Recipes[index].Id);
+        if (HasMore && !IsLoading && index + Ahead >= Recipes.Count - 1) await LoadMore.InvokeAsync();
+    }
+
+    private Task OnKeyAsync(KeyboardEventArgs e) => e.Key switch
+    {
+        "ArrowLeft" => TurnAsync(-1),
+        "ArrowRight" => TurnAsync(1),
+        _ => Task.CompletedTask,
+    };
+}
