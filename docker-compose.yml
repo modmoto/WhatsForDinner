@@ -35,10 +35,15 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=nordvpn
       - VPN_TYPE=openvpn
+      # several servers did not answer the server over UDP
+      - OPENVPN_PROTOCOL=tcp
       # NordVPN's service credentials, not the account login
       - OPENVPN_USER=${NORDVPN_USER:-}
       - OPENVPN_PASSWORD=${NORDVPN_PASSWORD:-}
       - SERVER_COUNTRIES=${VPN_COUNTRY:-Czech Republic}
+    # connecting can take several attempts; without this a deployment gives up after seconds
+    healthcheck:
+      start_period: 5m
     networks:
       - default
       - db
