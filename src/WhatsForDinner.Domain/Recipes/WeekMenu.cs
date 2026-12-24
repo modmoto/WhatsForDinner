@@ -9,6 +9,11 @@ public readonly record struct IsoWeek(int Year, int Week)
 
     public IsoWeek Next() => Week < ISOWeek.GetWeeksInYear(Year) ? this with { Week = Week + 1 } : new(Year + 1, 1);
 
+    /// <summary>Negative if the other week is later.</summary>
+    public int WeeksSince(IsoWeek other) => (Monday.DayNumber - other.Monday.DayNumber) / 7;
+
+    private DateOnly Monday => DateOnly.FromDateTime(ISOWeek.ToDateTime(Year, Week, DayOfWeek.Monday));
+
     public override string ToString() => $"{Year}-W{Week:00}";
 }
 

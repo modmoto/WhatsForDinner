@@ -44,6 +44,9 @@ public sealed class RecipeContent
     public IReadOnlyList<string> Cuisines { get; init; } = [];
     public IReadOnlyList<string> Categories { get; init; } = [];
 
+    /// <summary>Good enough to be proposed.</summary>
+    public bool IsComplete => Ingredients.Count > 0 && Steps.Count > 0 && Picture is not null;
+
     /// <summary>True if ingredients, steps or the picture of the earlier content are gone altogether.</summary>
     public bool HasLost(RecipeContent earlier) =>
         (earlier.Ingredients.Count > 0 && Ingredients.Count == 0)

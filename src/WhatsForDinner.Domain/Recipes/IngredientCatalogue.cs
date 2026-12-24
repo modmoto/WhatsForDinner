@@ -55,6 +55,12 @@ public sealed class IngredientCatalogue
     public Ingredient ToBuy(Ingredient ingredient) =>
         ingredient.SubstituteId is { } id ? _byId[id] : ingredient;
 
+    /// <summary>The recipe's tag decides if it says enough, otherwise all ingredients have to be known and suit.</summary>
+    public bool Suits(RecipeContent recipe, Diet diet) =>
+        recipe.Diet == diet || recipe.Diet == Diet.Vegan
+        || (recipe.Ingredients.Count > 0 && recipe.Ingredients.Select(i => Match(i.Name))
+            .All(m => m.IsComplete && m.Ingredients.All(i => i.Suits(diet))));
+
     /// <summary>
     /// What the source declares and what the ingredients, and what is bought for them, are known to contain, because
     /// the source leaves out what it expects at home. Null: neither says anything.

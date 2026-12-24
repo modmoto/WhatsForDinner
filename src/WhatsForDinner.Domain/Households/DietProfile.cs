@@ -24,23 +24,17 @@ public sealed class DietProfile(
     public bool Allows(RecipeContent recipe, IngredientCatalogue catalogue)
     {
         List<IngredientMatch> matches = [.. recipe.Ingredients.Select(i => catalogue.Match(i.Name))];
-        return SuitsDiet(recipe.Diet, matches)
-            && SuitsAllergies(recipe, catalogue)
+        return (Diet is not { } diet || catalogue.Suits(recipe, diet))
+            && SuitsAllergies(recipe, matches, catalogue)
             && !matches.SelectMany(m => m.Ingredients)
                 .Any(i => NeverEat.Contains(i.Id) || NeverEat.Contains(catalogue.ToBuy(i).Id));
     }
 
-    private bool SuitsDiet(Diet? tag, List<IngredientMatch> matches)
-    {
-        if (Diet is not { } diet || tag == diet || tag == Recipes.Diet.Vegan) return true;
-        return matches.Count > 0 && matches.All(m => m.IsComplete && m.Ingredients.All(i => i.Suits(diet)));
-    }
-
-    private bool SuitsAllergies(RecipeContent recipe, IngredientCatalogue catalogue)
+    private bool SuitsAllergies(RecipeContent recipe, List<IngredientMatch> matches, IngredientCatalogue catalogue)
     {
         if (Allergies.Count == 0) return true;
-        // the catalogue only adds: without data of the source the recipe stays out
-        if (recipe.Allergens is null) return false;
+        // the source leaves out what it expects at home, so neither side is enough on its own
+        if (recipe.Allergens is null || matches.Exists(m => !m.IsComplete)) return false;
         var allergens = catalogue.AllergensOf(recipe)!;
         if (Allergies.Overlaps(allergens.Contained)) return false;
         return !AvoidTraces || !(allergens.HasUnspecifiedTraces || Allergies.Overlaps(allergens.Traces));

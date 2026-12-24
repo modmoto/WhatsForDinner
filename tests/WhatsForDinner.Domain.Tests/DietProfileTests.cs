@@ -72,6 +72,18 @@ public class DietProfileTests
         Allergen allergy, string name) =>
         Assert.False(new DietProfile(null, [allergy], false, []).Allows(Dish(null, new([], [], false), name), Catalogue));
 
+    [Theory]
+    [InlineData("rice,mint", true)]
+    [InlineData("rice,comet dust", false)]
+    [InlineData("rice/comet dust", false)]
+    public void An_allergy_rules_out_recipes_with_an_unknown_ingredient(string names, bool allowed)
+    {
+        var recipe = Dish(null, new([], [], false), names.Split(','));
+
+        Assert.Equal(allowed, new DietProfile(null, [Allergen.Nuts], false, []).Allows(recipe, Catalogue));
+        Assert.True(DietProfile.Empty.Allows(recipe, Catalogue));
+    }
+
     [Fact]
     public void The_catalogue_adds_to_the_sources_allergens_and_removes_none()
     {

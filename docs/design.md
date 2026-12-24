@@ -58,18 +58,21 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - Vegetarian/vegan: from the recipe's tag, otherwise from the kinds of all its ingredients. Unknown ingredient = not
   suitable.
 - Allergens come from the source, plus those the catalogue knows of the ingredients and their substitutes; the recipe
-  page shows both. No allergen data of the source = filtered as soon as the household has set an allergy. "May contain
-  traces" only filters if switched on.
+  page shows both. No allergen data of the source, or an ingredient the catalogue does not know = filtered as soon as
+  the household has set an allergy. "May contain traces" only filters if switched on.
 - Never eat: filtered if the ingredient, or the substitute bought for it, is on the list. Unknown names do not filter.
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
 
 **Proposals**
-1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2.
-2. Score: in HelloFresh's menu of that week, favorite, rated 4-5, own recipe not proposed for weeks, uses staples at
-   home; minus if cooked in the last six weeks.
-3. Fill the mix wishes first, then the rest by score. Limit dishes per main ingredient and cuisine, never the same name
-   twice. A wish nobody can fill becomes a normal dish, the UI says so.
-4. The first N are picked. Proposals are stored, so the page does not change on reload.
+1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2. The same name is
+   proposed once.
+2. Score: in HelloFresh's menu of that week, favorite, rated 4-5, own recipe not proposed in the last four weeks; far
+   behind if cooked in the last six weeks. Equally good: more staples at home first, then the menu's order.
+3. Pick the N dishes of the week: the mix wishes first, one dish per wish, then the rest. At most a quarter of the
+   picked dishes (rounded up) share a main ingredient or a cuisine or are own recipes. These limits give way before a
+   place stays empty. A wish nobody can fill becomes a normal dish, the UI says so.
+4. The other proposals follow by score, equally good ones mixed. Proposals are stored, so the page does not change on
+   reload.
 
 **Week**
 - Created when it is opened for the first time; no deadline, the plan can always be changed.
@@ -161,6 +164,11 @@ Copying and the call of the Apple shortcut happen in `Web`; the text comes from 
 | 48 | "Traces" without naming any allergen counts for every allergy, if traces are switched on | Errs on the safe side |
 | 49 | The list endpoint also gives the number of dishes the diet profile hides (UI: task 2.2); the page of a hidden recipe still opens | An empty list needs an explanation; a week planned before a change keeps working |
 | 50 | The catalogue also holds the allergens of an ingredient, listed in doubt. The filter and the recipe page add them to the source's, never remove any; without source data a recipe stays filtered | HelloFresh does not declare what it expects at home, e.g. milk for butter |
+| 51 | An ingredient the catalogue does not know filters the recipe as soon as the household has set an allergy | A missed allergen can harm someone, a hidden dish cannot |
+| 52 | The main ingredient is the heaviest meat or fish from 50 g for 2 persons, otherwise the heaviest ingredient. A piece of meat or fish counts as 125 g, other pieces do not count. A meat or fish wish looks at it | HelloFresh has no tag for it; broth or bacon bits next to salmon make no meat dish |
+| 53 | "Reduced calories" means at most 650 kcal per serving | 28 of 31 dishes with HelloFresh's tag are below, the others have up to 675; it also works for own recipes |
+| 54 | Limits of variety hold for the picked dishes only | A limit on all proposals would drop dishes of the menu |
+| 55 | "As many as the menu" counts the menu's entries. Other recipes take the places of dishes that are filtered or lead to the same recipe | The household sees as many as HelloFresh shows, as far as there are recipes |
 
 ## Plan
 
@@ -286,9 +294,11 @@ Technical:
 - Step texts are HelloFresh's and name amounts as "2 EL [3 EL | 4 EL]" for 2, 3 and 4 persons; they do not follow the
   servings switch.
 - The household settings and the diet profile have API endpoints but no page yet (task 2.2).
-- The allergy filter only adds allergens of ingredients the catalogue knows. Until task 1.6 is done, and for every new
-  name, an ingredient HelloFresh expects at home can still be missed. Alternative to decide: unknown ingredient =
-  filtered for households with an allergy.
+- Until task 1.6 is done, a household with an allergy gets hardly any proposals (tried with nuts: none from the menus
+  of 2026-W52 and W53). Later every new name hides its dishes until it is in the catalogue.
+- Meat and fish wishes and the main ingredient also need task 1.6. Different cuts (chicken breast, sliced chicken) count
+  as different main ingredients; the catalogue has no group for them.
+- The mix is no household setting yet (2.4).
 - The catalogue's allergens are judged by product type, not checked against products; to be spot checked in 1.6.
 - Replace the placeholder icons (`wwwroot/icon-*.png`, `favicon.svg`) with 8.1.
 
