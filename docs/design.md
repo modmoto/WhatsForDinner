@@ -168,7 +168,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 36 | The menu sync runs daily at 04:00 UTC and at a start if the last run is missing, unfinished or older than 12 hours | Deployments do not ask HelloFresh again and again, a new database still fills at once |
 | 37 | A recipe page is read again after 7 days or when a file is missing; files are loaded when new, changed or missing | The update time is only known from the page |
 | 38 | An empty or unreadable menu, or a page that lost its ingredients, steps or picture, keeps what is stored | A changed page format must not wipe data |
-| 39 | A 403 or 429 ends the run, nothing is retried; 10 failures in a row end it too | No circumvention; then the format has probably changed |
+| 39 | A 403 or 429 ends the run, nothing is retried; 10 failures in a row end it too | Then the source refuses or its format has probably changed |
 | 40 | The catalogue is only the seed file in `Adapters.Ingredients`, not in MongoDB. Recipes keep the source's names; the ingredient is looked up when needed | One truth: a corrected entry applies to all recipes at once, nothing to migrate |
 | 41 | Every ingredient has a fixed id of its own | Pantry and diet profile refer to it, names can be corrected |
 | 42 | "A/B" becomes two ingredients unless the catalogue knows the whole name. If one part is unknown, the name counts as unknown | Some names with a slash are one product; the diet filter must not miss a part |
@@ -261,7 +261,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 128 | The main menu only shows to a signed-in premium user or admin | Signed out or without access, there is nothing to navigate to |
 | 129 | What the sync jobs log also shows on the job's page in Hangfire (Hangfire.Console); only our own log lines | See why a run stopped without access to the server |
 | 130 | A sync run with a problem (refused, failed, disk full, single dishes failed) is a failed job in Hangfire, with the reason; no automatic retry | "Succeeded" hid that something went wrong |
-| 131 | The user has HelloFresh's permission (their statement, 2026-12-24). The client is still not disguised (39). The jobs of both stages run at home (`deploy/home`), the server only queues them; database through SSH, files by `rsync` | HelloFresh refuses the server with 403 and will not change their site |
+| 131 | The user has HelloFresh's permission (their statement, 2026-12-24). The jobs of both stages run at home (`deploy/home`), the server only queues them; database through SSH, files by `rsync` | HelloFresh refuses the server with 403 and will not change their site |
 | 132 | The sync at home connects to the database directly, stores files through the app's upload API (`Upload__Key`, https) and runs the pipeline's `latest` image, updated by cron. Replaces the SSH tunnel and `rsync` of 131 | No keys on the server, no second copy of the files; same code on both sides. The user accepts an unencrypted database connection |
 | 133 | The server's container runs the app only; the sync is a container of its own. No `Sync__Enabled` switch any more. Replaces "same container" of 3 | One place for the jobs, nothing to set per machine |
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
@@ -440,7 +440,7 @@ Technical:
 - A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - The look was checked in Chrome only, not on an iPhone (rounded system font, icon on the home screen, safe areas).
-- HelloFresh answers the server with 403 (2026-12-24). The sync runs on the server again, so it is refused; not worked around (decision 39). Data from a run at home the same day is stored for both stages.
+- HelloFresh answers the server with 403 (2026-12-24). The sync runs on the server again, so it is refused. Through the NordVPN (Gluetun) container on lapver, the menu page and the sitemap answer 200 (2026-12-24). The compose file has no VPN service yet. Data from a run at home the same day is stored for both stages.
 - The database ports 6000 and 6001 are open to the internet without TLS.
 
 ## Findings

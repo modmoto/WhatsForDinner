@@ -5,7 +5,7 @@ namespace WhatsForDinner.Adapters.HelloFresh;
 
 /// <summary>
 /// Reads the public pages of hellofresh.de, one request per interval over all calls. A refusal (403, 429) is
-/// reported as such and is not worked around.
+/// reported as such and ends the run.
 /// </summary>
 public sealed class HelloFreshRecipeSource : IRecipeSource
 {
