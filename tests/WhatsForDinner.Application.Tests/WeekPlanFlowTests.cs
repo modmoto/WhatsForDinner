@@ -65,6 +65,27 @@ public class WeekPlanFlowTests
     }
 
     [Fact]
+    public async Task An_own_recipe_is_proposed_to_its_household_only()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 5);
+        var own = Recipe.Create(new HouseholdSource(id), new RecipeContent("Our stew")
+        {
+            Ingredients = [new RecipeIngredient("Mint", new Dictionary<int, Amount>())],
+            Steps = [new RecipeStep("Cook", null)],
+            Picture = "p.jpg",
+        });
+        await _recipes.SaveAsync(new SyncedRecipe(own, null, []), Ct);
+
+        var plan = await Get.ExecuteAsync(id, This, Ct);
+        var other = await Get.ExecuteAsync(
+            (await new EnterHousehold(_households).ExecuteAsync("ben", ct: Ct)).Id, This, Ct);
+
+        Assert.Contains("Our stew", Names(plan!));
+        Assert.DoesNotContain("Our stew", Names(other!));
+    }
+
+    [Fact]
     public async Task A_swapped_dish_stays()
     {
         var id = await EnterAsync();

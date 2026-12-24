@@ -26,6 +26,10 @@ else
         <p>@recipe.Headline</p>
     }
     <p class="muted">@RecipeTexts.Facts(recipe.Minutes, recipe.Calories)</p>
+    @if (recipe.IsOwn)
+    {
+        <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
+    }
     <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
                     OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
 
@@ -38,7 +42,7 @@ else
     {
         @if (!allergens.FromSource)
         {
-            <p>Keine Angaben von HelloFresh. Aus den Zutaten bekannt:</p>
+            <p>Keine Angaben @(recipe.IsOwn ? "im Rezept" : "von HelloFresh"). Aus den Zutaten bekannt:</p>
         }
         @if (allergens.Incomplete)
         {
@@ -54,7 +58,7 @@ else
             <p>Kann Spuren von Allergenen enthalten.</p>
         }
     }
-    <p class="muted">Angaben von HelloFresh, ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
+    <p class="muted">Angaben @(recipe.IsOwn ? "aus eurem Rezept" : "von HelloFresh"), ergänzt um Allergene bekannter Zutaten. Produkte aus dem Laden können andere Allergene enthalten.</p>
 
     @if (recipe.Ingredients.Count > 0)
     {

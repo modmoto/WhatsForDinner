@@ -76,6 +76,50 @@ public sealed class Api(HttpClient http)
     public async Task<FavoriteRecipesDto?> FavoritesAsync() =>
         LastFavorites = await http.GetFromJsonAsync<FavoriteRecipesDto>("api/recipes/favorites");
 
+    public async Task<IReadOnlyList<RecipeCardDto>> OwnRecipesAsync() =>
+        LastOwnRecipes = await http.GetFromJsonAsync<RecipeCardDto[]>("api/recipes/own") ?? [];
+
+    public IReadOnlyList<RecipeCardDto>? LastOwnRecipes { get; private set; }
+
+    /// <summary>Null: the household has no such recipe.</summary>
+    public async Task<OwnRecipeDto?> OwnRecipeAsync(Guid id)
+    {
+        using var response = await http.GetAsync($"api/recipes/own/{id}");
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<OwnRecipeDto>();
+    }
+
+    /// <summary>Id null: a new one. The saved value is the recipe's id.</summary>
+    public async Task<Saved<Guid?>> SaveOwnRecipeAsync(Guid? id, OwnRecipeDto recipe)
+    {
+        using var response = id is null
+            ? await http.PostAsJsonAsync("api/recipes/own", recipe)
+            : await http.PutAsJsonAsync($"api/recipes/own/{id}", recipe);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return new Saved<Guid?>(null, (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "");
+        response.EnsureSuccessStatusCode();
+        ForgetWeeks();
+        return new Saved<Guid?>(id ?? (await response.Content.ReadFromJsonAsync<NewRecipeDto>())!.Id, null);
+    }
+
+    /// <summary>The error code if the photo was refused, else null.</summary>
+    public async Task<string?> UploadPhotoAsync(Guid id, byte[] photo)
+    {
+        using var response = await http.PutAsync($"api/recipes/own/{id}/photo", new ByteArrayContent(photo));
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            return (await response.Content.ReadFromJsonAsync<ErrorDto>())?.Code ?? "";
+        response.EnsureSuccessStatusCode();
+        ForgetWeeks();
+        return null;
+    }
+
+    public async Task DeleteOwnRecipeAsync(Guid id)
+    {
+        (await http.DeleteAsync($"api/recipes/own/{id}")).EnsureSuccessStatusCode();
+        ForgetWeeks();
+    }
+
     /// <summary>The results loaded so far, kept like the recipe list for going back to it.</summary>
     public (string Query, FoundRecipesDto Found, int Pages)? LastSearch { get; private set; }
 
@@ -184,6 +228,7 @@ public sealed class Api(HttpClient http)
         LastFavorites = null;
         LastSearch = null;
         LastCategories = null;
+        LastOwnRecipes = null;
         LastWeeks = null;
         _plans.Clear();
     }

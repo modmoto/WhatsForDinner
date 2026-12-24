@@ -30,9 +30,13 @@ public interface IRecipeRepository
     /// <summary>All recipes the household wrote itself.</summary>
     Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default);
 
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+
     /// <summary>False: exactly this was stored already.</summary>
     Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default);
 
-    /// <summary>All different ingredient names of all recipes, in no order.</summary>
+    /// <summary>
+    /// All different ingredient names of the source's recipes, in no order. What households write stays theirs.
+    /// </summary>
     Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default);
 }

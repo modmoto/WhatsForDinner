@@ -139,3 +139,11 @@ progress { width: 100%; }
 .tabs a { padding: 0 .25rem; font-size: .9rem; }
 .scroller { display: flex; gap: .4rem; margin: 0 calc(-1 * var(--pad)) .5rem; padding: 0 var(--pad) .25rem; overflow-x: auto; }
 .scroller a { flex: none; padding: 0 .8rem; border-radius: 2rem; white-space: nowrap; font-size: .9rem; }
+
+textarea { width: 100%; padding: .6rem .75rem; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--fg); }
+input[type=file] { padding: .5rem 0; border: none; background: none; }
+.entry { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+.entry .row > * { flex: 1; min-width: 0; }
+.entry .row > button { flex: none; }
+.entry > input { width: 100%; margin-bottom: .5rem; }
+.wide-button { width: 100%; margin-bottom: .5rem; }

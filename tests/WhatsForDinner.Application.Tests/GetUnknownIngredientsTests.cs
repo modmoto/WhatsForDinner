@@ -24,7 +24,7 @@ public class GetUnknownIngredientsTests
     }
 
     private static Task StoreAsync(InMemoryRecipeRepository recipes, params string[] ingredients) =>
-        recipes.SaveAsync(new SyncedRecipe(Recipe.Create(new HouseholdSource(Guid.NewGuid()), new RecipeContent("Dish")
+        recipes.SaveAsync(new SyncedRecipe(Recipe.Create(new HelloFreshSource(Guid.NewGuid().ToString()), new RecipeContent("Dish")
         {
             Ingredients = [.. ingredients.Select(i => new RecipeIngredient(i, new Dictionary<int, Amount>()))],
         }), null, []), Ct);

@@ -93,11 +93,26 @@ public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, 
 public sealed record RecipeCardDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null);
 
+/// <summary>Amount null: to taste. Unit: g, kg, ml, l, tbsp, tsp, piece, pack or sprig.</summary>
+public sealed record OwnIngredientDto(string Name, decimal? Amount, string? Unit);
+
+/// <summary>
+/// A recipe the household writes itself, amounts for Servings. Allergens null: not said, which is not the same as
+/// none. PictureUrl is only read; the photo is uploaded on its own.
+/// </summary>
+public sealed record OwnRecipeDto(
+    string Name, string? Headline, int Servings, int? Minutes, int? Calories, string? Diet,
+    IReadOnlyList<OwnIngredientDto> Ingredients, IReadOnlyList<string> Steps, IReadOnlyList<string>? Allergens,
+    string? PictureUrl = null);
+
+public sealed record NewRecipeDto(Guid Id);
+
 /// <summary>Calories are per serving. Allergens null: neither the source nor the ingredients say anything.</summary>
 public sealed record RecipeDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, string? CardUrl, int? Minutes, int? Calories,
     AllergensDto? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
-    IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps, RecipeFeedbackDto Feedback);
+    IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps, RecipeFeedbackDto Feedback,
+    bool IsOwn = false);
 
 /// <summary>A dish of a week that is over: cooked unless skipped.</summary>
 public sealed record PastDishDto(int Year, int Week, bool IsSkipped);

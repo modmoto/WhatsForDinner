@@ -36,12 +36,15 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
                 .OrderBy(m => week.WeeksSince(m.Week)),
         ];
         var feedback = await records.ListAsync(householdId, ct);
+        var own = (await recipes.OwnAsync(householdId, ct)).Select(r => r.Id).Order();
         Guid[] ids =
         [
             .. recent.SelectMany(m => m.Entries).Select(e => e.RecipeId).OfType<Guid>()
                 .Concat(plan?.Dishes.Where(d => d.IsChosen).Select(d => d.RecipeId) ?? [])
                 // favorites come back even when no recent menu has them
                 .Concat(feedback.Where(r => r.IsFavorite).Select(r => r.RecipeId).Order())
+                // the household's own are proposed now and then
+                .Concat(own)
                 .Distinct(),
         ];
         var places = ids.Index().ToDictionary(i => i.Item, i => i.Index);

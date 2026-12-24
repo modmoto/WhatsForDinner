@@ -31,6 +31,15 @@ public enum DomainError
     AmountTooLarge,
     NotForPantry,
     NotInPantry,
+    TextTooLong,
+    TooManyEntries,
+    CookingTimeOutOfRange,
+    CaloriesOutOfRange,
+    UnitUnknown,
+    IngredientAmountTooLarge,
+    TooManyRecipes,
+    PhotoTooLarge,
+    PhotoTypeNotAllowed,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

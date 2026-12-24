@@ -1,0 +1,326 @@
+@page "/recipes/own/new"
+@page "/recipes/own/{Id:guid}"
+@using System.Globalization
+@using WhatsForDinner.Domain.Recipes
+@inject Api Api
+@inject NavigationManager Nav
+
+<PageTitle>WhatsForDinner – Eigenes Rezept</PageTitle>
+
+<a class="back" href="recipes?show=own">‹ Eigene Rezepte</a>
+<h1>@(Id is null ? "Neues Rezept" : "Rezept bearbeiten")</h1>
+
+@if (_form is { } form)
+{
+    <form @onsubmit="SaveAsync">
+        <label class="field">Name
+            <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Name" @bind:event="oninput" />
+        </label>
+        <label class="field">Untertitel (optional)
+            <input maxlength="@OwnRecipeDraft.MaxNameLength" @bind="form.Headline" />
+        </label>
+
+        @if (_preview is { } preview)
+        {
+            <img class="picture hero" src="@preview" alt="Foto des Gerichts" />
+        }
+        <label class="field">Foto
+            <InputFile OnChange="PickPhotoAsync" accept="image/jpeg,image/png,image/webp" />
+        </label>
+
+        <label class="field">Mengen für
+            <select @bind="form.Servings">
+                @for (var i = 1; i <= OwnRecipeDraft.MaxServings; i++)
+                {
+                    <option value="@i">@i @(i == 1 ? "Portion" : "Portionen")</option>
+                }
+            </select>
+        </label>
+        <label class="field">Zubereitungszeit in Minuten (optional)
+            <input inputmode="numeric" @bind="form.Minutes" />
+        </label>
+        <label class="field">kcal pro Portion (optional)
+            <input inputmode="numeric" @bind="form.Calories" />
+        </label>
+        <label class="field">Ernährung
+            <select @bind="form.Diet">
+                <option value="">Nach den Zutaten</option>
+                <option value="Vegetarian">Vegetarisch</option>
+                <option value="Vegan">Vegan</option>
+            </select>
+        </label>
+
+        <h2>Zutaten</h2>
+        <datalist id="ingredient-names">
+            @foreach (var choice in _choices)
+            {
+                <option value="@choice.Name"></option>
+            }
+        </datalist>
+        @foreach (var ingredient in form.Ingredients)
+        {
+            <div class="entry" @key="ingredient">
+                <input list="ingredient-names" placeholder="Zutat" aria-label="Zutat"
+                       maxlength="@OwnRecipeDraft.MaxIngredientLength" @bind="ingredient.Name" />
+                <div class="row">
+                    <input inputmode="decimal" placeholder="Menge" aria-label="Menge (leer: nach Geschmack)" @bind="ingredient.Amount" />
+                    <select aria-label="Einheit" @bind="ingredient.Unit">
+                        @foreach (var unit in Units)
+                        {
+                            <option value="@unit">@AmountTexts.Unit(unit)</option>
+                        }
+                    </select>
+                    <button type="button" class="secondary" aria-label="Zutat entfernen"
+                            @onclick="@(() => form.Ingredients.Remove(ingredient))">✕</button>
+                </div>
+            </div>
+        }
+        <button type="button" class="secondary wide-button" @onclick="@(() => form.Ingredients.Add(new()))">
+            Zutat hinzufügen
+        </button>
+        <p class="muted">Ohne Menge gilt „nach Geschmack“. Namen aus den Vorschlägen kommen richtig auf die Einkaufsliste.</p>
+
+        <h2>Zubereitung</h2>
+        @for (var i = 0; i < form.Steps.Count; i++)
+        {
+            var step = form.Steps[i];
+            <div class="entry" @key="step">
+                <textarea rows="3" aria-label="Schritt @(i + 1)" placeholder="Schritt @(i + 1)"
+                          maxlength="@OwnRecipeDraft.MaxStepLength" @bind="step.Text"></textarea>
+                <button type="button" class="secondary" @onclick="@(() => form.Steps.Remove(step))">Schritt entfernen</button>
+            </div>
+        }
+        <button type="button" class="secondary wide-button" @onclick="@(() => form.Steps.Add(new()))">
+            Schritt hinzufügen
+        </button>
+
+        <h2>Allergene</h2>
+        <label class="check"><input type="checkbox" @bind="form.StatesAllergens" /> Allergene angeben</label>
+        @if (form.StatesAllergens)
+        {
+            <fieldset>
+                <legend>Enthält</legend>
+                @foreach (var allergen in Enum.GetNames<Allergen>())
+                {
+                    <label class="check">
+                        <input type="checkbox" checked="@form.Allergens.Contains(allergen)"
+                               @onchange="@(() => { if (!form.Allergens.Remove(allergen)) form.Allergens.Add(allergen); })" />
+                        @RecipeTexts.Allergen(allergen)
+                    </label>
+                }
+            </fieldset>
+        }
+        <p class="muted">Ohne Angabe wird das Rezept ausgeblendet, sobald der Haushalt eine Allergie einträgt.</p>
+
+        @if (_message is not null)
+        {
+            <p class="error" role="alert">@_message</p>
+        }
+        <button type="submit" class="wide-button" disabled="@_busy">Speichern</button>
+        @if (Id is not null)
+        {
+            <button type="button" class="secondary wide-button" disabled="@_busy" @onclick="DeleteAsync">
+                @(_confirmsDelete ? "Wirklich löschen?" : "Rezept löschen")
+            </button>
+        }
+    </form>
+}
+else if (_missing)
+{
+    <p>Dieses Rezept gibt es nicht.</p>
+}
+else if (_message is not null)
+{
+    <p role="alert">@_message</p>
+}
+else
+{
+    <p class="muted">Lädt …</p>
+}
+
+@code {
+    private const string Offline = "Das hat nicht geklappt. Prüfe deine Verbindung.";
+
+    // long edge of an uploaded photo; the browser scales it down, which also drops where it was taken
+    private const int PhotoPixels = 1600;
+
+    private static readonly string[] Units = ["g", "kg", "ml", "l", "tbsp", "tsp", "piece", "pack", "sprig"];
+
+    [Parameter] public Guid? Id { get; set; }
+
+    private Form? _form;
+    private IReadOnlyList<IngredientChoiceDto> _choices = [];
+    private byte[]? _photo;
+    private string? _preview;
+    private string? _message;
+    private bool _missing;
+    private bool _busy;
+    private bool _confirmsDelete;
+    private Guid? _loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // after the first save of a new recipe the address changes, the form stays
+        if (_form is not null && Id == _loaded) return;
+        (_form, _photo, _preview, _message, _missing, _confirmsDelete, _loaded) = (null, null, null, null, false, false, Id);
+        try
+        {
+            if (Id is not { } id) _form = new Form();
+            else if (await Api.OwnRecipeAsync(id) is { } recipe) (_form, _preview) = (Form.Of(recipe), recipe.PictureUrl);
+            else _missing = true;
+            _choices = await Api.IngredientsAsync();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _message = Offline; }
+    }
+
+    private async Task PickPhotoAsync(InputFileChangeEventArgs args)
+    {
+        _message = null;
+        try
+        {
+            var small = await args.File.RequestImageFileAsync("image/jpeg", PhotoPixels, PhotoPixels);
+            using var content = new MemoryStream();
+            await small.OpenReadStream(Photo.MaxBytes).CopyToAsync(content);
+            _photo = content.ToArray();
+            _preview = $"data:image/jpeg;base64,{Convert.ToBase64String(_photo)}";
+        }
+        catch (Exception e) when (e is JSException or IOException or InvalidOperationException)
+        {
+            _message = "Dieses Foto kann nicht gelesen werden.";
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || _form is not { } form) return;
+        _message = null;
+        if (form.ToDto() is not { } recipe)
+        {
+            _message = "Eine Menge, Zeit oder Kalorienangabe ist keine Zahl.";
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var saved = await Api.SaveOwnRecipeAsync(_loaded, recipe);
+            if (saved.Value is not { } id)
+            {
+                _message = ErrorTexts.For(saved.Error);
+                return;
+            }
+
+            _loaded = id;
+            if (_photo is not null && await Api.UploadPhotoAsync(id, _photo) is { } refused)
+            {
+                _message = ErrorTexts.For(refused);
+                Nav.NavigateTo($"recipes/own/{id}", replace: true);
+                return;
+            }
+
+            Nav.NavigateTo($"recipes/{id}?back={Uri.EscapeDataString("./recipes?show=own")}", replace: true);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _message = Offline; }
+        finally { _busy = false; }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!_confirmsDelete)
+        {
+            _confirmsDelete = true;
+            return;
+        }
+
+        if (_busy || _loaded is not { } id) return;
+        _busy = true;
+        try
+        {
+            await Api.DeleteOwnRecipeAsync(id);
+            Nav.NavigateTo("recipes?show=own", replace: true);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _message = Offline; }
+        finally { _busy = false; }
+    }
+
+    /// <summary>The inputs as typed.</summary>
+    private sealed class Form
+    {
+        private static readonly NumberFormatInfo German = new() { NumberDecimalSeparator = "," };
+
+        public string Name { get; set; } = "";
+        public string Headline { get; set; } = "";
+        public int Servings { get; set; } = 2;
+        public string Minutes { get; set; } = "";
+        public string Calories { get; set; } = "";
+        public string Diet { get; set; } = "";
+        public List<Ingredient> Ingredients { get; init; } = [new()];
+        public List<Step> Steps { get; init; } = [new()];
+        public bool StatesAllergens { get; set; }
+        public HashSet<string> Allergens { get; init; } = [];
+
+        public static Form Of(OwnRecipeDto r) => new()
+        {
+            Name = r.Name,
+            Headline = r.Headline ?? "",
+            Servings = r.Servings,
+            Minutes = r.Minutes?.ToString() ?? "",
+            Calories = r.Calories?.ToString() ?? "",
+            Diet = r.Diet ?? "",
+            Ingredients =
+            [
+                .. r.Ingredients.Select(i => new Ingredient
+                    { Name = i.Name, Amount = i.Amount?.ToString("0.###", German) ?? "", Unit = i.Unit ?? "g" }),
+            ],
+            Steps = [.. r.Steps.Select(s => new Step { Text = s })],
+            StatesAllergens = r.Allergens is not null,
+            Allergens = [.. r.Allergens ?? []],
+        };
+
+        /// <summary>Null: something that should be a number is none.</summary>
+        public OwnRecipeDto? ToDto()
+        {
+            var numbersFit = true;
+            var ingredients = Ingredients.Select(i =>
+            {
+                var amount = Number(i.Amount);
+                return new OwnIngredientDto(i.Name, amount, amount is null ? null : i.Unit);
+            }).ToList();
+            var (minutes, calories) = (Whole(Minutes), Whole(Calories));
+            return numbersFit
+                ? new OwnRecipeDto(Name, Headline, Servings, minutes, calories, Diet.Length == 0 ? null : Diet,
+                    ingredients, [.. Steps.Select(s => s.Text)], StatesAllergens ? [.. Allergens] : null)
+                : null;
+
+            decimal? Number(string text)
+            {
+                if (string.IsNullOrWhiteSpace(text)) return null;
+                if (decimal.TryParse(text.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+                        CultureInfo.InvariantCulture, out var value))
+                    return value;
+                numbersFit = false;
+                return null;
+            }
+
+            int? Whole(string text)
+            {
+                var value = Number(text);
+                if (value is null || (value % 1 == 0 && value <= int.MaxValue)) return (int?)value;
+                numbersFit = false;
+                return null;
+            }
+        }
+    }
+
+    private sealed class Ingredient
+    {
+        public string Name { get; set; } = "";
+        public string Amount { get; set; } = "";
+        public string Unit { get; set; } = "g";
+    }
+
+    private sealed class Step
+    {
+        public string Text { get; set; } = "";
+    }
+}

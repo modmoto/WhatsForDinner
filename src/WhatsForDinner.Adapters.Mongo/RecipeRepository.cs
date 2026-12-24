@@ -111,6 +111,9 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
             .ToListAsync(ct);
     }
 
+    public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
+        context.Recipes.DeleteOneAsync(d => d.Id == id, ct);
+
     public async Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
     {
         var result = await context.Recipes.ReplaceOneAsync(
@@ -121,6 +124,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
     public async Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default)
     {
         var names = await context.Recipes.AsQueryable()
+            .Where(r => r.SourceRecipeId != null)
             .SelectMany(r => r.Ingredients, (r, i) => new { r.Id, i.Name })
             .Distinct() // a recipe can name an ingredient twice
             .GroupBy(x => x.Name)

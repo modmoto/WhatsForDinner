@@ -46,6 +46,12 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
                 .Where(r => r.Source is HouseholdSource own && own.HouseholdId == householdId),
         ]);
 
+    public Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        _recipes.Remove(id);
+        return Task.CompletedTask;
+    }
+
     public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default)
     {
         var changed = !_recipes.TryGetValue(recipe.Recipe.Id, out var old) || Text(old) != Text(recipe);
@@ -56,7 +62,7 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
     public Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<IngredientName>>(
         [
-            .. _recipes.Values
+            .. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource)
                 .SelectMany(r => r.Recipe.Content.Ingredients.Select(i => i.Name).Distinct())
                 .CountBy(name => name)
                 .Select(n => new IngredientName(n.Key, n.Value)),
@@ -111,6 +117,20 @@ internal sealed class InMemoryRecipeFiles : IRecipeFiles
     private readonly HashSet<(Guid, string)> _files = [];
 
     public void Lose() => _files.Clear();
+
+    public IReadOnlyCollection<(Guid, string)> All => _files;
+
+    public Task DeleteAsync(Guid recipeId, string name, CancellationToken ct = default)
+    {
+        _files.Remove((recipeId, name));
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAllAsync(Guid recipeId, CancellationToken ct = default)
+    {
+        _files.RemoveWhere(f => f.Item1 == recipeId);
+        return Task.CompletedTask;
+    }
 
     public long Free { get; set; } = 100_000_000_000;
 

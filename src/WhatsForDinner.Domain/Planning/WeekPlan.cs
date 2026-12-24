@@ -161,7 +161,8 @@ public sealed class WeekPlan
         var history = known.ToDictionary();
         foreach (var plan in earlier)
         {
-            foreach (var id in plan.Proposals)
+            // proposed as a dish: picked by the app at the start or by the household, not merely offered to swap to
+            foreach (var id in plan.Proposals.Take(plan.Dishes.Count).Concat(plan.Dishes.Select(d => d.RecipeId)))
                 history[id] = history.GetValueOrDefault(id, RecipeHistory.None) with { LastProposed = plan.Week };
             foreach (var dish in plan.Dishes.Where(d => !d.IsSkipped))
                 history[dish.RecipeId] =

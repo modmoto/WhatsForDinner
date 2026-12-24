@@ -38,7 +38,25 @@ else if (Show == "all")
 {
     <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" />
 }
-else if (!ShowsFavorites && _week is { } week)
+else if (Show == "own" && _own is { } own)
+{
+    <p><a class="button" href="recipes/own/new">Neues Rezept</a></p>
+    @if (own.Count == 0)
+    {
+        <p class="muted">Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</p>
+    }
+    <ul class="cards">
+        @foreach (var recipe in own)
+        {
+            <li @key="recipe.Id">
+                <a href="recipes/@recipe.Id?back=@Uri.EscapeDataString("./recipes?show=own")">
+                    <RecipeSummary Recipe="recipe" />
+                </a>
+            </li>
+        }
+    </ul>
+}
+else if (Show is null && _week is { } week)
 {
     <h2>Diese Woche (KW @week.Week)</h2>
     @if (week.Recipes.Count == 0)
@@ -73,9 +91,9 @@ else if (!_failed)
 
 @code {
     private static readonly (string? Show, string Title)[] Tabs =
-        [(null, "Diese Woche"), ("all", "Alle"), ("favorites", "Favoriten")];
+        [(null, "Woche"), ("all", "Alle"), ("favorites", "Favoriten"), ("own", "Eigene")];
 
-    /// <summary>"all", "favorites" or null for the menu of the week.</summary>
+    /// <summary>"all", "favorites", "own" or null for the menu of the week.</summary>
     [Parameter, SupplyParameterFromQuery(Name = "show")] public string? Show { get; set; }
 
     [Parameter, SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
@@ -85,12 +103,13 @@ else if (!_failed)
     private WeekRecipesDto? _week;
     private FavoriteRecipesDto? _favorites;
     private bool _failed;
+    private IReadOnlyList<RecipeCardDto>? _own;
 
     private bool ShowsFavorites => Show == "favorites";
 
     protected override Task OnParametersSetAsync()
     {
-        (_week, _favorites) = (Api.LastWeekRecipes, Api.LastFavorites);
+        (_week, _favorites, _own) = (Api.LastWeekRecipes, Api.LastFavorites, Api.LastOwnRecipes);
         // the browser of all recipes loads for itself
         return Show == "all" ? Task.CompletedTask : LoadAsync();
     }
@@ -101,11 +120,12 @@ else if (!_failed)
         try
         {
             if (ShowsFavorites) _favorites = await Api.FavoritesAsync();
+            else if (Show == "own") _own = await Api.OwnRecipesAsync();
             else _week = await Api.WeekRecipesAsync();
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            _failed = ShowsFavorites ? _favorites is null : _week is null;
+            _failed = ShowsFavorites ? _favorites is null : Show == "own" ? _own is null : _week is null;
         }
     }
 

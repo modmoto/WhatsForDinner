@@ -45,6 +45,8 @@ internal static class RecipeEndpoints
                 [.. all.Cuisines.Select(c => new CategoryDto(c.Name, c.Recipes))]);
         });
 
+        recipes.MapGroup("/own").MapOwnRecipes();
+
         recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
             GetRecipeRecords records, RecipeFileLinks links, CancellationToken ct) =>
         {
@@ -99,7 +101,8 @@ internal static class RecipeEndpoints
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,
                     [.. i.Amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))], i.IsAtHome)),
             ],
-            [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record));
+            [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record),
+            view.Recipe.Source is HouseholdSource);
     }
 
     private static string? Url(RecipeFileLinks links, Guid recipeId, string? file) =>

@@ -48,6 +48,19 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles
     public Task<Stream?> OpenReadAsync(Guid recipeId, string name, CancellationToken ct = default) =>
         Task.FromResult<Stream?>(PathOf(recipeId, name) is { } path && File.Exists(path) ? File.OpenRead(path) : null);
 
+    public Task DeleteAsync(Guid recipeId, string name, CancellationToken ct = default)
+    {
+        if (PathOf(recipeId, name) is { } path && File.Exists(path)) File.Delete(path);
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAllAsync(Guid recipeId, CancellationToken ct = default)
+    {
+        var folder = Path.Combine(_root, recipeId.ToString());
+        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        return Task.CompletedTask;
+    }
+
     public long FreeBytes()
     {
         Directory.CreateDirectory(_root);

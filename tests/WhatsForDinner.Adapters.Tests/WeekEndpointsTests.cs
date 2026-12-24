@@ -414,6 +414,8 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         public Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<Guid>>([]);
 
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+
         public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default) =>
             throw new NotSupportedException();
 

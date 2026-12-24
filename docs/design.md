@@ -247,6 +247,11 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 114 | "Alle" searches name, headline and ingredient names (every word), name matches first, then by name, 24 per page. Categories are HelloFresh's collections and labelled tags (without "Neu") and the cuisines, counted after the diet profile | As on HelloFresh's recipe pages; there is no popularity to sort by |
 | 115 | Browsing leaves out recipes without ingredients, steps or picture and lists a name once, the household's own first | The archive has empty old recipes and many variants of a dish |
 | 116 | The recipes of the source are kept in memory for 10 minutes | Filtering about 12,000 recipes by diet needs their content; new ones may show a bit late |
+| 117 | An own recipe has name, subtitle, photo, amounts for one number of servings (others are scaled), time, kcal, diet, ingredients, steps and allergens; only the name is required. It is proposed with photo, ingredients and steps | Quick to start, proposals need a complete dish |
+| 118 | Allergens of an own recipe count as given only if the household says it states them; else it is filtered for a household with an allergy | Nothing ticked must not mean "contains nothing" |
+| 119 | Photos: JPEG, PNG or WebP, told by their content, at most 8 MB; the app scales them to 1600 px first. At most 500 own recipes per household | The browser's scaling drops the place a photo was taken; the disk is limited |
+| 120 | Own recipes are changed and deleted by every member; a deleted one disappears from all weeks. Their ingredient names are not in the admin's list of unknown names | Visible to the household only |
+| 121 | An own recipe counts as proposed only when it was a dish of a week, not when it was only offered to swap to (narrows 59) | Otherwise one that is offered every week is never due |
 
 ## Plan
 
@@ -388,7 +393,7 @@ Technical:
 - Archive recipes are not proposed for a week, only the menus of the last weeks are (56).
 - Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
   measured).
-- The files volume is not backed up. Own recipe photos (7.3) need it.
+- The files volume is not backed up. It holds the photos of own recipes (7.3), which cannot be synced again.
 - Invitations (5.1) were not tried with the real identity provider or on an iPhone. A link tapped there opens in Safari,
   not in the installed PWA; who joins there is a member in the PWA too, but signs in twice.
 - "Neu" appears from the first menu sync after 5.3 on.
@@ -412,7 +417,8 @@ Technical:
 - Names in `ReweWording` are those of HelloFresh and of the catalogue so far. When the catalogue renames an ingredient, check its
   entry there. Plain words of the shop work best as names in the catalogue ("Rinderhackfleisch", "Rosmarin").
 - HelloFresh's spice mixes without a substitute in the catalogue get a wrong product at REWE.
-- Own recipes are not yet among what a week can propose (7.3).
+- Own recipes (7.3) were not tried on an iPhone (camera, HEIC photos). The "Eigene" tab shows all of them, also those
+  the diet profile hides elsewhere. An ingredient the catalogue does not know ends up at the end of the shopping list.
 - The week page shows the open weeks only. Past dishes are marked as skipped on the recipe page, not week by week.
 - The catalogue's allergens are judged by product type and HelloFresh's declarations per ingredient, not checked against
   shop products.

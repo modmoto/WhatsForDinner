@@ -1,5 +1,6 @@
 using WhatsForDinner.Domain.Common;
 using WhatsForDinner.Domain.Households;
+using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Web.Services;
 
@@ -40,6 +41,16 @@ public static class ErrorTexts
             DomainError.AmountTooLarge => "So viel kann nicht zu Hause sein. Prüfe Menge und Einheit.",
             DomainError.NotForPantry => "Das gehört nicht in den Vorrat.",
             DomainError.NotInPantry => "Das ist nicht mehr im Vorrat.",
+            DomainError.TextTooLong => "Ein Text ist zu lang.",
+            DomainError.TooManyEntries =>
+                $"Höchstens {OwnRecipeDraft.MaxIngredients} Zutaten und {OwnRecipeDraft.MaxSteps} Schritte.",
+            DomainError.CookingTimeOutOfRange => "Prüfe die Zubereitungszeit.",
+            DomainError.CaloriesOutOfRange => "Prüfe die Kalorien.",
+            DomainError.UnitUnknown => "Diese Einheit gibt es nicht.",
+            DomainError.IngredientAmountTooLarge => "Eine Menge ist zu groß.",
+            DomainError.TooManyRecipes => "Mehr eigene Rezepte sind nicht möglich.",
+            DomainError.PhotoTooLarge => $"Das Foto darf höchstens {Photo.MaxBytes / 1024 / 1024} MB groß sein.",
+            DomainError.PhotoTypeNotAllowed => "Nimm ein Foto als JPEG, PNG oder WebP.",
             _ => Unknown,
         }
         : Unknown;
