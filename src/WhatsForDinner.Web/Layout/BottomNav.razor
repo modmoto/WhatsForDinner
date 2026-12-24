@@ -1,7 +1,51 @@
-<nav class="bottom-nav" aria-label="Hauptmenü">
-    <NavLink href="" Match="NavLinkMatch.All"><Icon Name="week" /><span>Woche</span></NavLink>
-    <NavLink href="recipes"><Icon Name="recipes" /><span>Rezepte</span></NavLink>
-    <NavLink href="shopping"><Icon Name="shopping" /><span>Einkauf</span></NavLink>
-    <NavLink href="pantry"><Icon Name="pantry" /><span>Vorrat</span></NavLink>
-    <NavLink href="profile"><Icon Name="profile" /><span>Profil</span></NavLink>
-</nav>
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject Session Session
+@inject AuthenticationStateProvider AuthState
+
+@* Main menu, only for someone who is signed in. *@
+
+@if (_signedIn)
+{
+    <nav class="bottom-nav" aria-label="Hauptmenü">
+        <NavLink href="" Match="NavLinkMatch.All"><Icon Name="week" /><span>Woche</span></NavLink>
+        <NavLink href="recipes"><Icon Name="recipes" /><span>Rezepte</span></NavLink>
+        <NavLink href="shopping"><Icon Name="shopping" /><span>Einkauf</span></NavLink>
+        <NavLink href="pantry"><Icon Name="pantry" /><span>Vorrat</span></NavLink>
+        <NavLink href="profile"><Icon Name="profile" /><span>Profil</span></NavLink>
+    </nav>
+}
+
+@code {
+    private bool _signedIn;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthState.AuthenticationStateChanged += OnChanged;
+        Session.SignedOut += OnSignedOut;
+        _signedIn = await Session.WasSignedInAsync(); // no flicker while the provider is asked
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync() =>
+        _signedIn = await Session.UserAsync() is not null || await Session.WasSignedInAsync();
+
+    private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
+    {
+        await state;
+        await RefreshAsync();
+        StateHasChanged();
+    });
+
+    private void OnSignedOut() => _ = InvokeAsync(() =>
+    {
+        _signedIn = false;
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        AuthState.AuthenticationStateChanged -= OnChanged;
+        Session.SignedOut -= OnSignedOut;
+    }
+}

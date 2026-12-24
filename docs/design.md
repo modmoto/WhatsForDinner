@@ -258,6 +258,7 @@ Copying, the call of the Apple shortcut and posting the form to REWE happen in `
 | 125 | In the shopping list a round check on the left means "Gekauft", "Hab ich" stays a button; how sending works is explained below the list | One thumb while shopping |
 | 126 | From 60rem width the navigation moves to the top and a recipe has two columns | Usable on a Mac |
 | 127 | An on/off setting is a toggle button ("An"/"Aus", several of a kind as chips with a check) instead of a check box, also in a form that has its own save button | Large to tap, same look as the other yes or no |
+| 128 | The main menu only shows once signed in | Signed out, there is nothing to navigate to |
 
 ## Plan
 
