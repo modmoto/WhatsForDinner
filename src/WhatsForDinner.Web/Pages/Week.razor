@@ -198,7 +198,7 @@ else if (!_failed)
 @code {
     private enum Menu { None, Wishes, Downloads }
 
-    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian", "ReducedCalories"];
+    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian"];
 
     /// <summary>The ISO week number to show; null or not open: this week.</summary>
     [Parameter, SupplyParameterFromQuery(Name = "week")] public int? WeekNumber { get; set; }

@@ -3,8 +3,8 @@ namespace WhatsForDinner.Domain.Recipes;
 /// <summary>What one looks for in the recipes. Without a value, a part does not narrow the result.</summary>
 public sealed class RecipeSearch(string? category, string? cuisine, string? text)
 {
-    // tags of the source that are no kind of dish and get stale
-    private static readonly string[] NoCategories = ["Neu"];
+    // tags of the source that are no kind of dish: they get stale or the sorting replaces them
+    private static readonly string[] NoCategories = ["Neu", "Kalorien im Blick"];
 
     private readonly string[] _words =
         (text ?? "").Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);

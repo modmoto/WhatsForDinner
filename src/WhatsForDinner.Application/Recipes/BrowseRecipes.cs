@@ -29,10 +29,10 @@ public sealed class GetFavoriteRecipes(IRecipeRecordRepository records, IRecipeR
 }
 
 /// <summary>
-/// One amount per serving choice; null: to taste. IsAtHome null: it cannot be ticked off, see
-/// <see cref="Domain.Pantry.HouseholdPantry.HasSome"/>.
+/// One amount and IsAtHome per serving choice. Amount null: to taste. IsAtHome null: it cannot be ticked off, see
+/// <see cref="Domain.Pantry.HouseholdPantry.HasEnough"/>.
 /// </summary>
-public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts, bool? IsAtHome);
+public sealed record IngredientAmounts(string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome);
 
 /// <summary>
 /// Servings: the ones asked for, else what the household cooks for by default, always one of the choices. Allergens include those of the
@@ -64,7 +64,7 @@ public sealed class GetRecipe(IRecipeRepository recipes, LoadPantry load, GetHou
         [
             .. recipe.Content.Ingredients.Select((ingredient, i) =>
                 new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i].Amount)],
-                    pantry.HasSome(scaled[0][i]))),
+                    [.. scaled.Select(s => pantry.HasEnough(s[i]))])),
         ]);
     }
 }

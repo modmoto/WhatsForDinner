@@ -75,7 +75,7 @@ internal sealed class WeekPlanRepository(MongoContext context) : IWeekPlanReposi
     private static string IdOf(Guid householdId, IsoWeek week) => $"{householdId:N}/{week}";
 
     private static WeekPlan ToDomain(WeekPlanDoc d) => WeekPlan.Restore(
-        d.HouseholdId, new IsoWeek(d.Year, d.Week), d.Mix, d.HasOwnMix, d.Proposals,
+        d.HouseholdId, new IsoWeek(d.Year, d.Week), DishWishes.Known(d.Mix), d.HasOwnMix, d.Proposals,
         [.. d.Dishes.Select(x => new PlannedDish(x.RecipeId, x.Servings) { IsChosen = x.IsChosen, IsSkipped = x.IsSkipped })],
-        d.UnfilledWishes, d.Basis);
+        DishWishes.Known(d.UnfilledWishes), d.Basis);
 }

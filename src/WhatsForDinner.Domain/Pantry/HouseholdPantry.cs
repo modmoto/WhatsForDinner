@@ -17,15 +17,23 @@ public sealed record HouseholdPantry(
         ?? new Stock(PantryItem.New(HouseholdId, ingredient, unit), ingredient, Needs);
 
     /// <summary>
-    /// Whether some of an ingredient of a recipe is there, of "A/B" of both. Null: it cannot be ticked off, because the
-    /// catalogue does not know it, nobody buys it or no amount is known.
+    /// Whether there is as much of an ingredient of a recipe as it needs, of "A/B" of both; to taste or in a unit that
+    /// cannot be compared, some is enough. Null: it cannot be ticked off, because the catalogue does not know it, nobody
+    /// buys it or no amount is known.
     /// </summary>
-    public bool? HasSome(ScaledIngredient needed) =>
+    public bool? HasEnough(ScaledIngredient needed) =>
         Catalogue.ToBuy(needed.Name) is { Count: > 0 } bought
         && bought.All(i => i.Aisle != Aisle.NotBought && (needed.Amount ?? i.Pack) is not null)
-            ? bought.All(i => Find(i.Id)?.RestBefore(OpenWeeks[0]) > 0)
+            ? bought.All(i => Covers(Find(i.Id), needed.Amount))
             : null;
 
-    // which ingredients count does not depend on the servings
-    public IngredientsAtHome AtHomeFor(Recipe recipe) => IngredientsAtHome.Of(recipe.IngredientsFor(1).Select(HasSome));
+    public IngredientsAtHome AtHomeFor(Recipe recipe, int servings) =>
+        IngredientsAtHome.Of(recipe.IngredientsFor(servings).Select(HasEnough));
+
+    private bool Covers(Stock? stock, Amount? needed)
+    {
+        if (stock is null) return false;
+        var rest = stock.RestBefore(OpenWeeks[0]);
+        return rest > 0 && (needed is null || !(stock.Ingredient.In(stock.Item.Unit, needed) > rest));
+    }
 }

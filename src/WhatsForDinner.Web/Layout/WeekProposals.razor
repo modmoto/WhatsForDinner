@@ -6,7 +6,7 @@
 {
     @if (Planner.PlanOf(week) is { } plan)
     {
-        var shown = Planner.ProposalsFor(week, Filter);
+        var shown = Planner.ProposalsFor(week, Filter, Sort);
         @if (plan.Hidden > 0)
         {
             <p class="hint">@(plan.Hidden == 1 ? "Ein Gericht ist" : $"{plan.Hidden} Gerichte sind") durch dein Profil ausgeblendet.</p>
@@ -19,7 +19,7 @@
         {
             <EmptyState>Kein Gericht passt zu diesem Filter.</EmptyState>
         }
-        <RecipeList Recipes="shown" Address="@Nav.ToBaseRelativePath(Nav.Uri)" OnlyWeek="week" Filter="@Filter" />
+        <RecipeList Recipes="shown" Address="@Nav.ToBaseRelativePath(Nav.Uri)" OnlyWeek="week" Filter="@Filter" Sort="@Sort" />
     }
 }
 @if (Planner.HasFailed)
@@ -40,6 +40,8 @@ else if (Week is null || Planner.PlanOf(Week) is null)
 
     /// <summary>Code of a wish; null: all.</summary>
     [Parameter] public string? Filter { get; set; }
+
+    [Parameter] public string? Sort { get; set; }
 
     private WeekDto? Week => Planner.WeekOf(WeekNumber);
 

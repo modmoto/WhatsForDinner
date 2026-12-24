@@ -240,12 +240,23 @@ public class PantryTests
             new("Oil", new(1, Unit.Tablespoon)), new("Oil", null), new("Rice", new(1, Unit.Gram)),
             new("Oil/Rice", new(1, Unit.Gram)), new("Rice", null), new("Water", new(1, Unit.Liter)),
             new("Moon", new(1, Unit.Gram)), new("Oil/Moon", new(1, Unit.Gram)),
-        }.Select(pantry.HasSome));
+        }.Select(pantry.HasEnough));
     }
 
     [Fact]
     public void What_cannot_be_ticked_off_does_not_count_as_an_ingredient() =>
         Assert.Equal(new IngredientsAtHome(1, 2), IngredientsAtHome.Of([true, null, false]));
+
+    [Theory]
+    [InlineData(300, true)]
+    [InlineData(301, false)]
+    public void An_ingredient_is_only_there_if_there_is_as_much_as_needed(int grams, bool there)
+    {
+        var pantry = new HouseholdPantry(Guid.NewGuid(), [W52], new IngredientCatalogue([Rice]),
+            [new Stock(Has(Rice, 300, "g"), Rice, [])], []);
+
+        Assert.Equal(there, pantry.HasEnough(new("Rice", new(grams, Unit.Gram))));
+    }
 
     [Fact]
     public void Needs_name_what_is_bought_and_leave_out_the_unknown()

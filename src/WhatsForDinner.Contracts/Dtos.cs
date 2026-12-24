@@ -6,7 +6,7 @@ public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyL
 
 /// <summary>
 /// ProposalCount null: as many as the menu of the week has. Mix: wishes of every week without its own, each Meat,
-/// Fish, Vegetarian or ReducedCalories.
+/// Fish or Vegetarian.
 /// </summary>
 public sealed record HouseholdSettingsDto(
     int DishesPerWeek, int DefaultServings, int? ProposalCount, IReadOnlyList<string> Mix);
@@ -46,11 +46,11 @@ public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
 public sealed record PantryItemDto(
     string IngredientId, string Name, AmountDto? Rest, bool IsEstimate, string State, AmountDto? Planned);
 
-/// <summary>Name: as the recipe has it. Servings: how many the dish is cooked for.</summary>
-public sealed record TickIngredientDto(string Name, int Servings, bool IsAtHome);
+/// <summary>Name: as the recipe has it. Servings: how many the dish is cooked for. Choices: to answer for.</summary>
+public sealed record TickIngredientDto(string Name, int Servings, bool IsAtHome, IReadOnlyList<int> Choices);
 
-/// <summary>In the order of the recipe's ingredients, see <see cref="IngredientDto"/>.</summary>
-public sealed record IngredientsAtHomeDto(IReadOnlyList<bool?> IsAtHome);
+/// <summary>In the order of the recipe's ingredients and of the choices, see <see cref="IngredientDto"/>.</summary>
+public sealed record IngredientsAtHomeDto(IReadOnlyList<IReadOnlyList<bool?>> IsAtHome);
 
 /// <summary>Latest null: never run.</summary>
 public sealed record SyncStatusDto(SyncRunDto? Latest);
@@ -86,7 +86,7 @@ public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, 
 /// <summary>
 /// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Rating: the household's
 /// stars or null. Badge: New, NeverCooked or null, always null with a rating. IngredientsAtHome: of how many of the
-/// IngredientsCounted some is in the pantry.
+/// IngredientsCounted there is enough in the pantry.
 /// </summary>
 public sealed record RecipeCardDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null,
@@ -137,9 +137,9 @@ public sealed record AllergensDto(
     bool Incomplete);
 
 /// <summary>
-/// One amount per serving choice; null: to taste. IsAtHome: some of it is in the pantry; null: it cannot be ticked off.
+/// One amount per serving choice; null: to taste. IsAtHome per serving choice: there is enough in the pantry; null: it cannot be ticked off.
 /// </summary>
-public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts, bool? IsAtHome = null);
+public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome);
 
 public sealed record AmountDto(decimal Value, string Unit);
 

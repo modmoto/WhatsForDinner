@@ -114,7 +114,7 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
         ? null
         : Household.Restore(d.Id,
             d.Members.Select(id => new Member(id, d.Names.Find(n => n.UserId == id)?.Name)),
-            new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount, d.Mix),
+            new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount, DishWishes.Known(d.Mix)),
             d.DietProfile is { } p ? new(p.Diet, p.Allergies, p.AvoidTraces, p.NeverEat) : DietProfile.Empty,
             d.Invitations.Select(i => new Invitation(i.CodeHash, new DateTimeOffset(i.ExpiresAt, TimeSpan.Zero))));
 }

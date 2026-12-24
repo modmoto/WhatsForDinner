@@ -19,10 +19,11 @@ internal static class RecipeEndpoints
             return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, mark))], favorites.Hidden);
         });
 
-        recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, CurrentHousehold current,
+        recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, string? sort, CurrentHousehold current,
             SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
         {
-            var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q), page ?? 1, ct);
+            var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q), page ?? 1, RecipeOrders.Parse(sort),
+                ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
             return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, mark))], found.Total,
                 found.Hidden, found.HasMore);
@@ -58,7 +59,7 @@ internal static class RecipeEndpoints
         // the name in the body: it can hold slashes
         recipes.MapPut("/{id:guid}/at-home", async (Guid id, TickIngredientDto body, CurrentHousehold current,
                 TickRecipeIngredient tick, CancellationToken ct) =>
-            await tick.ExecuteAsync(current.Id, id, body.Name, body.Servings, body.IsAtHome, ct) is { } atHome
+            await tick.ExecuteAsync(current.Id, id, body.Name, body.Servings, body.IsAtHome, body.Choices, ct) is { } atHome
                 ? Results.Ok(new IngredientsAtHomeDto(atHome))
                 : Results.NotFound());
     }

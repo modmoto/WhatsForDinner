@@ -70,21 +70,21 @@ public sealed class TickRecipeIngredient(
     LoadPantry load, IPantryRepository items, IRecipeRepository recipes, IClock clock)
 {
     /// <summary>
-    /// What can be ticked off in the order of the recipe's ingredients, see <see cref="HouseholdPantry.HasSome"/>. Null:
-    /// there is no such recipe for this household.
+    /// Per ingredient of the recipe and per serving choice, see <see cref="HouseholdPantry.HasEnough"/>. Null: there is
+    /// no such recipe for this household.
     /// </summary>
-    public async Task<IReadOnlyList<bool?>?> ExecuteAsync(Guid householdId, Guid recipeId, string name, int servings,
-        bool isAtHome, CancellationToken ct = default)
+    public async Task<IReadOnlyList<IReadOnlyList<bool?>>?> ExecuteAsync(Guid householdId, Guid recipeId, string name,
+        int servings, bool isAtHome, IReadOnlyList<int> choices, CancellationToken ct = default)
     {
         if ((await recipes.FindAsync(recipeId, ct))?.Recipe is not { } recipe || !recipe.IsVisibleTo(householdId))
             return null;
-        if (servings is < 1 or > HouseholdSettings.MaxServings)
+        if (choices.Append(servings).Any(s => s is < 1 or > HouseholdSettings.MaxServings))
             throw new DomainException(DomainError.ServingsOutOfRange);
 
         var needed = recipe.IngredientsFor(servings);
         var pantry = await load.ExecuteAsync(householdId, ct);
         var ticked = needed.FirstOrDefault(n => n.Name == name);
-        if (ticked is null || pantry.HasSome(ticked) is null) throw new DomainException(DomainError.IngredientUnknown);
+        if (ticked is null || pantry.HasEnough(ticked) is null) throw new DomainException(DomainError.IngredientUnknown);
         foreach (var ingredient in pantry.Catalogue.ToBuy(name)!)
         {
             var stock = pantry.StockOf(ingredient, ticked.Amount?.Converted.Unit ?? Unit.Gram);
@@ -95,6 +95,7 @@ public sealed class TickRecipeIngredient(
         }
 
         var changed = await load.ExecuteAsync(householdId, ct);
-        return [.. needed.Select(changed.HasSome)];
+        var scaled = choices.Select(recipe.IngredientsFor).ToArray();
+        return [.. needed.Select((_, i) => (IReadOnlyList<bool?>)[.. scaled.Select(s => changed.HasEnough(s[i]))])];
     }
 }

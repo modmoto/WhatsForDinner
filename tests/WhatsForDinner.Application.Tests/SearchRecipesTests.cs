@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Domain.Households;
@@ -17,13 +18,15 @@ public class SearchRecipesTests
     public SearchRecipesTests() => _shelf = new RecipeShelf(_clock);
 
     private SearchRecipes Search =>
-        new(_shelf, _recipes, new InMemoryIngredientRepository(), new GetHousehold(_households));
+        new(_shelf, _recipes, new InMemoryIngredientRepository(), new GetHousehold(_households),
+            new LoadPantry(new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), _recipes,
+                new InMemoryIngredientRepository(), _clock));
 
     private async Task<Household> HouseholdAsync() => await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
 
     private async Task<FoundRecipes> FindAsync(
         string? category = null, string? cuisine = null, string? text = null, int page = 1) =>
-        await Search.ExecuteAsync((await HouseholdAsync()).Id, new RecipeSearch(category, cuisine, text), page, Ct);
+        await Search.ExecuteAsync((await HouseholdAsync()).Id, new RecipeSearch(category, cuisine, text), page, ct: Ct);
 
     [Fact]
     public async Task Finds_all_words_in_name_headline_or_ingredients_names_first()

@@ -1,6 +1,8 @@
 using System.Globalization;
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Recipes;
@@ -18,7 +20,7 @@ public sealed record RecipeCategories(IReadOnlyList<CategoryCount> Categories, I
 /// name. Recipes of the source that cannot be cooked from are left out.
 /// </summary>
 public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, IIngredientRepository ingredients,
-    GetHousehold households)
+    GetHousehold households, LoadPantry load)
 {
     public const int PageSize = 24;
 
@@ -26,15 +28,18 @@ public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, 
 
     /// <summary>Pages count from 1.</summary>
     public async Task<FoundRecipes> ExecuteAsync(
-        Guid householdId, RecipeSearch search, int page = 1, CancellationToken ct = default)
+        Guid householdId, RecipeSearch search, int page = 1, RecipeOrder order = default,
+        CancellationToken ct = default)
     {
         var (allowed, hidden) = await LoadAsync(householdId, search, ct);
         var start = (int)Math.Min((long)Math.Max(page - 1, 0) * PageSize, allowed.Count);
+        var byName = allowed.OrderByDescending(r => search.IsInName(r.Content))
+            .ThenBy(r => r.Content.Name, ByName).ThenBy(r => r.Id);
+        var atHome = await AtHomeAsync(householdId, order, ct);
         Recipe[] shown =
         [
-            .. allowed.OrderByDescending(r => search.IsInName(r.Content))
-                .ThenBy(r => r.Content.Name, ByName).ThenBy(r => r.Id)
-                .Skip(start).Take(PageSize),
+            .. byName.OrderedBy(order, r => (int?)r.Content.CookingTime?.TotalMinutes,
+                r => r.Content.CaloriesPerServing, atHome).Skip(start).Take(PageSize),
         ];
         return new FoundRecipes(shown, allowed.Count, hidden, start + shown.Length < allowed.Count);
     }
@@ -51,6 +56,16 @@ public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, 
             .. names.CountBy(n => n).Select(n => new CategoryCount(n.Key, n.Value))
                 .OrderByDescending(c => c.Recipes).ThenBy(c => c.Name, ByName),
         ];
+    }
+
+    /// <summary>The pantry is only loaded to sort by it.</summary>
+    private async Task<Func<Recipe, IngredientsAtHome>> AtHomeAsync(
+        Guid householdId, RecipeOrder order, CancellationToken ct)
+    {
+        if (order != RecipeOrder.AtHome) return _ => new IngredientsAtHome(0, 0);
+        var pantry = await load.ExecuteAsync(householdId, ct);
+        var servings = (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
+        return recipe => pantry.AtHomeFor(recipe, servings);
     }
 
     private async Task<(IReadOnlyList<Recipe> Allowed, int Hidden)> LoadAsync(

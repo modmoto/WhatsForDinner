@@ -67,9 +67,10 @@
     /// <summary>Null: not loaded yet.</summary>
     public WeekPlanDto? PlanOf(WeekDto week) => _plans.GetValueOrDefault(week);
 
-    /// <summary>What the week proposes, narrowed to a wish.</summary>
-    public IReadOnlyList<RecipeCardDto> ProposalsFor(WeekDto week, string? wish) =>
-        [.. (PlanOf(week)?.Proposals ?? []).Where(p => wish is null || p.Wishes.Contains(wish)).Select(p => p.Recipe)];
+    /// <summary>What the week proposes, narrowed to a wish and sorted.</summary>
+    public IReadOnlyList<RecipeCardDto> ProposalsFor(WeekDto week, string? wish, string? sort) =>
+        (PlanOf(week)?.Proposals ?? []).Where(p => wish is null || p.Wishes.Contains(wish)).Select(p => p.Recipe)
+            .Sorted(sort);
 
     /// <summary>The household chose it; what only the app picked does not count.</summary>
     public bool IsPlanned(WeekDto week, Guid recipeId) => PlanOf(week)?.Dishes.Any(d => d.Recipe.Id == recipeId && IsChosen(d)) == true;

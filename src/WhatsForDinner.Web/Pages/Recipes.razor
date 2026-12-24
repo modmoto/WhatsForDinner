@@ -6,9 +6,9 @@
 <RecipePlanner>
 <div class="page-head wide">
     <h1>Rezepte</h1>
-    <RecipeFilter Show="@Show" WeekNumber="@WeekNumber" Filter="@Filter" Category="@Category" Cuisine="@Cuisine" Query="@Query" />
+    <RecipeFilter Show="@Show" WeekNumber="@WeekNumber" Filter="@Filter" Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" />
 </div>
-<RecipeTabs Show="@Show" WeekNumber="@WeekNumber" />
+<RecipeTabs Show="@Show" WeekNumber="@WeekNumber" Sort="@Sort" />
 
 @if (ShowsFavorites && _favorites is { } favorites)
 {
@@ -20,11 +20,11 @@
     {
         <p class="hint">@HiddenText(favorites.Hidden)</p>
     }
-    <RecipeList Recipes="favorites.Recipes" Address="recipes?show=favorites" />
+    <RecipeList Recipes="favorites.Recipes.Sorted(Sort)" Address="@Address" />
 }
 else if (Show == "all")
 {
-    <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" />
+    <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" />
 }
 else if (Show == "own" && _own is { } own)
 {
@@ -33,11 +33,11 @@ else if (Show == "own" && _own is { } own)
     {
         <EmptyState>Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</EmptyState>
     }
-    <RecipeList Recipes="own" Address="recipes?show=own" />
+    <RecipeList Recipes="own.Sorted(Sort)" Address="@Address" />
 }
 else if (Show is null)
 {
-    <WeekProposals WeekNumber="@WeekNumber" Filter="@Filter" />
+    <WeekProposals WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" />
 }
 else if (!_failed)
 {
@@ -60,6 +60,10 @@ else if (!_failed)
     [Parameter, SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "cuisine")] public string? Cuisine { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
+
+    private string Address => $"recipes?show={Show}{(Sort is null ? "" : $"&sort={Sort}")}";
 
     private FavoriteRecipesDto? _favorites;
     private bool _failed;

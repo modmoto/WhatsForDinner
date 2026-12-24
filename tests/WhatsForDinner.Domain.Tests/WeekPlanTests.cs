@@ -231,17 +231,6 @@ public class WeekPlanTests
     }
 
     [Fact]
-    public void A_dish_that_fits_two_wishes_goes_where_nothing_else_fits()
-    {
-        InMenu("Light salmon", 400, Of("salmon", 200));
-        InMenu("Trout", 900, Of("trout", 200));
-        InMenu("Beef", 900, Of("beef", 200));
-
-        Assert.Equal(["Trout", "Light salmon", "Beef"], Picked(Plan(DishWish.Fish, DishWish.ReducedCalories)));
-        Assert.Equal(["Light salmon", "Trout", "Beef"], Picked(Plan(DishWish.ReducedCalories, DishWish.Fish)));
-    }
-
-    [Fact]
     public void Wishes_beyond_the_dishes_of_the_week_stay_open()
     {
         _household.Change(new HouseholdSettings(1, 2, null));
@@ -264,13 +253,6 @@ public class WeekPlanTests
     [InlineData(DishWish.Vegetarian, "comet dust", 4, false)]
     public void A_wish_looks_at_the_ingredients(DishWish wish, string ingredient, int grams, bool met) =>
         Assert.Equal(met, wish.IsMetBy(Content("Dish", Of("rice", 300), Of(ingredient, grams)), Catalogue));
-
-    [Theory]
-    [InlineData(650, true)]
-    [InlineData(651, false)]
-    [InlineData(null, false)]
-    public void Reduced_calories_need_a_known_low_value(int? calories, bool met) => Assert.Equal(met,
-        DishWish.ReducedCalories.IsMetBy(new RecipeContent("Dish") { CaloriesPerServing = calories }, Catalogue));
 
     [Fact]
     public void The_main_ingredient_is_the_heaviest_meat_or_fish_or_else_the_heaviest_of_all()

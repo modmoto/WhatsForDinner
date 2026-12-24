@@ -71,7 +71,6 @@ public static class RecipeTexts
         "Meat" => "Fleisch",
         "Fish" => "Fisch",
         "Vegetarian" => "Vegetarisch",
-        "ReducedCalories" => "Kalorienarm",
         _ => code,
     };
 

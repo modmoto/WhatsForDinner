@@ -208,13 +208,13 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     [Fact]
     public async Task Ingredients_can_be_ticked_off_in_a_recipe()
     {
-        var response = await _http.PutAsJsonAsync($"api/recipes/{Curry.Id}/at-home", new TickIngredientDto("Karotte", 2, true), Ct);
+        var response = await _http.PutAsJsonAsync($"api/recipes/{Curry.Id}/at-home", new TickIngredientDto("Karotte", 2, true, [2]), Ct);
 
-        Assert.Equal([false, null, true], (await response.Content.ReadFromJsonAsync<IngredientsAtHomeDto>(Ct))!.IsAtHome);
+        Assert.Equal([[false], [null], [true]], (await response.Content.ReadFromJsonAsync<IngredientsAtHomeDto>(Ct))!.IsAtHome);
         var recipe = await _http.GetFromJsonAsync<RecipeDto>($"api/recipes/{Curry.Id}", Ct);
-        Assert.Equal([false, null, true], recipe!.Ingredients.Select(i => i.IsAtHome));
+        Assert.Equal([false, null, true], recipe!.Ingredients.Select(i => i.IsAtHome[0]));
         Assert.Equal(HttpStatusCode.NotFound, (await _http.PutAsJsonAsync(
-            $"api/recipes/{Guid.NewGuid()}/at-home", new TickIngredientDto("Karotte", 2, true), Ct)).StatusCode);
+            $"api/recipes/{Guid.NewGuid()}/at-home", new TickIngredientDto("Karotte", 2, true, [2]), Ct)).StatusCode);
     }
 
     [Theory]

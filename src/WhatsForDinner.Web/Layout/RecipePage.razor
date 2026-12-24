@@ -16,7 +16,7 @@
                 <h1>@recipe.Name</h1>
                 <p class="facts">
                     @foreach (var fact in RecipeTexts.FactList(recipe.Minutes, recipe.Calories,
-                        IngredientsAtHome.Of(recipe.Ingredients.Select(i => i.IsAtHome))))
+                        IngredientsAtHome.Of(recipe.Ingredients.Select(i => i.IsAtHome[_choice]))))
                     {
                         <span>@fact</span>
                     }
@@ -91,7 +91,7 @@
                                     {
                                         <span class="amount muted">@RecipeTexts.ToTaste</span>
                                     }
-                                    @if (ingredient.IsAtHome is { } isAtHome)
+                                    @if (ingredient.IsAtHome[_choice] is { } isAtHome)
                                     {
                                         <button type="button" class="toggle" disabled="@_ticking"
                                                 aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
@@ -191,7 +191,8 @@ else
         (_ticking, _tickFailed) = (true, false);
         try
         {
-            var tick = new TickIngredientDto(ingredient.Name, recipe.ServingChoices[_choice], isAtHome);
+            var tick = new TickIngredientDto(
+                ingredient.Name, recipe.ServingChoices[_choice], isAtHome, recipe.ServingChoices);
             // another recipe may have been opened meanwhile
             if (await Api.TickIngredientAsync(recipe.Id, tick) is { } ticked && _recipe == recipe)
                 _recipe = recipe with

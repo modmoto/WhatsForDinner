@@ -148,7 +148,7 @@ else
 <HouseholdMembers />
 
 @code {
-    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian", "ReducedCalories"];
+    private static readonly string[] AllWishes = ["Meat", "Fish", "Vegetarian"];
     private static readonly string[] Allergens = Enum.GetNames<WhatsForDinner.Domain.Recipes.Allergen>();
 
     private IReadOnlyList<IngredientChoiceDto> _ingredients = [];

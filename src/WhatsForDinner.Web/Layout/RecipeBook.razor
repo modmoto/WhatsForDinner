@@ -48,6 +48,7 @@
     [Parameter] public int? WeekNumber { get; set; }
 
     [Parameter] public string? Filter { get; set; }
+    [Parameter] public string? Sort { get; set; }
 
     /// <summary>Opened from the week's plan, not from its proposals.</summary>
     [Parameter] public bool IsPlanned { get; set; }
@@ -61,7 +62,7 @@
             if (Week is not { } week) return default;
             List<Guid> pages = IsPlanned
                 ? [.. (Planner.PlanOf(week)?.Dishes ?? []).Where(d => !d.IsSkipped || d.Recipe.Id == Id).Select(d => d.Recipe.Id)]
-                : [.. Planner.ProposalsFor(week, Filter).Select(r => r.Id)];
+                : [.. Planner.ProposalsFor(week, Filter, Sort).Select(r => r.Id)];
             var index = pages.IndexOf(Id);
             return index < 0 ? default
                 : (index > 0 ? pages[index - 1] : null, index < pages.Count - 1 ? pages[index + 1] : null);

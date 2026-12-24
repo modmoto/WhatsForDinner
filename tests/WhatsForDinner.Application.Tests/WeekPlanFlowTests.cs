@@ -226,7 +226,7 @@ public class WeekPlanFlowTests
 
         var badge = await new GetRecipeBadges(Records, _menus,
             new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock),
-            _clock).ExecuteAsync(id, Ct);
+            Household, _clock).ExecuteAsync(id, Ct);
 
         Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(await RecipeAsync(first)).Badge, badge(await RecipeAsync(second)).Badge));
     }

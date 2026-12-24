@@ -3,7 +3,7 @@
 <nav class="segmented lists" aria-label="Liste wählen">
     @foreach (var week in Planner.Weeks)
     {
-        <a @key="week" aria-current="@(Show is null && week == Planner.WeekOf(WeekNumber) ? "page" : null)" href="recipes?week=@week.Week">
+        <a @key="week" aria-current="@(Show is null && week == Planner.WeekOf(WeekNumber) ? "page" : null)" href="@Address($"week={week.Week}")">
             @(week == Planner.Weeks[0] ? "Diese" : "Nächste")<span class="long">Woche</span>
             @if (Planner.PlanOf(week) is { } plan)
             {
@@ -13,7 +13,7 @@
     }
     @foreach (var (show, title) in Others)
     {
-        <a @key="show" aria-current="@(show == Show ? "page" : null)" href="recipes?show=@show">@title</a>
+        <a @key="show" aria-current="@(show == Show ? "page" : null)" href="@Address($"show={show}")">@title</a>
     }
 </nav>
 
@@ -23,4 +23,7 @@
     [CascadingParameter] public RecipePlanner Planner { get; set; } = null!;
     [Parameter] public string? Show { get; set; }
     [Parameter] public int? WeekNumber { get; set; }
+    [Parameter] public string? Sort { get; set; }
+
+    private string Address(string list) => $"recipes?{list}{(Sort is null ? "" : $"&sort={Sort}")}";
 }

@@ -20,7 +20,7 @@ public sealed record CardMark(int? Rating, RecipeBadge? Badge, IngredientsAtHome
 
 /// <summary>The mark of any recipe for this household.</summary>
 public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepository menus, LoadPantry load,
-    IClock clock)
+    GetHousehold households, IClock clock)
 {
     public async Task<Func<Recipe, CardMark>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
@@ -29,10 +29,11 @@ public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepositor
         var fresh = (await menus.AllAsync(ct)).Where(m => m.Week.WeeksSince(week) >= 0)
             .SelectMany(m => m.Entries).Where(e => e.IsNew).Select(e => e.RecipeId).OfType<Guid>().ToHashSet();
         var pantry = await load.ExecuteAsync(householdId, ct);
+        var servings = (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
         return recipe =>
         {
             var record = known.GetValueOrDefault(recipe.Id) ?? new RecipeRecord(householdId, recipe.Id);
-            return new CardMark(record.Rating, record.Badge(fresh.Contains(recipe.Id)), pantry.AtHomeFor(recipe));
+            return new CardMark(record.Rating, record.Badge(fresh.Contains(recipe.Id)), pantry.AtHomeFor(recipe, servings));
         };
     }
 }
