@@ -436,6 +436,7 @@ Technical:
 - A new allergen type of HelloFresh shows only as "incomplete" on the recipe page; nothing reports it to the admin.
 - Grana Padano is made with animal rennet but counts as vegetarian (`OtherAnimal`). To confirm.
 - The look was checked in Chrome only, not on an iPhone (rounded system font, icon on the home screen, safe areas).
+- HelloFresh answers the server with 403 (sitemap on 2026-12-24; the weekly menu run was refused too), a developer machine gets 200. Not worked around (decision 39). Until this is solved the server gets no HelloFresh recipes; a way would be HelloFresh's permission.
 
 ## Findings
 
