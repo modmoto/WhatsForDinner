@@ -36,9 +36,8 @@ public sealed class GetFavoriteRecipes(IRecipeRecordRepository records, IRecipeR
 public sealed record IngredientAmounts(
     string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome, IReadOnlyList<MixPartAmounts> Mix);
 
-/// <summary>A part of a spice mix, per serving choice. Id and IsAtHome null: the catalogue does not know it.</summary>
-public sealed record MixPartAmounts(
-    string? Id, string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome);
+/// <summary>A part of a spice mix, IsAtHome per serving choice. Id and IsAtHome null: unknown to the catalogue.</summary>
+public sealed record MixPartAmounts(string? Id, string Name, IReadOnlyList<bool?> IsAtHome);
 
 /// <summary>
 /// Servings: the ones asked for, else what the household cooks for by default, always one of the choices. Allergens include those of the
@@ -77,12 +76,11 @@ public sealed class GetRecipe(IRecipeRepository recipes, LoadPantry load, GetHou
 
     private static IReadOnlyList<MixPartAmounts> MixOf(HouseholdPantry pantry, ScaledIngredient[] perChoice)
     {
-        var shares = perChoice.Select(pantry.Catalogue.Mixture).ToArray();
         var needs = perChoice.Select(n => pantry.Catalogue.Needed(n) ?? []).ToArray();
         return
         [
-            .. shares[0].Select((part, i) => new MixPartAmounts(part.IngredientId, part.Name,
-                [.. shares.Select(s => s[i].Amount)],
+            .. pantry.Catalogue.Mixture(perChoice[0].Name).Select(part => new MixPartAmounts(
+                part.IngredientId, part.Name,
                 [
                     .. needs.Select(of => of.FirstOrDefault(n => n.Ingredient.Id == part.IngredientId) is { } need
                         ? pantry.HasPart(need)

@@ -105,7 +105,7 @@ internal static class RecipeEndpoints
             [
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,
                     ToDto(i.Amounts), i.IsAtHome,
-                    [.. i.Mix.Select(p => new MixPartDto(p.Id, p.Name, ToDto(p.Amounts), p.IsAtHome))])),
+                    [.. i.Mix.Select(p => new MixPartDto(p.Id, p.Name, p.IsAtHome))])),
             ],
             [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record),
             view.Recipe.Source is HouseholdSource);

@@ -95,13 +95,12 @@
                                         @if (isOpen)
                                         {
                                             <div class="mix">
-                                                <p class="muted">Zum Selbstmischen. Die Anteile sind geschätzt.</p>
+                                                <p class="muted">Zum Selbstmischen. Mische nach Geschmack.</p>
                                                 <ul class="list">
                                                     @foreach (var part in mix)
                                                     {
                                                         <li class="ingredient" @key="part.Name">
                                                             <span>@part.Name</span>
-                                                            @AmountOf(part.Amounts[_choice])
                                                             @if (part.IsAtHome[_choice] is { } has)
                                                             {
                                                                 @HaveIt(part.Name, has, () => TickAsync(ingredient, !has, part.Id))

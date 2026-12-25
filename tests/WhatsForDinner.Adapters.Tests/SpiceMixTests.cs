@@ -8,7 +8,7 @@ namespace WhatsForDinner.Adapters.Tests;
 public class SpiceMixTests
 {
     private const string Catalogue = """
-        {"id":"moon-salt","name":"Moon salt","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"500 g","gramsPerMl":1,"share":3}
+        {"id":"moon-salt","name":"Moon salt","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"500 g","gramsPerMl":1}
         {"id":"pepper","name":"Pepper powder","kind":"Plant","aisle":"Spices","allergens":[],"mixNames":["Pepper"],"staple":true,"pack":"50 g","gramsPerMl":0.5}
         {"id":"fresh-pepper","name":"Pepper","kind":"Plant","aisle":"Produce","allergens":[]}
         {"id":"star-mix","name":"Gewürzmischung „Hello Star“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"pepper","pack":"4 g","gramsPerMl":0.5}
@@ -34,17 +34,16 @@ public class SpiceMixTests
     }
 
     [Fact]
-    public void A_mix_is_split_by_the_shares_of_its_parts()
+    public void A_mix_takes_each_known_part_to_taste()
     {
         var catalogue = IngredientFile.Read(Catalogue, Mixes);
 
         var needed = catalogue.Needed(new("Gewürzmischung „Hello Star“", new(10, Unit.Gram)))!;
 
-        // 3 : 1 : 1 of 10 g, the unknown part takes its share and is not bought
         Assert.Equal(["moon-salt", "pepper"], needed.Select(n => n.Ingredient.Id));
-        Assert.Equal([new Amount(6, Unit.Milliliter), new Amount(4, Unit.Milliliter)], needed.Select(n => n.Amount!));
+        Assert.All(needed, n => Assert.Null(n.Amount));
         Assert.Equal(["Moon salt", "Pepper powder", "Stardust"],
-            catalogue.Mixture(new("Gewürzmischung „Hello Star“", null)).Select(s => s.Name));
+            catalogue.Mixture("Gewürzmischung „Hello Star“").Select(p => p.Name));
     }
 
     [Fact]

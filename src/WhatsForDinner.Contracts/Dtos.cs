@@ -161,9 +161,8 @@ public sealed record IngredientDto(
     string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome,
     IReadOnlyList<MixPartDto>? Mix = null);
 
-/// <summary>A part of a spice mix, per serving choice. Id null: unknown, so it cannot be ticked off.</summary>
-public sealed record MixPartDto(
-    string? Id, string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome);
+/// <summary>A part of a spice mix, IsAtHome per serving choice. Id null: unknown, so it cannot be ticked off.</summary>
+public sealed record MixPartDto(string? Id, string Name, IReadOnlyList<bool?> IsAtHome);
 
 public sealed record AmountDto(decimal Value, string Unit);
 

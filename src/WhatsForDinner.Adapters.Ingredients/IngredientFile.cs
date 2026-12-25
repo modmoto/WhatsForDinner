@@ -30,7 +30,6 @@ internal static class IngredientFile
         public decimal? GramsPerMl { get; init; }
         public string? Substitute { get; init; }
         public string[] MixNames { get; init; } = [];
-        public decimal Share { get; init; } = 1;
         public bool Rare { get; init; }
     }
 
@@ -105,7 +104,6 @@ internal static class IngredientFile
     private static Ingredient ToIngredient(Line line, IReadOnlyList<MixPart> mix) => new(line.Id, line.Name)
     {
         Mix = mix,
-        Share = line.Share,
         IsRare = line.Rare,
         Aliases = line.Aliases,
         Kind = line.Kind,

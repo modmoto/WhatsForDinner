@@ -110,9 +110,6 @@ public sealed class Ingredient
     /// <summary>Parts of a spice mix one makes at home; empty for everything else.</summary>
     public IReadOnlyList<MixPart> Mix { get; init; } = [];
 
-    /// <summary>Typical weight of it in a spice mix, relative to the other parts.</summary>
-    public decimal Share { get; init; } = 1;
-
     /// <summary>Hardly anybody has it, so it is bought unless the pantry knows it.</summary>
     public bool IsRare { get; init; }
 

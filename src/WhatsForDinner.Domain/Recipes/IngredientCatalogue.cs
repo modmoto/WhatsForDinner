@@ -71,21 +71,18 @@ public sealed class IngredientCatalogue
     public IReadOnlyList<Need>? Needed(ScaledIngredient needed) =>
         Match(needed.Name) is not { IsComplete: true } match ? null :
         [
+            // nobody publishes the ratios of a mix, so its parts are to taste
             .. match.Ingredients.SelectMany(i => i.IsMixed
-                    ? Mixing.Split(i, needed.Amount, Find).Where(p => p.Part.IngredientId is not null).Select(p =>
-                        new Need(_byId[p.Part.IngredientId!],
-                            p.Milliliters is { } ml ? new Amount(ml, Unit.Milliliter) : null))
+                    ? BoughtFor(i).Select(part => new Need(part, null))
                     : [new Need(ToBuy(i), needed.Amount)])
                 .DistinctBy(n => n.Ingredient.Id),
         ];
 
-    /// <summary>How to mix an ingredient of a recipe at home; empty if it is none.</summary>
-    public IReadOnlyList<MixShare> Mixture(ScaledIngredient needed) =>
+    /// <summary>What to mix an ingredient of a recipe from; empty if it is no mix.</summary>
+    public IReadOnlyList<MixPart> Mixture(string name) =>
     [
-        .. Match(needed.Name).Ingredients.Where(i => i.IsMixed)
-            .SelectMany(i => Mixing.Split(i, needed.Amount, Find))
-            .Select(p => new MixShare(p.Part.IngredientId is { } id ? _byId[id].Name : p.Part.Name,
-                p.Part.IngredientId, Mixing.ToMeasure(p.Milliliters))),
+        .. Match(name).Ingredients.Where(i => i.IsMixed).SelectMany(i => i.Mix)
+            .Select(p => p.IngredientId is { } id ? p with { Name = _byId[id].Name } : p),
     ];
 
     /// <summary>The recipe's tag decides if it says enough, otherwise all ingredients have to be known and suit.</summary>
@@ -140,8 +137,6 @@ public sealed class IngredientCatalogue
             yield return $"'{ingredient.Id}': a pack is measured in g, ml or piece, not in '{pack.Unit}'";
         if (ingredient.IsRare && !ingredient.IsStaple)
             yield return $"'{ingredient.Id}': a rare ingredient has to be a staple";
-        if (ingredient.Share <= 0)
-            yield return $"'{ingredient.Id}': share has to be more than 0";
         foreach (var part in ingredient.Mix.Where(p => p.IngredientId is not null))
         {
             if (Find(part.IngredientId!) is not { } found || found.IsMixed || found.SubstituteId is not null)

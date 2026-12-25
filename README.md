@@ -106,7 +106,6 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `basic` | `true` if it is worth keeping at home (part of "Grundvorrat"); needs `pack`. Leave it out otherwise |
 | `substitute` | `id` of what to buy instead of a HelloFresh product. It must suit the same diets. For a spice mix only used if `external/hello_fresh_gewuerze` does not know it |
 | `mixNames` | Names of it in the list of spice mixes, such as `Paprika` for the powder |
-| `share` | Typical weight of it in a spice mix, relative to the other parts. Default 1 |
 | `rare` | `true` if hardly anybody has it: it is bought unless the pantry knows it. Staples only |
 
 ### Spice mixes
