@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using SkiaSharp;
 using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Rest;
 using WhatsForDinner.Application;
@@ -61,6 +62,24 @@ public sealed class RecipeFileEndpointsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden,
             (await _http.GetAsync(url.Replace("card.pdf", "other.pdf"), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await _http.GetAsync(url.Split('?')[0], Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_picture_is_narrowed_to_a_known_width_only()
+    {
+        using var bitmap = new SKBitmap(1200, 800);
+        using var jpg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 90);
+        var files = _app.Services.GetRequiredService<IRecipeFiles>();
+        await files.SaveAsync(_recipe, "picture.jpg", jpg.AsStream(), Ct);
+        var url = _links.UrlFor(_recipe, "picture.jpg");
+
+        var small = await _http.GetAsync(url + "&w=400", Ct);
+        using var scaled = SKBitmap.Decode(await small.Content.ReadAsByteArrayAsync(Ct));
+        Assert.Equal("image/webp", small.Content.Headers.ContentType!.MediaType);
+        Assert.Equal((400, 267), (scaled.Width, scaled.Height));
+
+        var other = await _http.GetAsync(url + "&w=401", Ct);
+        Assert.Equal("image/jpeg", other.Content.Headers.ContentType!.MediaType);
     }
 
     [Fact]

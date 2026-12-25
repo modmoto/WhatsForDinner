@@ -1,10 +1,10 @@
 @* Grid of recipes to choose from. *@
 
 <ul class="cards gallery">
-    @foreach (var recipe in Recipes)
+    @foreach (var (index, recipe) in Recipes.Index())
     {
         <li @key="recipe.Id">
-            <a href="@Url(recipe)"><RecipeSummary Recipe="recipe" /></a>
+            <a href="@Url(recipe)"><RecipeSummary Recipe="recipe" Sizes="@SizesOf(index)" /></a>
             <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" />
         </li>
     }
@@ -25,6 +25,12 @@
     [Parameter] public string? Sort { get; set; }
 
     [Parameter] public string? Ingredients { get; set; }
+
+    // the large places of the gallery in app.css; a square box crops the 3:2 picture, so it needs more width than the box
+    private string SizesOf(int index) =>
+        index % 5 == 0 || index == Recipes.Count - 1 && index % 5 is 1 or 3
+            ? "(min-width: 48rem) 20rem, 100vw"
+            : "(min-width: 48rem) 20rem, 72vw";
 
     private string Url(RecipeCardDto recipe) =>
         $"recipes/{recipe.Id}?{(OnlyWeek is null ? "" : $"week={OnlyWeek.Week}&{(Filter is null ? "" : $"filter={Filter}&")}{(Sort is null ? "" : $"sort={Sort}&")}{(Ingredients is null ? "" : $"ingredients={Uri.EscapeDataString(Ingredients)}&")}")}back={Uri.EscapeDataString("./" + Address)}";

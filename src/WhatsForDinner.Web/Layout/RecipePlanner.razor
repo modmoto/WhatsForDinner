@@ -19,7 +19,7 @@
                             @onclick="@(() => PlanAsync(question.Week, question.RecipeId, question.Name, dish.Recipe.Id))">
                         @if (dish.Recipe.PictureUrl is not null)
                         {
-                            <img src="@dish.Recipe.PictureUrl" alt="" />
+                            <img src="@PictureSources.Scaled(dish.Recipe.PictureUrl, 400)" alt="" />
                         }
                         <span>@dish.Recipe.Name</span>
                     </button>

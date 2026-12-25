@@ -1,4 +1,6 @@
 using System.Buffers;
+using System.Security.Cryptography;
+using SkiaSharp;
 using WhatsForDinner.Application.Ports;
 
 namespace WhatsForDinner.Adapters.Files;
@@ -9,8 +11,13 @@ public sealed class FilesOptions
     public string Path { get; set; } = "";
 }
 
-internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles
+internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles, IRecipePictures, ILinkKey
 {
+    private const int Quality = 85;
+
+    // decoded pictures are large, a list asks for many at once
+    private readonly SemaphoreSlim _scaling = new(2);
+
     private static readonly SearchValues<char> Allowed =
         SearchValues.Create("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.");
 
@@ -25,6 +32,11 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles
     {
         var path = PathOf(recipeId, name)
             ?? throw new ArgumentException($"Not a file name: '{name}'", nameof(name));
+        await SaveAsync(path, content, ct);
+    }
+
+    private static async Task SaveAsync(string path, Stream content, CancellationToken ct)
+    {
         var folder = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(folder);
 
@@ -50,8 +62,70 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles
 
     public Task DeleteAsync(Guid recipeId, string name, CancellationToken ct = default)
     {
-        if (PathOf(recipeId, name) is { } path && File.Exists(path)) File.Delete(path);
+        if (PathOf(recipeId, name) is { } path && File.Exists(path))
+        {
+            File.Delete(path);
+            foreach (var scaled in Directory.EnumerateFiles(Path.GetDirectoryName(path)!, $".w*.{name}.webp"))
+                File.Delete(scaled);
+        }
         return Task.CompletedTask;
+    }
+
+    public async Task<PictureFile?> OpenScaledAsync(
+        Guid recipeId, string name, int width, CancellationToken ct = default)
+    {
+        if (PathOf(recipeId, name) is not { } path || !File.Exists(path)) return null;
+        // starts with a dot: not reachable by its own name
+        var scaled = Path.Combine(Path.GetDirectoryName(path)!, $".w{width}.{name}.webp");
+        if (!IsCurrent(scaled, path))
+        {
+            await _scaling.WaitAsync(ct);
+            try
+            {
+                if (!IsCurrent(scaled, path) && Scale(path, width) is { } smaller)
+                {
+                    using (smaller)
+                        await SaveAsync(scaled, smaller.AsStream(), ct);
+                }
+            }
+            finally
+            {
+                _scaling.Release();
+            }
+        }
+
+        return IsCurrent(scaled, path)
+            ? new PictureFile(File.OpenRead(scaled), true)
+            : new PictureFile(File.OpenRead(path), false);
+    }
+
+    public byte[] Read()
+    {
+        var path = Path.Combine(Path.GetDirectoryName(_root)!, "links.key");
+        if (File.Exists(path) && File.ReadAllBytes(path) is { Length: 32 } stored) return stored;
+
+        var key = RandomNumberGenerator.GetBytes(32);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        using (var file = new FileStream(path, options))
+            file.Write(key);
+        return key;
+    }
+
+    private static bool IsCurrent(string scaled, string original) =>
+        File.Exists(scaled) && File.GetLastWriteTimeUtc(scaled) >= File.GetLastWriteTimeUtc(original);
+
+    /// <summary>Null: keep the original, because it is not wider, is turned by its metadata or cannot be read.</summary>
+    private static SKData? Scale(string path, int width)
+    {
+        using var codec = SKCodec.Create(path);
+        if (codec is null || codec.EncodedOrigin != SKEncodedOrigin.TopLeft || codec.Info.Width <= width) return null;
+        using var original = SKBitmap.Decode(codec);
+        if (original is null) return null;
+        var size = new SKImageInfo(width, (int)Math.Round(original.Height * (double)width / original.Width));
+        using var smaller = original.Resize(size, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        return smaller?.Encode(SKEncodedImageFormat.Webp, Quality);
     }
 
     public Task DeleteAllAsync(Guid recipeId, CancellationToken ct = default)

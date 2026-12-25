@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Pantry;
@@ -15,6 +16,7 @@ public static class DependencyInjection
     {
         services.AddSingleton(archive ?? new ArchiveOptions());
         services.AddSingleton<IClock, SystemClock>();
+        services.TryAddSingleton<ILinkKey, RandomLinkKey>();
         services.AddSingleton<RecipeFileLinks>();
         services.AddScoped<EnterHousehold>();
         services.AddScoped<GetHousehold>();

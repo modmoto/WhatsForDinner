@@ -64,7 +64,8 @@ there are none. Create a pair with `npx web-push generate-vapid-keys`.
 
 ## Recipe files
 
-Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them with signed links that expire.
+Pictures and PDF cards lie in `<path>/recipes/<recipeId>/`. The app serves them with signed links that expire; the key is `<path>/links.key` and is
+created when missing. Smaller versions of pictures (`.w*.webp`) lie beside the originals and can be deleted any time.
 
 | Setting (env: `Files__…`) | Default |
 |---|---|

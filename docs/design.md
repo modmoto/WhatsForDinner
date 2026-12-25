@@ -183,7 +183,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 30 | An amount that does not lie between those of the fewest and most servings is a mistake of the source and is interpolated instead | HelloFresh has "450 pieces" of salmon for 3 persons |
 | 31 | Allergens are the 14 of the EU; wheat, spelt etc. count as gluten, almonds etc. as nuts | Enough for a filter, errs on the safe side |
 | 32 | "To taste" is an ingredient without an amount; unknown units keep the source's name | Nothing is guessed or lost |
-| 33 | Files are served by signed links, valid for 1-2 hours; the key is random per process | An `<img>` sends no token; no secret to manage, a restart only voids open links |
+| 33 | Files are served by signed links: pictures valid for 1-2 weeks and cached for a week, other files 1-2 hours. The key lies in the files folder | An `<img>` sends no token; a link that stays the same after restarts lets the browser cache pictures. A removed member can open known links until they expire |
 | 34 | File names are ASCII letters, digits, `-`, `_` and `.` | No path can leave the recipe's folder |
 | 35 | **Assumption, user to confirm:** a menu dish that redirects to another version is stored as that version's page shows it (name, picture, ingredients, allergens). Dishes leading to the same version share one recipe; the menu entry keeps the menu's dish id and address | The menu has no ingredients or steps; the kept id allows to decide otherwise later |
 | 36 | The menu sync runs daily at 04:00 UTC and at a start if the last run is missing, unfinished or older than 12 hours | Deployments do not ask HelloFresh again and again, a new database still fills at once |
@@ -329,6 +329,9 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 173 | A spice hardly anybody has (`rare`) is put on the list unless the pantry knows it; other spices stay under "Hast du wahrscheinlich" | Mango powder is not at home just because it is a staple |
 | 174 | The ingredient filter stands in the filter menu and in the address, so it holds for every list. It knows single ingredients and groups of the catalogue (`groups`, such as "Hackfleisch"); several chosen ones must all be in the dish | A text search for "Hack" misses "Hähnchenhack" or finds chopped tomatoes |
 | 175 | The ingredients looked for last (8) are stored on the device | No settings to share; each one looks for their own |
+| 176 | The app scales pictures to 400, 640 and 960 px (WebP, quality 85) when first asked and keeps them beside the original; the browser chooses by size and screen. The recipe page shows the original | Much less to download without visible loss; nothing to migrate or sync |
+| 177 | The recipe page shows the 400 px picture behind the original as a preview; the lists have none | A preview in a list would be one more request per card, loaded at once |
+| 178 | A picture that fails to load is asked for up to three more times, and again when the device is online | Mobile connections and deployments break off requests |
 
 ## Plan
 
@@ -436,6 +439,10 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
+
+Picture sizes:
+
+- Not tried signed in or on an iPhone; sizes, preview and retry were tried on a local page. Whether half-loaded pictures are gone shows only on the phones.
 
 Ingredient filter (174-175):
 

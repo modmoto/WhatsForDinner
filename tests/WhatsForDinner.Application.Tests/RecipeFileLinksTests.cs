@@ -6,10 +6,11 @@ namespace WhatsForDinner.Application.Tests;
 public class RecipeFileLinksTests
 {
     private readonly Clock _clock = new() { Now = new(2026, 1, 5, 10, 40, 0, TimeSpan.Zero) };
+    private readonly RandomLinkKey _key = new();
     private readonly Guid _recipe = Guid.NewGuid();
     private readonly RecipeFileLinks _links;
 
-    public RecipeFileLinksTests() => _links = new(_clock);
+    public RecipeFileLinksTests() => _links = new(_clock, _key);
 
     [Fact]
     public void A_ticket_is_valid_for_its_file_only()
@@ -21,7 +22,7 @@ public class RecipeFileLinksTests
         Assert.False(_links.IsValid(Guid.NewGuid(), "card.pdf", ticket.Expires, ticket.Signature));
         Assert.False(_links.IsValid(_recipe, "card.pdf", ticket.Expires + 3600, ticket.Signature));
         Assert.False(_links.IsValid(_recipe, "card.pdf", ticket.Expires, ""));
-        Assert.False(new RecipeFileLinks(_clock).IsValid(_recipe, "card.pdf", ticket.Expires, ticket.Signature));
+        Assert.False(new RecipeFileLinks(_clock, new RandomLinkKey()).IsValid(_recipe, "card.pdf", ticket.Expires, ticket.Signature));
     }
 
     [Fact]
@@ -34,6 +35,17 @@ public class RecipeFileLinksTests
 
         _clock.Now += TimeSpan.FromMinutes(1);
         Assert.False(_links.IsValid(_recipe, "card.pdf", ticket.Expires, ticket.Signature));
+    }
+
+    [Fact]
+    public void A_picture_keeps_its_link_for_days()
+    {
+        var first = _links.Sign(_recipe, "picture.jpg");
+        _clock.Now += TimeSpan.FromDays(1);
+
+        Assert.Equal(first, _links.Sign(_recipe, "picture.jpg"));
+        _clock.Now += TimeSpan.FromDays(6);
+        Assert.True(_links.IsValid(_recipe, "picture.jpg", first.Expires, first.Signature));
     }
 
     [Fact]

@@ -9,7 +9,7 @@
 
 @if (_recipe is { } recipe)
 {
-    <RecipePicture Url="@recipe.PictureUrl" Name="@recipe.Name" />
+    <RecipePicture Url="@recipe.PictureUrl" Name="@recipe.Name" IsCurrent="IsCurrent" />
     <div class="sheet">
         <header>
             <div class="title">
@@ -142,7 +142,8 @@
                                 <li>
                                     @if (step.PictureUrl is not null)
                                     {
-                                        <img class="picture" src="@step.PictureUrl" alt="" loading="lazy" />
+                                        <img class="picture" src="@step.PictureUrl" srcset="@PictureSources.Set(step.PictureUrl, 800)"
+                                             sizes="(min-width: 48rem) 20rem, 100vw" alt="" loading="lazy" decoding="async" />
                                     }
                                     <p>@step.Text</p>
                                 </li>
