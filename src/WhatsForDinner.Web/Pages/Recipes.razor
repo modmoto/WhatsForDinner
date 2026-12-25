@@ -6,9 +6,10 @@
 <RecipePlanner>
 <div class="page-head wide">
     <h1>Rezepte</h1>
-    <RecipeFilter Show="@Show" WeekNumber="@WeekNumber" Filter="@Filter" Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" />
+    <RecipeFilter Show="@Show" WeekNumber="@WeekNumber" Filter="@Filter" Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" Ingredients="@Ingredients" />
 </div>
-<RecipeTabs Show="@Show" WeekNumber="@WeekNumber" Sort="@Sort" />
+<RecipeTabs Show="@Show" WeekNumber="@WeekNumber" Sort="@Sort" Ingredients="@Ingredients" />
+<ChosenIngredients Ingredients="@Ingredients" />
 
 @if (ShowsFavorites && _favorites is { } favorites)
 {
@@ -20,11 +21,11 @@
     {
         <p class="hint">@HiddenText(favorites.Hidden)</p>
     }
-    <RecipeList Recipes="favorites.Recipes.Sorted(Sort)" Address="@Address" />
+    <Narrowed Recipes="favorites.Recipes" Ingredients="@Ingredients" Sort="@Sort" Address="@Address" />
 }
 else if (Show == "all")
 {
-    <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" />
+    <RecipeBrowser Category="@Category" Cuisine="@Cuisine" Query="@Query" Sort="@Sort" Ingredients="@Ingredients" />
 }
 else if (Show == "own" && _own is { } own)
 {
@@ -33,7 +34,7 @@ else if (Show == "own" && _own is { } own)
     {
         <EmptyState>Noch keine eigenen Rezepte. Mit Foto, Zutaten und Zubereitung werden sie ab und zu vorgeschlagen.</EmptyState>
     }
-    <RecipeList Recipes="own.Sorted(Sort)" Address="@Address" />
+    <Narrowed Recipes="own" Ingredients="@Ingredients" Sort="@Sort" Address="@Address" />
 }
 else if (Show == "blocked" && _blocked is { } blocked)
 {
@@ -41,11 +42,11 @@ else if (Show == "blocked" && _blocked is { } blocked)
     {
         <EmptyState Icon="block">Nichts gesperrt. Auf der Seite eines Rezepts: „Nicht mehr vorschlagen“.</EmptyState>
     }
-    <RecipeList Recipes="blocked.Sorted(Sort)" Address="@Address" />
+    <Narrowed Recipes="blocked" Ingredients="@Ingredients" Sort="@Sort" Address="@Address" />
 }
 else if (Show is null)
 {
-    <WeekProposals WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" />
+    <WeekProposals WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" Ingredients="@Ingredients" />
 }
 else if (!_failed)
 {
@@ -71,7 +72,9 @@ else if (!_failed)
 
     [Parameter, SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
 
-    private string Address => $"recipes?show={Show}{(Sort is null ? "" : $"&sort={Sort}")}";
+    [Parameter, SupplyParameterFromQuery(Name = "ingredients")] public string? Ingredients { get; set; }
+
+    private string Address => $"recipes?show={Show}{(Sort is null ? "" : $"&sort={Sort}")}{(Ingredients is null ? "" : $"&ingredients={Uri.EscapeDataString(Ingredients)}")}";
 
     private FavoriteRecipesDto? _favorites;
     private bool _failed;

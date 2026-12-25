@@ -25,6 +25,20 @@ public class IngredientFileTests
     }
 
     [Fact]
+    public void A_group_finds_each_of_its_kinds()
+    {
+        var catalogue = IngredientFile.ReadShipped();
+        var wanted = IngredientFilter.Parse("group:Hackfleisch");
+
+        Assert.All(["Rinderhackfleisch", "gemischtes Hackfleisch", "Hähnchenhack"], name => Assert.True(
+            IngredientFilter.Matches(wanted, [.. catalogue.FilterKeys(new RecipeContent("Dish")
+            {
+                Ingredients = [new RecipeIngredient(name, new Dictionary<int, Amount>())],
+            })]), name));
+        Assert.Contains(catalogue.FilterChoices(), c => c.Key == "group:Hackfleisch");
+    }
+
+    [Fact]
     public void Spoons_and_ml_of_every_staple_convert_to_the_unit_of_its_pack() =>
         Assert.All(IngredientFile.ReadShipped().All.Where(i => i.IsStaple),
             i => Assert.True(i.GramsPerMilliliter is not null, $"'{i.Id}' needs gramsPerMl"));

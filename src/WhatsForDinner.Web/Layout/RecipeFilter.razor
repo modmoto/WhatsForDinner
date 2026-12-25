@@ -1,4 +1,5 @@
 @* Button with a menu: the sorting of every list, the wishes for a week's proposals, categories and cuisines for all. *@
+@using WhatsForDinner.Domain.Recipes
 @inject Api Api
 @inject NavigationManager Nav
 
@@ -14,6 +15,7 @@
 {
     <div class="menu-backdrop" @onclick="Close"></div>
     <section class="panel menu" aria-label="Filter und Sortierung" @onkeydown="CloseOnEscape">
+        <IngredientPicker Ingredients="@Ingredients" OnChosen="Close" />
         <h2>Sortierung</h2>
         <div class="chips">
             @foreach (var (code, text) in RecipeSorting.Choices)
@@ -44,7 +46,7 @@
                     {
                         var chosen = category.Name == Category;
                         <a @key="category.Name" aria-current="@(chosen ? "true" : null)" @onclick="Close"
-                           href="@RecipeBrowser.Address(chosen ? null : category.Name, Cuisine, Query, Sort)">@category.Name (@category.Recipes)</a>
+                           href="@RecipeBrowser.Address(chosen ? null : category.Name, Cuisine, Query, Sort, Ingredients)">@category.Name (@category.Recipes)</a>
                     }
                 </div>
             }
@@ -56,7 +58,7 @@
                     {
                         var chosen = cuisine.Name == Cuisine;
                         <a @key="cuisine.Name" aria-current="@(chosen ? "true" : null)" @onclick="Close"
-                           href="@RecipeBrowser.Address(Category, chosen ? null : cuisine.Name, Query, Sort)">@cuisine.Name (@cuisine.Recipes)</a>
+                           href="@RecipeBrowser.Address(Category, chosen ? null : cuisine.Name, Query, Sort, Ingredients)">@cuisine.Name (@cuisine.Recipes)</a>
                     }
                 </div>
             }
@@ -73,13 +75,14 @@
     [Parameter] public string? Cuisine { get; set; }
     [Parameter] public string? Query { get; set; }
     [Parameter] public string? Sort { get; set; }
+    [Parameter] public string? Ingredients { get; set; }
 
     private RecipeCategoriesDto? _categories;
     private bool _isOpen;
 
     private WeekPlanDto? OfWeek => Show is null && Planner.WeekOf(WeekNumber) is { } week ? Planner.PlanOf(week) : null;
 
-    private int Chosen => (Sort is null ? 0 : 1)
+    private int Chosen => (Sort is null ? 0 : 1) + IngredientFilter.Parse(Ingredients).Count
         + (Show is null ? Filter is null ? 0 : 1 : (Category is null ? 0 : 1) + (Cuisine is null ? 0 : 1));
 
     protected override async Task OnParametersSetAsync()

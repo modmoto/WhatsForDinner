@@ -17,7 +17,8 @@ public sealed class GetRecipeRecords(IRecipeRecordRepository records, IWeekPlanR
 }
 
 /// <summary>What the card of a recipe shows of the household: its rating or else a badge, and what is at home.</summary>
-public sealed record CardMark(int? Rating, RecipeBadge? Badge, IngredientsAtHome AtHome);
+public sealed record CardMark(
+    int? Rating, RecipeBadge? Badge, IngredientsAtHome AtHome, IReadOnlyList<string> FilterKeys);
 
 /// <summary>The mark of any recipe for this household.</summary>
 public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepository menus, LoadPantry load,
@@ -34,7 +35,8 @@ public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepositor
         return recipe =>
         {
             var record = known.GetValueOrDefault(recipe.Id) ?? new RecipeRecord(householdId, recipe.Id);
-            return new CardMark(record.Rating, record.Badge(fresh.Contains(recipe.Id)), pantry.AtHomeFor(recipe, servings));
+            return new CardMark(record.Rating, record.Badge(fresh.Contains(recipe.Id)), pantry.AtHomeFor(recipe, servings),
+                pantry.Catalogue.FilterKeys(recipe.Content));
         };
     }
 }

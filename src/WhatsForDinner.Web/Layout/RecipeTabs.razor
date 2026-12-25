@@ -27,5 +27,7 @@
     [Parameter] public int? WeekNumber { get; set; }
     [Parameter] public string? Sort { get; set; }
 
-    private string Address(string list) => $"recipes?{list}{(Sort is null ? "" : $"&sort={Sort}")}";
+    [Parameter] public string? Ingredients { get; set; }
+
+    private string Address(string list) => $"recipes?{list}{(Sort is null ? "" : $"&sort={Sort}")}{(Ingredients is null ? "" : $"&ingredients={Uri.EscapeDataString(Ingredients)}")}";
 }

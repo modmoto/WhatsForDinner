@@ -74,9 +74,12 @@ public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, 
     {
         var own = await recipes.OwnAsync(householdId, ct);
         var all = own.Concat(await shelf.SourceRecipesAsync(recipes, ct));
-        var found = all.Where(r => r.IsVisibleTo(householdId) && search.Finds(r.Content)).ToList();
-        var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
         var catalogue = await ingredients.LoadAsync(ct);
+        var found = all.Where(r => r.IsVisibleTo(householdId) && search.Finds(r.Content)
+                                   && (search.Ingredients.Count == 0
+                                       || IngredientFilter.Matches(search.Ingredients, catalogue.FilterKeys(r.Content))))
+            .ToList();
+        var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
         var judged = (await records.ListAsync(householdId, ct))
             .Where(r => r.Rating is not null || r.IsFavorite || r.IsBlocked).Select(r => r.RecipeId).ToHashSet();
         var preferred = found

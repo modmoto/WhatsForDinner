@@ -85,6 +85,22 @@ public class SearchRecipesTests
     }
 
     [Fact]
+    public async Task Narrows_to_recipes_with_all_chosen_ingredients()
+    {
+        await StoredAsync("Moon soup", ingredient: "Mint");
+        await StoredAsync("Star pie", ingredient: "Mint/Rice");
+        await StoredAsync("Plain soup");
+        var household = (await HouseholdAsync()).Id;
+
+        async Task<IEnumerable<string>> NamesAsync(string ingredients) => (await Search.ExecuteAsync(
+                household, new RecipeSearch(null, null, null, ingredients), ct: Ct))
+            .Recipes.Select(r => r.Content.Name);
+
+        Assert.Equal(["Moon soup", "Star pie"], await NamesAsync("mint"));
+        Assert.Equal(["Star pie"], await NamesAsync("mint,rice"));
+    }
+
+    [Fact]
     public async Task Keeps_the_sources_recipes_for_a_while()
     {
         await StoredAsync("Moon soup");

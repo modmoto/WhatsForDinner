@@ -86,6 +86,9 @@ public sealed class Ingredient
     /// <summary>Other names recipes use for it.</summary>
     public IReadOnlyList<string> Aliases { get; init; } = [];
 
+    /// <summary>What one also calls it when looking for a dish, such as "Hackfleisch" for each kind of it.</summary>
+    public IReadOnlyList<string> Groups { get; init; } = [];
+
     public required IngredientKind Kind { get; init; }
     public required Aisle Aisle { get; init; }
 

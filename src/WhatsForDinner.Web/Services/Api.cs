@@ -56,6 +56,12 @@ public sealed class Api(HttpClient http)
     public async Task<IReadOnlyList<IngredientChoiceDto>> IngredientsAsync() =>
         await http.GetFromJsonAsync<IngredientChoiceDto[]>("api/ingredients") ?? [];
 
+    public IReadOnlyList<IngredientChoiceDto>? LastIngredientFilters { get; private set; }
+
+    /// <summary>Ids of ingredients and of groups to narrow recipes by.</summary>
+    public async Task<IReadOnlyList<IngredientChoiceDto>> IngredientFiltersAsync() => LastIngredientFilters ??=
+        await http.GetFromJsonAsync<IngredientChoiceDto[]>("api/ingredients/filters") ?? [];
+
     /// <summary>Null: there is no such recipe. Servings: the ones to show first, else the household's.</summary>
     public async Task<RecipeDto?> RecipeAsync(Guid id, int? servings = null)
     {

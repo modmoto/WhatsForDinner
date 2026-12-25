@@ -101,11 +101,11 @@ public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, 
 /// <summary>
 /// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Rating: the household's
 /// stars or null. Badge: New or null, always null with a rating. IngredientsAtHome: of how many of the
-/// IngredientsCounted there is enough in the pantry.
+/// IngredientsCounted there is enough in the pantry. FilterKeys: what the ingredient filter looks for.
 /// </summary>
 public sealed record RecipeCardDto(
     Guid Id, string Name, string? Headline, string? PictureUrl, int? Minutes, int? Calories, string? Badge = null,
-    int? Rating = null, int IngredientsAtHome = 0, int IngredientsCounted = 0);
+    int? Rating = null, int IngredientsAtHome = 0, int IngredientsCounted = 0, IReadOnlyList<string>? FilterKeys = null);
 
 /// <summary>Amount null: to taste. Unit: g, kg, ml, l, tbsp, tsp, piece, pack or sprig.</summary>
 public sealed record OwnIngredientDto(string Name, decimal? Amount, string? Unit);

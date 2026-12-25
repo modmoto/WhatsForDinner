@@ -21,6 +21,7 @@ picks, the app turns the picks into a shopping list.
 
 **Recipes**
 - Browse all recipes by category (pasta, pumpkin, Chinese, ...), search, favorites.
+- Every list of recipes can be narrowed to ingredients, such as minced meat; the ones used last are offered again.
 - "Do not propose again" per recipe; blocked dishes are listed in their own tab and can be unblocked.
 - Rating of 1-5 stars, one per recipe and household.
 - Own recipes with photo; they are proposed now and then.
@@ -326,6 +327,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 171 | What is in a mix comes from the README of `Schischu/hello_fresh_gewuerze` (GPL-3.0), a git submodule read at build time. A daily GitHub action moves it to the latest commit if the tests pass, and the commit to `main` builds | New mixes arrive by themselves. Azure Pipelines cannot be triggered by a repository of others |
 | 172 | Mixes show their parts without amounts, the parts count as "to taste" on the list and in the pantry | The list has none and the user wants no guesses |
 | 173 | A spice hardly anybody has (`rare`) is put on the list unless the pantry knows it; other spices stay under "Hast du wahrscheinlich" | Mango powder is not at home just because it is a staple |
+| 174 | The ingredient filter stands in the filter menu and in the address, so it holds for every list. It knows single ingredients and groups of the catalogue (`groups`, such as "Hackfleisch"); several chosen ones must all be in the dish | A text search for "Hack" misses "Hähnchenhack" or finds chopped tomatoes |
+| 175 | The ingredients looked for last (8) are stored on the device | No settings to share; each one looks for their own |
 
 ## Plan
 
@@ -433,6 +436,12 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
+
+Ingredient filter (174-175):
+
+- Not tried signed in, only its layout as a static page.
+- A new ingredient belongs to a group only if the seed file says so. Meat substitutes are in no group.
+- An ingredient the catalogue does not know is not found by the filter.
 
 Spice mixes (170-173):
 

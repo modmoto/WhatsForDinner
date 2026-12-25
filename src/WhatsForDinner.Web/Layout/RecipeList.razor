@@ -24,6 +24,8 @@
 
     [Parameter] public string? Sort { get; set; }
 
+    [Parameter] public string? Ingredients { get; set; }
+
     private string Url(RecipeCardDto recipe) =>
-        $"recipes/{recipe.Id}?{(OnlyWeek is null ? "" : $"week={OnlyWeek.Week}&{(Filter is null ? "" : $"filter={Filter}&")}{(Sort is null ? "" : $"sort={Sort}&")}")}back={Uri.EscapeDataString("./" + Address)}";
+        $"recipes/{recipe.Id}?{(OnlyWeek is null ? "" : $"week={OnlyWeek.Week}&{(Filter is null ? "" : $"filter={Filter}&")}{(Sort is null ? "" : $"sort={Sort}&")}{(Ingredients is null ? "" : $"ingredients={Uri.EscapeDataString(Ingredients)}&")}")}back={Uri.EscapeDataString("./" + Address)}";
 }

@@ -1,0 +1,17 @@
+@* A list of recipes the device holds completely, narrowed to the chosen ingredients and sorted. *@
+
+@{
+    var shown = Recipes.Having(Ingredients).Sorted(Sort);
+}
+@if (shown.Count == 0 && Recipes.Count > 0)
+{
+    <EmptyState>Kein Gericht mit diesen Zutaten.</EmptyState>
+}
+<RecipeList Recipes="shown" Address="@Address" />
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeCardDto> Recipes { get; set; } = [];
+    [Parameter] public string? Ingredients { get; set; }
+    [Parameter] public string? Sort { get; set; }
+    [Parameter, EditorRequired] public string Address { get; set; } = null!;
+}

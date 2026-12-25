@@ -31,6 +31,7 @@ internal static class IngredientFile
         public string? Substitute { get; init; }
         public string[] MixNames { get; init; } = [];
         public bool Rare { get; init; }
+        public string[] Groups { get; init; } = [];
     }
 
     public static IngredientCatalogue ReadShipped()
@@ -105,6 +106,7 @@ internal static class IngredientFile
     {
         Mix = mix,
         IsRare = line.Rare,
+        Groups = line.Groups,
         Aliases = line.Aliases,
         Kind = line.Kind,
         Aisle = line.Aisle,

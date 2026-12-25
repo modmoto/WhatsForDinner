@@ -85,6 +85,27 @@ public sealed class IngredientCatalogue
             .Select(p => p.IngredientId is { } id ? p with { Name = _byId[id].Name } : p),
     ];
 
+    /// <summary>What <see cref="IngredientFilter"/> looks for in a recipe: its ingredients and their groups.</summary>
+    public IReadOnlyList<string> FilterKeys(RecipeContent recipe) =>
+    [
+        .. recipe.Ingredients.SelectMany(i => Match(i.Name).Ingredients)
+            .SelectMany(i => i.Groups.Select(IngredientFilter.KeyOfGroup).Prepend(i.Id))
+            .Distinct(),
+    ];
+
+    /// <summary>The groups first, then what a shop sells, each by name.</summary>
+    public IReadOnlyList<FilterChoice> FilterChoices()
+    {
+        var byName = StringComparer.InvariantCultureIgnoreCase;
+        return
+        [
+            .. All.SelectMany(i => i.Groups).Distinct().Order(byName)
+                .Select(g => new FilterChoice(IngredientFilter.KeyOfGroup(g), g, [])),
+            .. All.Where(i => i.Aisle != Aisle.NotBought).OrderBy(i => i.Name, byName)
+                .Select(i => new FilterChoice(i.Id, i.Name, i.Aliases)),
+        ];
+    }
+
     /// <summary>The recipe's tag decides if it says enough, otherwise all ingredients have to be known and suit.</summary>
     public bool Suits(RecipeContent recipe, Diet diet) =>
         recipe.Diet == diet || recipe.Diet == Diet.Vegan

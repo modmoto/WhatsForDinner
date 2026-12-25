@@ -17,7 +17,7 @@
             @(found.Hidden == 1 ? "Ein Gericht ist" : $"{found.Hidden} Gerichte sind") durch dein Profil ausgeblendet.
         </p>
     }
-    <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query, Sort)" />
+    <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query, Sort, Ingredients)" />
     @if (found.HasMore)
     {
         <p><button type="button" class="secondary" disabled="@_loading" @onclick="@(() => LoadAsync(more: true))">Mehr anzeigen</button></p>
@@ -40,13 +40,15 @@ else if (!_failed)
     [Parameter] public string? Query { get; set; }
 
     [Parameter] public string? Sort { get; set; }
+    [Parameter] public string? Ingredients { get; set; }
 
     private string? _text;
     private FoundRecipesDto? _found;
     private bool _loading;
     private bool _failed;
 
-    private string Search => Parameters(("category", Category), ("cuisine", Cuisine), ("q", Query), ("sort", Sort));
+    private string Search => Parameters(("category", Category), ("cuisine", Cuisine), ("q", Query), ("sort", Sort),
+        ("ingredients", Ingredients));
 
     protected override Task OnParametersSetAsync()
     {
@@ -70,10 +72,11 @@ else if (!_failed)
         finally { _loading = false; }
     }
 
-    private void Show(string? category, string? cuisine, string? text) => Nav.NavigateTo(Address(category, cuisine, text, Sort));
+    private void Show(string? category, string? cuisine, string? text) => Nav.NavigateTo(Address(category, cuisine, text, Sort, Ingredients));
 
-    internal static string Address(string? category, string? cuisine, string? text, string? sort) =>
-        $"recipes?show=all&{Parameters(("category", category), ("cuisine", cuisine), ("q", text?.Trim()), ("sort", sort))}".TrimEnd('&');
+    internal static string Address(
+        string? category, string? cuisine, string? text, string? sort, string? ingredients) =>
+        $"recipes?show=all&{Parameters(("category", category), ("cuisine", cuisine), ("q", text?.Trim()), ("sort", sort), ("ingredients", ingredients))}".TrimEnd('&');
 
     private static string Parameters(params (string Name, string? Value)[] parameters) => string.Join('&',
         parameters.Where(p => !string.IsNullOrEmpty(p.Value)).Select(p => $"{p.Name}={Uri.EscapeDataString(p.Value!)}"));

@@ -14,6 +14,7 @@ builder.Services.AddScoped(sp => new HttpClient(new BearerWhenSignedIn(sp) { Inn
 builder.Services.AddScoped<Api>();
 builder.Services.AddScoped<Session>();
 builder.Services.AddScoped<Preferences>();
+builder.Services.AddScoped<RecentIngredients>();
 builder.Services.AddScoped<ShoppingCache>();
 
 // the settings come from the server (loaded below); the library reads them on first use

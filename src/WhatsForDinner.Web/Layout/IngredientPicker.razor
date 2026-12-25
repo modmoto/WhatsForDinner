@@ -1,0 +1,65 @@
+@* Search for an ingredient to narrow the recipes by, with those looked for last. *@
+@using WhatsForDinner.Domain.Recipes
+@inject Api Api
+@inject NavigationManager Nav
+@inject RecentIngredients Recent
+
+<h2>Zutat</h2>
+<input type="search" enterkeyhint="search" aria-label="Zutat suchen" placeholder="Zutat suchen, z. B. Hackfleisch"
+       maxlength="100" @bind="_search" @bind:event="oninput" />
+@if (_failed)
+{
+    <p role="alert">Die Zutaten konnten nicht geladen werden.</p>
+}
+else if (!string.IsNullOrWhiteSpace(_search))
+{
+    var found = IngredientSearch.Find(_choices.Where(c => !Chosen.Contains(c.Id)), _search.Trim());
+    if (found.Count == 0)
+    {
+        <p class="muted">Keine Zutat gefunden.</p>
+    }
+    <div class="chips">
+        @foreach (var choice in found)
+        {
+            <a @key="choice.Id" href="@Address(choice.Id)" @onclick="() => ChooseAsync(choice.Id)">@IngredientSelection.Label(choice.Id, _choices)</a>
+        }
+    </div>
+}
+else if (_recent.Except(Chosen).ToArray() is { Length: > 0 } recent && _choices.Count > 0)
+{
+    <p class="muted">Zuletzt benutzt</p>
+    <div class="chips">
+        @foreach (var key in recent)
+        {
+            <a @key="key" href="@Address(key)" @onclick="() => ChooseAsync(key)">@IngredientSelection.Label(key, _choices)</a>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string? Ingredients { get; set; }
+    [Parameter] public EventCallback OnChosen { get; set; }
+
+    private string? _search;
+    private IReadOnlyList<IngredientChoiceDto> _choices = [];
+    private IReadOnlyList<string> _recent = [];
+    private bool _failed;
+
+    private IReadOnlyList<string> Chosen => IngredientFilter.Parse(Ingredients);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _recent = await Recent.GetAsync();
+        try { _choices = await Api.IngredientFiltersAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private string Address(string key) =>
+        Nav.GetUriWithQueryParameter("ingredients", IngredientSelection.With(Ingredients, key));
+
+    private async Task ChooseAsync(string key)
+    {
+        await Recent.AddAsync(key);
+        await OnChosen.InvokeAsync();
+    }
+}

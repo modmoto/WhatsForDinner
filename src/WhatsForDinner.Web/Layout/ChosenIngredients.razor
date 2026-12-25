@@ -1,0 +1,29 @@
+@* The ingredients the recipes are narrowed to; a tap removes one. *@
+@using WhatsForDinner.Domain.Recipes
+@inject Api Api
+@inject NavigationManager Nav
+
+@if (IngredientFilter.Parse(Ingredients) is { Count: > 0 } chosen)
+{
+    <div class="chips chosen" aria-label="Gewählte Zutaten">
+        @foreach (var key in chosen)
+        {
+            var label = IngredientSelection.Label(key, _choices);
+            <a @key="key" aria-current="true" aria-label="@label entfernen"
+               href="@Nav.GetUriWithQueryParameter("ingredients", IngredientSelection.Without(Ingredients, key))">@label ✕</a>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string? Ingredients { get; set; }
+
+    private IReadOnlyList<IngredientChoiceDto> _choices = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Ingredients is null) return;
+        try { _choices = await Api.IngredientFiltersAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { /* the list says so */ }
+    }
+}

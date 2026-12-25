@@ -1,7 +1,7 @@
 @page "/recipes/{Id:guid}"
 
 <RecipePlanner>
-    <RecipeBook Id="Id" Back="@Back" Servings="@Servings" WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" IsPlanned="@(Planned == true)" />
+    <RecipeBook Id="Id" Back="@Back" Servings="@Servings" WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" Ingredients="@Ingredients" IsPlanned="@(Planned == true)" />
 </RecipePlanner>
 
 @code {
@@ -11,5 +11,6 @@
     [Parameter, SupplyParameterFromQuery(Name = "week")] public int? WeekNumber { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "filter")] public string? Filter { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "ingredients")] public string? Ingredients { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "planned")] public bool? Planned { get; set; }
 }

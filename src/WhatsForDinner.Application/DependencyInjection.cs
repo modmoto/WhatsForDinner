@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<GetArchiveStatus>();
         services.AddScoped<GetUnknownIngredients>();
         services.AddScoped<GetIngredients>();
+        services.AddScoped<GetIngredientFilters>();
         services.AddScoped<GetRecipe>();
         services.AddSingleton<RecipeShelf>();
         services.AddScoped<SearchRecipes>();

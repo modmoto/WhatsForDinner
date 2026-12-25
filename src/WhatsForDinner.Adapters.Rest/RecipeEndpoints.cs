@@ -27,10 +27,11 @@ internal static class RecipeEndpoints
             return blocked.Select(r => ToCard(r, links, mark)).ToArray();
         });
 
-        recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, string? sort, CurrentHousehold current,
+        recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, string? sort,
+            string? ingredients, CurrentHousehold current,
             SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
         {
-            var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q), page ?? 1, RecipeOrders.Parse(sort),
+            var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q, ingredients), page ?? 1, RecipeOrders.Parse(sort),
                 ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
             return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, mark))], found.Total,
@@ -81,7 +82,7 @@ internal static class RecipeEndpoints
         var (c, m) = (recipe.Content, mark(recipe));
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),
             c.CaloriesPerServing, m.Badge?.ToString(), m.Rating,
-            m.AtHome.AtHome, m.AtHome.Total);
+            m.AtHome.AtHome, m.AtHome.Total, m.FilterKeys);
     }
 
     private static IResult Result(RecipeRecord? record) =>
