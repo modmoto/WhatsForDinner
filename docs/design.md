@@ -322,6 +322,10 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 167 | While the app is away (502, 503, 504, no connection) the sync asks again for up to 3 minutes | A deployment must not end the archive sync |
 | 168 | A dish is the same name (without "doppelt", "Große Portion") with at least 80 % the same ingredient names. The search shows one: own, else rated or marked, else newest. The week's proposals show a name once | Many versions of one dish; the step texts are rewritten too often to compare |
 | 169 | No version is deleted. If a page read again has less than 80 % the same ingredients, it is stored as a new recipe and the old one stays | Ratings belong to what was cooked |
+| 170 | **Assumption, user to confirm:** HelloFresh's spice mixes are mixed at home: the recipe page shows their parts, and the parts, not a substitute, go to pantry and shopping list. A mix the list does not know keeps its substitute | Requested by the user |
+| 171 | What is in a mix comes from the README of `Schischu/hello_fresh_gewuerze` (GPL-3.0), a git submodule read at build time. A daily GitHub action moves it to the latest commit if the tests pass, and the commit to `main` builds | New mixes arrive by themselves. Azure Pipelines cannot be triggered by a repository of others |
+| 172 | **Assumption, user to confirm:** the list has no amounts, so every ingredient has a typical `share`; a mix is split by it and shown in quarter teaspoons | Nobody publishes the ratios. Works for new mixes without work |
+| 173 | A spice hardly anybody has (`rare`) is put on the list unless the pantry knows it; other spices stay under "Hast du wahrscheinlich" | Mango powder is not at home just because it is a staple |
 
 ## Plan
 
@@ -429,6 +433,15 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
+
+Spice mixes (170-173):
+
+- The shares are guesses, nothing was tasted.
+- The recipe page was not tried signed in, only its layout as a static page.
+- The amount of a mix counted in packs assumes a sachet of 4 g.
+- The names in the steps of a recipe do not open the mix; the ingredient list does.
+- "Hello Provence" and "Hello Fajita" are not in the list and are still bought as a substitute.
+- Whether the action's commit starts the Azure pipeline was not tried. GitHub pauses scheduled actions of a public repo after 60 days without activity.
 
 Maybe later (only if the user asks):
 

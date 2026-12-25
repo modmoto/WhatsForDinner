@@ -81,21 +81,45 @@
                         <ul class="list">
                             @foreach (var ingredient in recipe.Ingredients)
                             {
-                                <li class="ingredient">
-                                    <span>@ingredient.Name</span>
-                                    @if (ingredient.Amounts[_choice] is { } amount)
+                                <li class="ingredient" @key="ingredient.Name">
+                                    @if (ingredient.Mix is { Count: > 0 } mix)
                                     {
-                                        <span class="amount">@AmountTexts.Of(amount)</span>
+                                        var isOpen = _openMix == ingredient.Name;
+                                        <button type="button" class="mix-name" aria-expanded="@(isOpen ? "true" : "false")"
+                                                @onclick="@(() => _openMix = isOpen ? null : ingredient.Name)">@ingredient.Name</button>
+                                        @AmountOf(ingredient.Amounts[_choice])
+                                        @if (ingredient.IsAtHome[_choice] is { } hasAll)
+                                        {
+                                            <span class="have @(hasAll ? "all" : "")">@mix.Count(p => p.IsAtHome[_choice] == true)/@mix.Count(p => p.Id is not null) da</span>
+                                        }
+                                        @if (isOpen)
+                                        {
+                                            <div class="mix">
+                                                <p class="muted">Zum Selbstmischen. Die Anteile sind geschätzt.</p>
+                                                <ul class="list">
+                                                    @foreach (var part in mix)
+                                                    {
+                                                        <li class="ingredient" @key="part.Name">
+                                                            <span>@part.Name</span>
+                                                            @AmountOf(part.Amounts[_choice])
+                                                            @if (part.IsAtHome[_choice] is { } has)
+                                                            {
+                                                                @HaveIt(part.Name, has, () => TickAsync(ingredient, !has, part.Id))
+                                                            }
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
                                     }
                                     else
                                     {
-                                        <span class="amount muted">@RecipeTexts.ToTaste</span>
-                                    }
-                                    @if (ingredient.IsAtHome[_choice] is { } isAtHome)
-                                    {
-                                        <button type="button" class="toggle" disabled="@_ticking"
-                                                aria-pressed="@(isAtHome ? "true" : "false")" aria-label="@ingredient.Name: Hab ich"
-                                                @onclick="@(() => TickAsync(ingredient, !isAtHome))">Hab ich</button>
+                                        <span>@ingredient.Name</span>
+                                        @AmountOf(ingredient.Amounts[_choice])
+                                        @if (ingredient.IsAtHome[_choice] is { } isAtHome)
+                                        {
+                                            @HaveIt(ingredient.Name, isAtHome, () => TickAsync(ingredient, !isAtHome))
+                                        }
                                     }
                                 </li>
                             }
@@ -170,6 +194,7 @@ else
     private bool _failed;
     private bool _ticking;
     private bool _tickFailed;
+    private string? _openMix;
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -185,24 +210,31 @@ else
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
 
-    private async Task TickAsync(IngredientDto ingredient, bool isAtHome)
+    private async Task TickAsync(IngredientDto ingredient, bool isAtHome, string? partId = null)
     {
         if (_ticking || _recipe is not { } recipe) return;
         (_ticking, _tickFailed) = (true, false);
         try
         {
             var tick = new TickIngredientDto(
-                ingredient.Name, recipe.ServingChoices[_choice], isAtHome, recipe.ServingChoices);
+                ingredient.Name, recipe.ServingChoices[_choice], isAtHome, recipe.ServingChoices, partId);
             // another recipe may have been opened meanwhile
-            if (await Api.TickIngredientAsync(recipe.Id, tick) is { } ticked && _recipe == recipe)
-                _recipe = recipe with
-                {
-                    Ingredients = [.. recipe.Ingredients.Zip(ticked.IsAtHome, (i, has) => i with { IsAtHome = has })],
-                };
+            await Api.TickIngredientAsync(recipe.Id, tick);
+            // one ingredient at home can change others, such as the parts of spice mixes
+            if (await Api.RecipeAsync(recipe.Id, Servings) is { } changed && _recipe == recipe)
+                _recipe = recipe with { Ingredients = changed.Ingredients };
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _tickFailed = true; }
         finally { _ticking = false; }
     }
+
+    private static RenderFragment AmountOf(AmountDto? amount) => amount is null
+        ? @<span class="amount muted">@RecipeTexts.ToTaste</span>
+        : @<span class="amount">@AmountTexts.Of(amount)</span>;
+
+    private RenderFragment HaveIt(string name, bool isAtHome, Func<Task> toggle) =>
+        @<button type="button" class="toggle" disabled="@_ticking" aria-pressed="@(isAtHome ? "true" : "false")"
+                 aria-label="@name: Hab ich" @onclick="toggle">Hab ich</button>;
 
     private static string Names(IReadOnlyList<string> allergens) =>
         string.Join(", ", allergens.Select(RecipeTexts.Allergen));

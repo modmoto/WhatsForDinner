@@ -27,7 +27,7 @@ public sealed class DietProfile(
         return (Diet is not { } diet || catalogue.Suits(recipe, diet))
             && SuitsAllergies(recipe, matches, catalogue)
             && !matches.SelectMany(m => m.Ingredients)
-                .Any(i => NeverEat.Contains(i.Id) || NeverEat.Contains(catalogue.ToBuy(i).Id));
+                .Any(i => NeverEat.Contains(i.Id) || catalogue.BoughtFor(i).Any(b => NeverEat.Contains(b.Id)));
     }
 
     private bool SuitsAllergies(RecipeContent recipe, List<IngredientMatch> matches, IngredientCatalogue catalogue)

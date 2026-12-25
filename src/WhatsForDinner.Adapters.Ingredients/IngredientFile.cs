@@ -29,35 +29,84 @@ internal static class IngredientFile
         public string? Pack { get; init; }
         public decimal? GramsPerMl { get; init; }
         public string? Substitute { get; init; }
+        public string[] MixNames { get; init; } = [];
+        public decimal Share { get; init; } = 1;
+        public bool Rare { get; init; }
     }
 
     public static IngredientCatalogue ReadShipped()
     {
-        using var file = typeof(IngredientFile).Assembly.GetManifestResourceStream("ingredients.jsonl")!;
+        return Read(Resource("ingredients.jsonl"), SpiceMixFile.Read(Resource("spice-mixes.md")));
+    }
+
+    private static string Resource(string name)
+    {
+        using var file = typeof(IngredientFile).Assembly.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(file);
-        return Read(reader.ReadToEnd());
+        return reader.ReadToEnd();
     }
 
     /// <exception cref="InvalidCatalogueException">Names every unreadable line, or else every broken rule.</exception>
-    public static IngredientCatalogue Read(string text)
+    public static IngredientCatalogue Read(string text, IReadOnlyList<SpiceMixText>? mixes = null)
     {
-        List<Ingredient> ingredients = [];
+        List<Line> lines = [];
         List<string> problems = [];
         foreach (var (index, line) in text.Split('\n').Index())
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
-            try { ingredients.Add(ToIngredient(JsonSerializer.Deserialize<Line>(line, Json) ?? throw new JsonException("empty"))); }
+            try
+            {
+                var read = JsonSerializer.Deserialize<Line>(line, Json) ?? throw new JsonException("empty");
+                ToIngredient(read, []);
+                lines.Add(read);
+            }
             catch (Exception e) when (e is JsonException or FormatException or DomainException)
             {
                 problems.Add($"line {index + 1}: {e.Message}");
             }
         }
 
-        return problems.Count > 0 ? throw new InvalidCatalogueException(problems) : new IngredientCatalogue(ingredients);
+        if (problems.Count > 0) throw new InvalidCatalogueException(problems);
+        var partsOf = PartsByMix(lines, mixes ?? []);
+        return new IngredientCatalogue(lines.Select(l => ToIngredient(l, partsOf.GetValueOrDefault(l.Id) ?? [])));
     }
 
-    private static Ingredient ToIngredient(Line line) => new(line.Id, line.Name)
+    /// <summary>By the id of the mix. What the file of the mixes names and nobody knows is kept as text.</summary>
+    private static Dictionary<string, IReadOnlyList<MixPart>> PartsByMix(
+        List<Line> lines, IReadOnlyList<SpiceMixText> mixes)
     {
+        Dictionary<string, string> parts = [];
+        // what a name means in a mix goes before the fresh product of the same name
+        foreach (var line in lines.Where(l => l.Substitute is null))
+            foreach (var name in line.Aliases.Prepend(line.Name)) parts.TryAdd(Key(name), line.Id);
+        foreach (var line in lines)
+            foreach (var name in line.MixNames) parts[Key(name)] = line.Id;
+
+        Dictionary<string, IReadOnlyList<MixPart>> found = [];
+        foreach (var line in lines.Where(l => l.Substitute is not null))
+        {
+            HashSet<string> names = [.. line.Aliases.Prepend(line.Name).Select(MixKey)];
+            if (mixes.FirstOrDefault(m => m.Names.Any(n => names.Contains(MixKey(n)))) is not { } mix) continue;
+            found[line.Id] =
+            [
+                .. mix.Parts.Select(p => new MixPart(p, parts.GetValueOrDefault(Key(p))))
+                    .DistinctBy(p => p.IngredientId ?? p.Name),
+            ];
+        }
+
+        return found;
+    }
+
+    private static string Key(string name) =>
+        string.Concat(name.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+    private static string MixKey(string name) => Key(name).Replace("gewürzmischung", "");
+
+    private static Ingredient ToIngredient(Line line, IReadOnlyList<MixPart> mix) => new(line.Id, line.Name)
+    {
+        Mix = mix,
+        Share = line.Share,
+        IsRare = line.Rare,
         Aliases = line.Aliases,
         Kind = line.Kind,
         Aisle = line.Aisle,

@@ -1,12 +1,12 @@
 {"id":"wasser","name":"Wasser","kind":"Plant","aisle":"NotBought","allergens":[],"aliases":["heißes Wasser*"]}
-{"id":"salz","name":"Salz","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"500 g","gramsPerMl":1.2,"basic":true}
-{"id":"pfeffer","name":"Pfeffer","aliases":["schwarzer Pfeffer"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"basic":true}
+{"id":"salz","name":"Salz","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"500 g","gramsPerMl":1.2,"basic":true,"share":3,"mixNames":["Speisesalz","Meersalz","Speise-Meersalz","Kalahari Wüstensalz"]}
+{"id":"pfeffer","name":"Pfeffer","aliases":["schwarzer Pfeffer"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"basic":true,"share":1,"mixNames":["Pfeffer (schwarz)"]}
 {"id":"pflanzenoel","name":"Pflanzenöl","aliases":["Öl","Sonnenblumenöl","Rapsöl"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"750 ml","gramsPerMl":0.92,"basic":true}
 {"id":"olivenoel","name":"Olivenöl","aliases":["Olivenöl extra vergine"],"kind":"Plant","aisle":"SaucesAndOils","allergens":[],"staple":true,"pack":"750 ml","gramsPerMl":0.92,"basic":true}
 {"id":"weissweinessig","name":"Weißweinessig","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"750 ml","gramsPerMl":1,"basic":true}
 {"id":"sojasosse","name":"Sojasoße","aliases":["Sojasauce","Sojasoße, salzreduziert"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Gluten","Soy"],"staple":true,"pack":"150 ml","gramsPerMl":1.15,"basic":true}
 {"id":"rinderbruehe","name":"Rinderbrühe","kind":"Meat","aisle":"SaucesAndOils","allergens":["Celery"],"staple":true,"pack":"100 g","gramsPerMl":0.7}
-{"id":"zucker","name":"Zucker","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"1000 g","gramsPerMl":0.85,"basic":true}
+{"id":"zucker","name":"Zucker","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"1000 g","gramsPerMl":0.85,"basic":true,"share":1.5,"mixNames":["Vollrohrzucker","Rohrohrzucker"]}
 {"id":"honig","name":"Honig","kind":"OtherAnimal","aisle":"Spreads","allergens":[],"staple":true,"pack":"500 g","aliases":["Blütenhonig"],"gramsPerMl":1.4,"basic":true}
 {"id":"butter","name":"Butter","kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"],"staple":true,"pack":"250 g","gramsPerMl":0.95,"basic":true}
 {"id":"ei","name":"Ei","aliases":["Eier","Hühnerei"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Eggs"],"pack":"10 piece"}
@@ -21,7 +21,7 @@
 {"id":"garnelen","name":"Garnelen","aliases":["Großgarnelen","Garnelen ohne Schale","Große Riesengarnelen"],"kind":"Fish","aisle":"Fish","allergens":["Crustaceans","Sulphites"]}
 {"id":"jasminreis","name":"Jasminreis","kind":"Plant","aisle":"PastaAndGrains","allergens":[],"pack":"1000 g","basic":true}
 {"id":"cajun-gewuerz","name":"Cajun-Gewürz","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g","gramsPerMl":0.5}
-{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"cajun-gewuerz"}
+{"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"cajun-gewuerz","pack":"4 g","gramsPerMl":0.5}
 {"id":"milch","name":"Milch","aliases":["Vollmilch","fettarme Milch","H-Milch"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"],"pack":"1000 ml","gramsPerMl":1.03,"basic":true}
 {"id":"margarine","name":"Margarine","kind":"OtherAnimal","aisle":"Dairy","allergens":["Soy","Milk"],"staple":true,"pack":"500 g","gramsPerMl":0.95}
 {"id":"margarine-pflanzlich","name":"Pflanzliche Margarine","kind":"Plant","aisle":"Dairy","allergens":["Soy"],"staple":true,"pack":"500 g","gramsPerMl":0.95}
@@ -129,12 +129,12 @@
 {"id":"basilikumpaste","name":"Basilikumpaste","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Nuts"]}
 {"id":"tomatenpesto","name":"Tomatenpesto","kind":"OtherAnimal","aisle":"Chilled","allergens":["Milk","Nuts","Sulphites"]}
 {"id":"hummus","name":"Hummus","kind":"Plant","aisle":"Chilled","allergens":["Sesame","Mustard"]}
-{"id":"paprikapulver","name":"Paprikapulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"basic":true}
-{"id":"paprikapulver-geraeuchert","name":"Paprikapulver, geräuchert","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5}
-{"id":"muskatnuss","name":"Muskatnuss, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.5,"basic":true}
-{"id":"zimt","name":"Zimt, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5}
-{"id":"kreuzkuemmel","name":"Kreuzkümmel, gemahlen","aliases":["Kumin, gemahlen","Kumin"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5}
-{"id":"schwarzkuemmel","name":"Schwarzkümmel","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.55}
+{"id":"paprikapulver","name":"Paprikapulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"basic":true,"share":4,"mixNames":["Paprika","Paprika rot edelsüß"]}
+{"id":"paprikapulver-geraeuchert","name":"Paprikapulver, geräuchert","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":2,"mixNames":["geräucherte Paprika"]}
+{"id":"muskatnuss","name":"Muskatnuss, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.5,"basic":true,"share":0.5,"mixNames":["Muskat","Muskatnuss"]}
+{"id":"zimt","name":"Zimt, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Zimt","Zimt Ceylon"]}
+{"id":"kreuzkuemmel","name":"Kreuzkümmel, gemahlen","aliases":["Kumin, gemahlen","Kumin"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":2,"mixNames":["Kreuzkümmel","Kreuzkümmelsamen"]}
+{"id":"schwarzkuemmel","name":"Schwarzkümmel","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.55,"share":0.5}
 {"id":"kampot-pfeffer","name":"Kampot-Pfeffer","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5}
 {"id":"currypulver","name":"Currypulver","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g","gramsPerMl":0.5}
 {"id":"madras-curry","name":"Madras Curry","aliases":["Madras-Curry-Pulver"],"kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g","gramsPerMl":0.5}
@@ -151,9 +151,9 @@
 {"id":"gruene-soesse-kraeutermix","name":"Kräutermix „Grüne Soße“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"]}
 {"id":"knoblauch-kraeuter-mix","name":"Knoblauch-Kräuter Mix","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"]}
 {"id":"chili-mix","name":"milder Chili-Mix","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"]}
-{"id":"oregano-gerebelt","name":"Oregano, gerebelt","aliases":["gerebelter Oregano"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2}
-{"id":"thymian-gerebelt","name":"Thymian, gerebelt","aliases":["gerebelter Thymian"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2}
-{"id":"rosmarin-getrocknet","name":"Rosmarin, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2}
+{"id":"oregano-gerebelt","name":"Oregano, gerebelt","aliases":["gerebelter Oregano"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":1,"mixNames":["Oregano"]}
+{"id":"thymian-gerebelt","name":"Thymian, gerebelt","aliases":["gerebelter Thymian"],"kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":1,"mixNames":["Thymian"]}
+{"id":"rosmarin-getrocknet","name":"Rosmarin, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":0.5,"mixNames":["Rosmarin","Rosmarin gemahlen"]}
 {"id":"chilisauce-suess","name":"Sweet-Chili-Soße","aliases":["Sweet Chili Soße"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"250 ml","gramsPerMl":1.2}
 {"id":"sriracha","name":"Sriracha Sauce","kind":"Plant","aisle":"SaucesAndOils","allergens":["Sulphites"],"staple":true,"pack":"250 ml","gramsPerMl":1.1}
 {"id":"teriyakisosse","name":"Teriyakisoße","kind":"Plant","aisle":"SaucesAndOils","allergens":["Soy","Gluten","Sulphites","Sesame"],"gramsPerMl":1.15}
@@ -365,7 +365,7 @@
 {"id":"tortilla-chips","name":"Tortilla-Chips","kind":"Plant","aisle":"Snacks","allergens":["Gluten"]}
 {"id":"heineken-null","name":"Heineken 0.0 alkoholfrei","kind":"Plant","aisle":"Drinks","allergens":["Gluten"]}
 {"id":"holzspiesse","name":"Holzspieße","kind":"Plant","aisle":"Baking","allergens":[]}
-{"id":"sesamsamen","name":"Sesamsamen","aliases":["Sesam"],"kind":"Plant","aisle":"Baking","allergens":["Sesame"],"staple":true,"pack":"50 g","gramsPerMl":0.6,"basic":true}
+{"id":"sesamsamen","name":"Sesamsamen","aliases":["Sesam"],"kind":"Plant","aisle":"Baking","allergens":["Sesame"],"staple":true,"pack":"50 g","gramsPerMl":0.6,"basic":true,"share":2}
 {"id":"sonnenblumenkerne","name":"Sonnenblumenkerne","kind":"Plant","aisle":"Baking","allergens":[]}
 {"id":"kuerbiskerne","name":"Kürbiskerne","aliases":["Kürbiskerne, geröstet"],"kind":"Plant","aisle":"Baking","allergens":[]}
 {"id":"pinienkerne","name":"Pinienkerne","kind":"Plant","aisle":"Baking","allergens":["Nuts"]}
@@ -380,25 +380,25 @@
 {"id":"cranberrys","name":"Cranberrys, getrocknet","aliases":["Cranberries, getrocknet","getrocknete Cranberrys"],"kind":"Plant","aisle":"Baking","allergens":["Sulphites"]}
 {"id":"backpulver","name":"Backpulver","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.9}
 {"id":"hefeflocken","name":"Hefeflocken","kind":"Plant","aisle":"Baking","allergens":[],"staple":true,"pack":"100 g","gramsPerMl":0.3}
-{"id":"hello-paprika","name":"Gewürzmischung „Hello Paprika“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver"}
-{"id":"hello-muskat","name":"Gewürzmischung „Hello Muskat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"muskatnuss"}
-{"id":"hello-buon-appetito","name":"Gewürzmischung „Hello Buon Appetito“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-italienisch"}
-{"id":"hello-patatas","name":"Gewürzmischung „Hello Patatas“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
-{"id":"hello-mezze","name":"Gewürzmischung „Hello Mezze“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Sesame"],"substitute":"zaatar"}
-{"id":"hello-curry","name":"Gewürzmischung „Hello Curry“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"currypulver"}
-{"id":"hello-smoky-paprika","name":"Gewürzmischung „Hello Smoky Paprika“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver-geraeuchert"}
-{"id":"hello-harissa","name":"Gewürzmischung „Hello Harissa“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"harissa"}
-{"id":"hello-souflaki","name":"Gewürzmischung „Hello Souflaki“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
-{"id":"hello-provence","name":"Gewürzmischung „Hello Provence“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
-{"id":"hello-mediterraneo","name":"Gewürzmischung „Hello Mediterraneo“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
-{"id":"hello-dukkah","name":"Gewürzmischung „Hello Dukkah“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Nuts","Sesame"],"substitute":"dukkah"}
-{"id":"hello-umami","name":"Hello Umami","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten","Soy"],"substitute":"umami-gewuerz"}
-{"id":"hello-fiesta","name":"Gewürzmischung „Hello Fiesta“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"fajita-gewuerz"}
-{"id":"hello-aloha","name":"Gewürzmischung „Hello Aloha“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten"],"substitute":"bbq-gewuerz"}
-{"id":"hello-baharat","name":"Gewürzmischung „Hello Baharat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"baharat"}
-{"id":"hello-gruenzeug","name":"Gewürzmischung „Hello Grünzeug“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran"}
-{"id":"hello-kokos-curry","name":"Gewürzmischung „Hello Kokos Curry“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"currypulver"}
-{"id":"hello-piri-piri","name":"Gewürzmischung „Hello Piri-Piri“","aliases":["Gewürzmischung „Hello Piri Piri“"],"kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"piri-piri-gewuerz"}
+{"id":"hello-paprika","name":"Gewürzmischung „Hello Paprika“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-muskat","name":"Gewürzmischung „Hello Muskat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"muskatnuss","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-buon-appetito","name":"Gewürzmischung „Hello Buon Appetito“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-italienisch","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-patatas","name":"Gewürzmischung „Hello Patatas“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-mezze","name":"Gewürzmischung „Hello Mezze“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Sesame"],"substitute":"zaatar","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-curry","name":"Gewürzmischung „Hello Curry“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"currypulver","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-smoky-paprika","name":"Gewürzmischung „Hello Smoky Paprika“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver-geraeuchert","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-harissa","name":"Gewürzmischung „Hello Harissa“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"harissa","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-souflaki","name":"Gewürzmischung „Hello Souflaki“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-provence","name":"Gewürzmischung „Hello Provence“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-mediterraneo","name":"Gewürzmischung „Hello Mediterraneo“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-dukkah","name":"Gewürzmischung „Hello Dukkah“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Nuts","Sesame"],"substitute":"dukkah","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-umami","name":"Hello Umami","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten","Soy"],"substitute":"umami-gewuerz","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-fiesta","name":"Gewürzmischung „Hello Fiesta“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"fajita-gewuerz","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-aloha","name":"Gewürzmischung „Hello Aloha“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard","Gluten"],"substitute":"bbq-gewuerz","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-baharat","name":"Gewürzmischung „Hello Baharat“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"baharat","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-gruenzeug","name":"Gewürzmischung „Hello Grünzeug“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"kraeuter-mediterran","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-kokos-curry","name":"Gewürzmischung „Hello Kokos Curry“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"currypulver","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-piri-piri","name":"Gewürzmischung „Hello Piri-Piri“","aliases":["Gewürzmischung „Hello Piri Piri“"],"kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"piri-piri-gewuerz","pack":"4 g","gramsPerMl":0.5}
 {"id":"kartoffelwuerfel-vorgegart","name":"vorgegarte Kartoffelwürfel","kind":"Plant","aisle":"Chilled","allergens":[]}
 {"id":"ziegenfrischkaesetaler","name":"Ziegenfrischkäsetaler","kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"]}
 {"id":"blumenkohl-reis","name":"Blumenkohl-Reis","kind":"Plant","aisle":"Produce","allergens":[]}
@@ -412,3 +412,44 @@
 {"id":"wiener-wuerstchen","name":"Wiener Würstchen","kind":"Meat","aisle":"Meat","allergens":["Celery","Mustard"]}
 {"id":"tahini-paste","name":"Tahini-Paste","aliases":["Tahini"],"kind":"Plant","aisle":"SaucesAndOils","allergens":["Sesame"],"staple":true,"pack":"200 g","gramsPerMl":1}
 {"id":"stir-fry-sosse-asiatisch","name":"Asian Stir Fry Sauce","kind":"Plant","aisle":"SaucesAndOils","allergens":["Gluten","Soy","Sesame","Sulphites"]}
+{"id":"knoblauchpulver","name":"Knoblauchpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.6,"share":1.5,"mixNames":["Knoblauch","Knoblauchgranulat"]}
+{"id":"zwiebelpulver","name":"Zwiebelpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":1.5,"mixNames":["Zwiebel","Zwiebeln","Zwiebelgranulat","Toastzwiebelpulver"]}
+{"id":"tomatenpulver","name":"Tomatenpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":2,"mixNames":["Tomate","Tomaten","Tomatengranulat"],"rare":true}
+{"id":"chiliflocken","name":"Chiliflocken","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.4,"share":0.5,"mixNames":["Chili","Chili mild"]}
+{"id":"cayennepfeffer","name":"Cayennepfeffer","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":0.25,"mixNames":["Cayenne Pfeffer"]}
+{"id":"koriander-gemahlen","name":"Koriander, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.4,"share":1.5,"mixNames":["Koriander","Koriandersamen"]}
+{"id":"kurkuma-gemahlen","name":"Kurkuma, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":1.5,"mixNames":["Kurkuma","Curcuma"]}
+{"id":"ingwer-gemahlen","name":"Ingwer, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"share":0.5,"mixNames":["Ingwer"]}
+{"id":"basilikum-getrocknet","name":"Basilikum, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":1,"mixNames":["Basilikum","Basilikum gerebelt"]}
+{"id":"petersilie-getrocknet","name":"Petersilie, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"10 g","gramsPerMl":0.2,"share":1,"mixNames":["Petersilie"]}
+{"id":"majoran-getrocknet","name":"Majoran, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":0.5,"mixNames":["Majoran"]}
+{"id":"schnittlauch-getrocknet","name":"Schnittlauch, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"10 g","gramsPerMl":0.2,"share":1,"mixNames":["Schnittlauch"],"rare":true}
+{"id":"fenchelsamen","name":"Fenchelsamen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Fenchel","Fenchelsamen grün"]}
+{"id":"nelken-gemahlen","name":"Nelken, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.5,"share":0.25,"mixNames":["Nelke","Nelken"],"rare":true}
+{"id":"piment-gemahlen","name":"Piment, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.5,"share":0.25,"mixNames":["Piment"],"rare":true}
+{"id":"kardamom-gemahlen","name":"Kardamom, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Kardamom"],"rare":true}
+{"id":"macis","name":"Macis, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.5,"share":0.25,"mixNames":["Macis","Muskatblüte gemahlen"],"rare":true}
+{"id":"anis-gemahlen","name":"Anis, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.5,"share":0.25,"mixNames":["Anis"],"rare":true}
+{"id":"sternanis","name":"Sternanis","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.4,"share":0.5,"rare":true}
+{"id":"lorbeer-gemahlen","name":"Lorbeer, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.3,"share":0.25,"mixNames":["Lorbeerblätter gemahlen"],"rare":true}
+{"id":"bockshornklee","name":"Bockshornklee, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.6,"share":0.5,"mixNames":["Bockshornklee","Bockshornkleesaat"],"rare":true}
+{"id":"sumach","name":"Sumach","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":1,"rare":true}
+{"id":"mangopulver","name":"Mangopulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":1.5,"mixNames":["Mango"],"rare":true}
+{"id":"amchur","name":"Amchur","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":1,"rare":true}
+{"id":"zitronenschale-getrocknet","name":"Zitronenschale, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"share":0.5,"mixNames":["Zitronenschalen","Zitronenschalengranulat"],"rare":true}
+{"id":"orangenschale-getrocknet","name":"Orangenschale, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"share":0.5,"mixNames":["Orange"],"rare":true}
+{"id":"rauchsalz","name":"Rauchsalz","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"100 g","gramsPerMl":1.2,"share":1,"rare":true}
+{"id":"senfmehl","name":"Senfmehl","kind":"Plant","aisle":"Spices","allergens":["Mustard"],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Senfmehl","Senf","Senf gelb"],"rare":true}
+{"id":"steinpilzpulver","name":"Steinpilzpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"share":0.5,"mixNames":["Steinpilz","Butterpilzpulver"],"rare":true}
+{"id":"lauchpulver","name":"Lauch, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.2,"share":1,"mixNames":["Lauch"],"rare":true}
+{"id":"selleriepulver","name":"Selleriepulver","kind":"Plant","aisle":"Spices","allergens":["Celery"],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Sellerie","Sellerieknolle"],"rare":true}
+{"id":"pastinakenpulver","name":"Pastinakenpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"share":0.5,"mixNames":["Pastinake","Pastinaken"],"rare":true}
+{"id":"karottenpulver","name":"Karottenpulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"share":1,"mixNames":["Karotten"],"rare":true}
+{"id":"liebstoeckel","name":"Liebstöckel, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"15 g","gramsPerMl":0.2,"share":0.25,"mixNames":["Liebstockwurzel"],"rare":true}
+{"id":"kressesaat","name":"Kressesaat","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.7,"share":0.5,"rare":true}
+{"id":"kokosraspel-mix","name":"Kokosraspel","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"200 g","gramsPerMl":0.35,"share":1,"mixNames":["Kokosraspel"]}
+{"id":"kokosbluetenzucker","name":"Kokosblütenzucker","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"200 g","gramsPerMl":0.8,"share":1.5,"rare":true}
+{"id":"erythrit","name":"Erythrit","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"400 g","gramsPerMl":0.85,"share":1,"mixNames":["Süßungsmittel Erythrit"],"rare":true}
+{"id":"hello-shakshuka","name":"Gewürzmischung „Hello Shakshuka“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-smokey","name":"Gewürzmischung „Hello Smokey“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"paprikapulver-geraeuchert","pack":"4 g","gramsPerMl":0.5}
+{"id":"hello-suedseetraum","name":"Gewürzmischung „Hello Südseetraum“","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"substitute":"bbq-gewuerz","pack":"4 g","gramsPerMl":0.5}

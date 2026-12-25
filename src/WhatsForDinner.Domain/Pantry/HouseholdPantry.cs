@@ -22,10 +22,13 @@ public sealed record HouseholdPantry(
     /// buys it or no amount is known.
     /// </summary>
     public bool? HasEnough(ScaledIngredient needed) =>
-        Catalogue.ToBuy(needed.Name) is { Count: > 0 } bought
-        && bought.All(i => i.Aisle != Aisle.NotBought && (needed.Amount ?? i.Pack) is not null)
-            ? bought.All(i => Covers(Find(i.Id), needed.Amount))
+        Catalogue.Needed(needed) is { Count: > 0 } bought
+        && bought.All(n => n.Ingredient.Aisle != Aisle.NotBought && (n.Amount ?? n.Ingredient.Pack) is not null)
+            ? bought.All(n => Covers(Find(n.Ingredient.Id), n.Amount))
             : null;
+
+    /// <summary>The same for one part of a mix.</summary>
+    public bool HasPart(Need need) => Covers(Find(need.Ingredient.Id), need.Amount);
 
     public IngredientsAtHome AtHomeFor(Recipe recipe, int servings) =>
         IngredientsAtHome.Of(recipe.IngredientsFor(servings).Select(HasEnough));

@@ -8,7 +8,7 @@ public sealed record DishNeed(IsoWeek Week, Ingredient Ingredient, Amount? Amoun
     /// <summary>What the catalogue does not know is left out.</summary>
     public static IEnumerable<DishNeed> Of(
         IsoWeek week, IEnumerable<ScaledIngredient> needed, IngredientCatalogue catalogue) =>
-        needed.SelectMany(n => (catalogue.ToBuy(n.Name) ?? []).Select(i => new DishNeed(week, i, n.Amount)));
+        needed.SelectMany(n => catalogue.Needed(n) ?? []).Select(n => new DishNeed(week, n.Ingredient, n.Amount));
 }
 
 public enum PantryState

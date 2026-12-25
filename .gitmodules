@@ -1,0 +1,4 @@
+[submodule "external/hello_fresh_gewuerze"]
+	path = external/hello_fresh_gewuerze
+	url = https://github.com/Schischu/hello_fresh_gewuerze
+	branch = main

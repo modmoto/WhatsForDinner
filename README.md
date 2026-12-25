@@ -6,7 +6,11 @@ Design: [docs/design.md](docs/design.md).
 
 ## Run locally
 
-Requirements: .NET 11.0 SDK, MongoDB on `localhost:27017`.
+Requirements: .NET 11.0 SDK, MongoDB on `localhost:27017`, and the submodule with the spice mixes:
+
+```bash
+git submodule update --init
+```
 
 App and API (http://localhost:5180):
 
@@ -100,7 +104,17 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
 | `gramsPerMl` | Rough weight of 1 ml (oil 0.92, honey 1.4, ground spices 0.5, dried herbs 0.2), so spoons, g and ml convert in the pantry. Required for a staple |
 | `basic` | `true` if it is worth keeping at home (part of "Grundvorrat"); needs `pack`. Leave it out otherwise |
-| `substitute` | `id` of what to buy instead of a HelloFresh product, such as its spice mixes. It must suit the same diets |
+| `substitute` | `id` of what to buy instead of a HelloFresh product. It must suit the same diets. For a spice mix only used if `external/hello_fresh_gewuerze` does not know it |
+| `mixNames` | Names of it in the list of spice mixes, such as `Paprika` for the powder |
+| `share` | Typical weight of it in a spice mix, relative to the other parts. Default 1 |
+| `rare` | `true` if hardly anybody has it: it is bought unless the pantry knows it. Staples only |
+
+### Spice mixes
+
+The parts of HelloFresh's mixes come from the submodule
+[hello_fresh_gewuerze](https://github.com/Schischu/hello_fresh_gewuerze) (GPL-3.0). The action
+`update-spice-mixes` moves it to the latest commit every night if the tests pass. An ingredient there that the
+catalogue does not know is shown by its name, but not bought; give a catalogue entry its name in `mixNames`.
 
 - Same product in the shopping trolley = same ingredient. Cut, size, "geröstet", "gewachst" or "Bio" make no new one.
 - "A/B" is split by itself, so add A and B. Only if it is one product, add the whole name as an alias.

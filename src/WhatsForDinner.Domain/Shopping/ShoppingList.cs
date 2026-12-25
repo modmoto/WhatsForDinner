@@ -33,7 +33,8 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
         var items = needed.SelectMany(n => ItemsFor(n, catalogue))
             .Where(i => i.Aisle != Aisle.NotBought)
             .GroupBy(i => i.Key)
-            .Select(same => ItemFor([.. same], pantry.GetValueOrDefault(same.Key), TickOff(ticks, same.Key)))
+            .Select(same => ItemFor([.. same], pantry.GetValueOrDefault(same.Key), TickOff(ticks, same.Key),
+                catalogue.Find(same.Key) is { IsRare: true } rare ? rare : null))
             .OfType<ShoppingItem>()
             .ToDictionary(i => i.Key);
         // what was put onto the list for the pantry stays on it, whether a dish needs it or not
@@ -72,24 +73,26 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
     /// </summary>
     private static IEnumerable<ShoppingItem> ItemsFor(ScaledIngredient needed, IngredientCatalogue catalogue)
     {
-        IReadOnlyList<Amount> amounts = needed.Amount is { } amount ? [amount] : [];
-        return catalogue.ToBuy(needed.Name) is { } known
-            ? known.Select(i =>
-                new ShoppingItem(i.Id, i.Name, i.Aisle, i.IsStaple, amounts, needed.Amount is null))
+        return catalogue.Needed(needed) is { } known
+            ? known.Select(n => new ShoppingItem(n.Ingredient.Id, n.Ingredient.Name, n.Ingredient.Aisle,
+                n.Ingredient.IsStaple, AmountsOf(n.Amount), n.Amount is null))
             // the colon keeps it apart from the ids of the catalogue
-            : [new($"name:{IngredientCatalogue.KeyOf(needed.Name)}", needed.Name, null, false, amounts,
-                needed.Amount is null)];
+            : [new($"name:{IngredientCatalogue.KeyOf(needed.Name)}", needed.Name, null, false,
+                AmountsOf(needed.Amount), needed.Amount is null)];
     }
 
+    private static IReadOnlyList<Amount> AmountsOf(Amount? amount) => amount is null ? [] : [amount];
+
     /// <summary>Null: there is enough at home.</summary>
-    private static ShoppingItem? ItemFor(IReadOnlyList<ShoppingItem> same, WeekStock? stock, Tick? tick)
+    private static ShoppingItem? ItemFor(IReadOnlyList<ShoppingItem> same, WeekStock? stock, Tick? tick,
+        Ingredient? rare)
     {
         List<Amount> amounts = [.. same.SelectMany(i => i.Amounts)];
         var onlySpoons = amounts.All(a => a.Unit != Unit.Milliliter && a.Unit != Unit.Liter);
         List<Amount> sums =
             [.. amounts.Select(a => a.Converted).GroupBy(a => a.Unit).Select(g => new Amount(g.Sum(a => a.Value), g.Key))];
         var item = same[0] with { Amounts = ToBuy(sums, onlySpoons), IsUsedToTaste = same.Any(i => i.IsUsedToTaste) };
-        if (item.IsStaple) return StapleFor(item, stock, tick);
+        if (item.IsStaple) return StapleFor(item, stock, tick, rare);
 
         if (stock is { Rest: > 0 })
         {
@@ -105,7 +108,7 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
         return tick?.Covers(item) == true ? item with { Tick = tick.State } : item;
     }
 
-    private static ShoppingItem? StapleFor(ShoppingItem needed, WeekStock? stock, Tick? tick)
+    private static ShoppingItem? StapleFor(ShoppingItem needed, WeekStock? stock, Tick? tick, Ingredient? rare)
     {
         // a tick puts it into the pantry, so it holds until the household says that it is empty
         if (tick is not null && stock is not { IsEmpty: true })
@@ -115,6 +118,7 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
             };
         return stock switch
         {
+            null when rare?.Pack is { } pack => needed with { IsStockUp = true, Amounts = [pack] },
             null => needed,
             { IsEmpty: true } => needed with
             {

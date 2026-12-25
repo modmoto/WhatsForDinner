@@ -395,3 +395,13 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* spice mixes: the name opens what to mix */
+.ingredient:has(.mix-name) { flex-wrap: wrap !important; }
+button.mix-name { flex: 1; justify-content: flex-start; min-width: 0; padding: 0; background: none; color: var(--radish); font-weight: 600; text-align: left; hyphens: auto; }
+button.mix-name::after { content: ""; flex: none; width: .45rem; height: .45rem; margin: -.2rem 0 0 .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+button.mix-name[aria-expanded=true]::after { margin-top: .2rem; transform: rotate(-135deg); }
+.ingredient .have { flex: none; color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.ingredient .have.all { color: var(--leaf); }
+.mix { width: 100%; padding-left: .75rem; border-left: 3px solid var(--line); }
+.mix > p { margin: .25rem 0; font-size: .875rem; }

@@ -57,8 +57,12 @@ public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
 public sealed record PantryItemDto(
     string IngredientId, string Name, AmountDto? Rest, bool IsEstimate, string State, AmountDto? Planned);
 
-/// <summary>Name: as the recipe has it. Servings: how many the dish is cooked for. Choices: to answer for.</summary>
-public sealed record TickIngredientDto(string Name, int Servings, bool IsAtHome, IReadOnlyList<int> Choices);
+/// <summary>
+/// Name: as the recipe has it. Servings: how many the dish is cooked for. Choices: to answer for. PartId: only this
+/// part of a spice mix.
+/// </summary>
+public sealed record TickIngredientDto(
+    string Name, int Servings, bool IsAtHome, IReadOnlyList<int> Choices, string? PartId = null);
 
 /// <summary>In the order of the recipe's ingredients and of the choices, see <see cref="IngredientDto"/>.</summary>
 public sealed record IngredientsAtHomeDto(IReadOnlyList<IReadOnlyList<bool?>> IsAtHome);
@@ -153,7 +157,13 @@ public sealed record AllergensDto(
 /// <summary>
 /// One amount per serving choice; null: to taste. IsAtHome per serving choice: there is enough in the pantry; null: it cannot be ticked off.
 /// </summary>
-public sealed record IngredientDto(string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome);
+public sealed record IngredientDto(
+    string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome,
+    IReadOnlyList<MixPartDto>? Mix = null);
+
+/// <summary>A part of a spice mix, per serving choice. Id null: unknown, so it cannot be ticked off.</summary>
+public sealed record MixPartDto(
+    string? Id, string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome);
 
 public sealed record AmountDto(decimal Value, string Unit);
 

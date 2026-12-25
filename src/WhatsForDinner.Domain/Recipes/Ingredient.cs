@@ -107,6 +107,18 @@ public sealed class Ingredient
     /// <summary>Id of the ingredient to buy instead, because no shop has this one.</summary>
     public string? SubstituteId { get; init; }
 
+    /// <summary>Parts of a spice mix one makes at home; empty for everything else.</summary>
+    public IReadOnlyList<MixPart> Mix { get; init; } = [];
+
+    /// <summary>Typical weight of it in a spice mix, relative to the other parts.</summary>
+    public decimal Share { get; init; } = 1;
+
+    /// <summary>Hardly anybody has it, so it is bought unless the pantry knows it.</summary>
+    public bool IsRare { get; init; }
+
+    /// <summary>Whether it is made at home; without a known part it is bought as its substitute.</summary>
+    public bool IsMixed => Mix.Any(p => p.IngredientId is not null);
+
     /// <summary>How much an amount is in g, ml or another unit. Null: it does not convert.</summary>
     public decimal? In(Unit unit, Amount amount)
     {

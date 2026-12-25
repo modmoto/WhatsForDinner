@@ -71,7 +71,7 @@ internal static class RecipeEndpoints
         // the name in the body: it can hold slashes
         recipes.MapPut("/{id:guid}/at-home", async (Guid id, TickIngredientDto body, CurrentHousehold current,
                 TickRecipeIngredient tick, CancellationToken ct) =>
-            await tick.ExecuteAsync(current.Id, id, body.Name, body.Servings, body.IsAtHome, body.Choices, ct) is { } atHome
+            await tick.ExecuteAsync(current.Id, id, body.Name, body.Servings, body.IsAtHome, body.Choices, body.PartId, ct) is { } atHome
                 ? Results.Ok(new IngredientsAtHomeDto(atHome))
                 : Results.NotFound());
     }
@@ -104,11 +104,15 @@ internal static class RecipeEndpoints
             view.Servings, view.ServingChoices,
             [
                 .. view.Ingredients.Select(i => new IngredientDto(i.Name,
-                    [.. i.Amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))], i.IsAtHome)),
+                    ToDto(i.Amounts), i.IsAtHome,
+                    [.. i.Mix.Select(p => new MixPartDto(p.Id, p.Name, ToDto(p.Amounts), p.IsAtHome))])),
             ],
             [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record),
             view.Recipe.Source is HouseholdSource);
     }
+
+    private static AmountDto?[] ToDto(IReadOnlyList<Amount?> amounts) =>
+        [.. amounts.Select(x => x is null ? null : new AmountDto(x.Value, x.Unit.Code))];
 
     private static string? Url(RecipeFileLinks links, Guid recipeId, string? file) =>
         file is null ? null : links.UrlFor(recipeId, file);

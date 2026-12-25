@@ -192,8 +192,8 @@ public class PantryFlowTests
         var recipe = (await Plan.ExecuteAsync(id, This, Ct))!.Proposals[1].Recipe.Id; // not planned
         var tick = new TickRecipeIngredient(Load, _pantry, _recipes, _clock);
 
-        Assert.Equal([[true], [false]], await tick.ExecuteAsync(id, recipe, "Mint", 4, true, [4], Ct));
-        Assert.Equal([[true], [true]], await tick.ExecuteAsync(id, recipe, "Oil", 4, true, [4], Ct));
+        Assert.Equal([[true], [false]], await tick.ExecuteAsync(id, recipe, "Mint", 4, true, [4], ct: Ct));
+        Assert.Equal([[true], [true]], await tick.ExecuteAsync(id, recipe, "Oil", 4, true, [4], ct: Ct));
 
         var (mint, oil) = await EntriesAsync(id);
         Assert.Equal((new Amount(40, Unit.Gram), new Amount(500, Unit.Milliliter)), (mint.Rest!, oil.Rest!));
@@ -206,10 +206,10 @@ public class PantryFlowTests
         var mark = await badges.ExecuteAsync(id, Ct);
         Assert.Equal(new IngredientsAtHome(2, 2), mark((await _recipes.FindAsync(recipe, Ct))!.Recipe!).AtHome);
 
-        Assert.Equal([[false], [true]], await tick.ExecuteAsync(id, recipe, "Mint", 4, false, [4], Ct));
+        Assert.Equal([[false], [true]], await tick.ExecuteAsync(id, recipe, "Mint", 4, false, [4], ct: Ct));
         Assert.Equal(DomainError.IngredientUnknown, (await Assert.ThrowsAsync<DomainException>(
-            () => tick.ExecuteAsync(id, recipe, "Moon", 4, true, [4], Ct))).Error);
-        Assert.Null(await tick.ExecuteAsync(id, Guid.NewGuid(), "Mint", 4, true, [4], Ct));
+            () => tick.ExecuteAsync(id, recipe, "Moon", 4, true, [4], ct: Ct))).Error);
+        Assert.Null(await tick.ExecuteAsync(id, Guid.NewGuid(), "Mint", 4, true, [4], ct: Ct));
     }
 
     [Fact]

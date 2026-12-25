@@ -44,7 +44,7 @@ internal static class Endpoints
         premium.MapGroup("/push").MapPush();
         premium.MapGet("/ingredients", async (GetIngredients get, CancellationToken ct) =>
             (await get.ExecuteAsync(ct)).Select(i => new IngredientChoiceDto(i.Id, i.Name, i.Aliases,
-                i.Pack is { } pack ? new AmountDto(pack.Value, pack.Unit.Code) : null, i.Aisle != Aisle.NotBought)));
+                i.Pack is { } pack ? new AmountDto(pack.Value, pack.Unit.Code) : null, i.Aisle != Aisle.NotBought && !i.IsMixed)));
 
         // signing out also closes the dashboard in this browser; needs no sign-in, it only takes away
         api.MapDelete("/dashboard-session", async (HttpContext context) =>

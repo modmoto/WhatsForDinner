@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="ingredients.jsonl" LogicalName="ingredients.jsonl" />
+    <EmbeddedResource Include="..\..\external\hello_fresh_gewuerze\README.md" LogicalName="spice-mixes.md" />
   </ItemGroup>
 
   <ItemGroup>

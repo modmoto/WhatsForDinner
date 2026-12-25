@@ -74,7 +74,7 @@ public sealed class TickRecipeIngredient(
     /// no such recipe for this household.
     /// </summary>
     public async Task<IReadOnlyList<IReadOnlyList<bool?>>?> ExecuteAsync(Guid householdId, Guid recipeId, string name,
-        int servings, bool isAtHome, IReadOnlyList<int> choices, CancellationToken ct = default)
+        int servings, bool isAtHome, IReadOnlyList<int> choices, string? partId = null, CancellationToken ct = default)
     {
         if ((await recipes.FindAsync(recipeId, ct))?.Recipe is not { } recipe || !recipe.IsVisibleTo(householdId))
             return null;
@@ -85,11 +85,13 @@ public sealed class TickRecipeIngredient(
         var pantry = await load.ExecuteAsync(householdId, ct);
         var ticked = needed.FirstOrDefault(n => n.Name == name);
         if (ticked is null || pantry.HasEnough(ticked) is null) throw new DomainException(DomainError.IngredientUnknown);
-        foreach (var ingredient in pantry.Catalogue.ToBuy(name)!)
+        var bought = pantry.Catalogue.Needed(ticked)!.Where(n => partId is null || n.Ingredient.Id == partId).ToList();
+        if (bought.Count == 0) throw new DomainException(DomainError.IngredientUnknown);
+        foreach (var (ingredient, amount) in bought)
         {
-            var stock = pantry.StockOf(ingredient, ticked.Amount?.Converted.Unit ?? Unit.Gram);
+            var stock = pantry.StockOf(ingredient, amount?.Converted.Unit ?? Unit.Gram);
             if (isAtHome) stock.Item.Confirm(
-                stock.AtHome(pantry.OpenWeeks[0], stock.EnoughFor(pantry.OpenWeeks, ticked.Amount)), clock.Now);
+                stock.AtHome(pantry.OpenWeeks[0], stock.EnoughFor(pantry.OpenWeeks, amount)), clock.Now);
             else stock.Item.MarkEmpty(ingredient, clock.Now);
             await items.KeepAsync(stock.Item, ct);
         }

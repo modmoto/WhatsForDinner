@@ -57,7 +57,36 @@ public sealed class IngredientCatalogue
 
     /// <summary>What to buy for a name of a recipe, each once. Null: the catalogue does not know all of it.</summary>
     public IReadOnlyList<Ingredient>? ToBuy(string name) =>
-        Match(name) is { IsComplete: true } match ? [.. match.Ingredients.Select(ToBuy).Distinct()] : null;
+        Match(name) is { IsComplete: true } match ? [.. match.Ingredients.SelectMany(BoughtFor).Distinct()] : null;
+
+    /// <summary>The parts of a mix made at home, else what the shop sells for it.</summary>
+    public IReadOnlyList<Ingredient> BoughtFor(Ingredient ingredient) => ingredient.IsMixed
+        ? [.. ingredient.Mix.Select(p => p.IngredientId).OfType<string>().Select(id => _byId[id])]
+        : [ToBuy(ingredient)];
+
+    /// <summary>
+    /// What an ingredient of a recipe takes at home, a mix split into its parts. Null: the catalogue does not know all
+    /// of it.
+    /// </summary>
+    public IReadOnlyList<Need>? Needed(ScaledIngredient needed) =>
+        Match(needed.Name) is not { IsComplete: true } match ? null :
+        [
+            .. match.Ingredients.SelectMany(i => i.IsMixed
+                    ? Mixing.Split(i, needed.Amount, Find).Where(p => p.Part.IngredientId is not null).Select(p =>
+                        new Need(_byId[p.Part.IngredientId!],
+                            p.Milliliters is { } ml ? new Amount(ml, Unit.Milliliter) : null))
+                    : [new Need(ToBuy(i), needed.Amount)])
+                .DistinctBy(n => n.Ingredient.Id),
+        ];
+
+    /// <summary>How to mix an ingredient of a recipe at home; empty if it is none.</summary>
+    public IReadOnlyList<MixShare> Mixture(ScaledIngredient needed) =>
+    [
+        .. Match(needed.Name).Ingredients.Where(i => i.IsMixed)
+            .SelectMany(i => Mixing.Split(i, needed.Amount, Find))
+            .Select(p => new MixShare(p.Part.IngredientId is { } id ? _byId[id].Name : p.Part.Name,
+                p.Part.IngredientId, Mixing.ToMeasure(p.Milliliters))),
+    ];
 
     /// <summary>The recipe's tag decides if it says enough, otherwise all ingredients have to be known and suit.</summary>
     public bool Suits(RecipeContent recipe, Diet diet) =>
@@ -75,7 +104,7 @@ public sealed class IngredientCatalogue
         List<Allergen> known =
         [
             .. recipe.Ingredients.SelectMany(i => Match(i.Name).Ingredients)
-                .SelectMany(i => i.Allergens.Concat(ToBuy(i).Allergens)),
+                .SelectMany(i => i.Allergens.Concat(BoughtFor(i).SelectMany(b => b.Allergens))),
         ];
         if (declared is null) return known.Count == 0 ? null : new(known, [], false);
         return new(declared.Contained.Concat(known), declared.Traces, declared.HasUnspecifiedTraces,
@@ -109,6 +138,16 @@ public sealed class IngredientCatalogue
             yield return $"'{ingredient.Id}': a basic needs a pack and is sold in shops";
         if (ingredient.Pack is { } pack && pack.Unit != Unit.Gram && pack.Unit != Unit.Milliliter && pack.Unit != Unit.Piece)
             yield return $"'{ingredient.Id}': a pack is measured in g, ml or piece, not in '{pack.Unit}'";
+        if (ingredient.IsRare && !ingredient.IsStaple)
+            yield return $"'{ingredient.Id}': a rare ingredient has to be a staple";
+        if (ingredient.Share <= 0)
+            yield return $"'{ingredient.Id}': share has to be more than 0";
+        foreach (var part in ingredient.Mix.Where(p => p.IngredientId is not null))
+        {
+            if (Find(part.IngredientId!) is not { } found || found.IsMixed || found.SubstituteId is not null)
+                yield return $"'{ingredient.Id}': the part '{part.IngredientId}' is nothing a shop sells";
+        }
+
         if (ingredient.GramsPerMilliliter <= 0)
             yield return $"'{ingredient.Id}': gramsPerMl has to be more than 0";
 
