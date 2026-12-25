@@ -17,8 +17,8 @@ public sealed record CategoryCount(string Name, int Recipes);
 public sealed record RecipeCategories(IReadOnlyList<CategoryCount> Categories, IReadOnlyList<CategoryCount> Cuisines);
 
 /// <summary>
-/// All recipes the household can see and its diet profile allows, one of each dish: its own, else the version it rated
-/// or marked, else the newest. Recipes of the source that cannot be cooked from are left out.
+/// All recipes the household can see and its diet profile allows, one of each dish: its own, else the version it rated,
+/// marked or blocked, else the newest. Recipes of the source that cannot be cooked from are left out.
 /// </summary>
 public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, IIngredientRepository ingredients,
     GetHousehold households, LoadPantry load, IRecipeRecordRepository records)
@@ -78,7 +78,7 @@ public sealed class SearchRecipes(RecipeShelf shelf, IRecipeRepository recipes, 
         var profile = (await households.ExecuteAsync(householdId, ct)).DietProfile;
         var catalogue = await ingredients.LoadAsync(ct);
         var judged = (await records.ListAsync(householdId, ct))
-            .Where(r => r.Rating is not null || r.IsFavorite).Select(r => r.RecipeId).ToHashSet();
+            .Where(r => r.Rating is not null || r.IsFavorite || r.IsBlocked).Select(r => r.RecipeId).ToHashSet();
         var preferred = found
             .OrderByDescending(r => r.Source is HouseholdSource)
             .ThenByDescending(r => judged.Contains(r.Id))

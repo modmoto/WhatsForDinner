@@ -1,4 +1,4 @@
-@* The lists of recipes: one for each open week, then all, favourites and own ones. *@
+@* The lists of recipes: one for each open week, then all, favourites, own and blocked ones. *@
 
 <nav class="segmented lists" aria-label="Liste wählen">
     @foreach (var week in Planner.Weeks)
@@ -15,6 +15,8 @@
     {
         <a @key="show" aria-current="@(show == Show ? "page" : null)" href="@Address($"show={show}")">@title</a>
     }
+    <a class="slim" aria-current="@(Show == "blocked" ? "page" : null)" aria-label="Gesperrt" title="Gesperrt"
+       href="@Address("show=blocked")"><Icon Name="block" /></a>
 </nav>
 
 @code {

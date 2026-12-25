@@ -159,6 +159,15 @@ public sealed class WeekPlan
         return true;
     }
 
+    /// <summary>Gives up dishes, also chosen ones; the next refresh fills their places. False: none was planned.</summary>
+    public bool Drop(IReadOnlyCollection<Guid> recipeIds)
+    {
+        if (!Dishes.Any(d => recipeIds.Contains(d.RecipeId))) return false;
+        Dishes = [.. Dishes.Where(d => !recipeIds.Contains(d.RecipeId))];
+        Basis = "";
+        return true;
+    }
+
     /// <summary>Once shopping has started, every dish counts as chosen. False: they all did already.</summary>
     public bool ChooseAll()
     {

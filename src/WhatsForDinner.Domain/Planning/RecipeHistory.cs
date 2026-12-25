@@ -11,6 +11,7 @@ public sealed record RecipeHistory
     public int? Rating { get; init; }
 
     public bool IsFavorite { get; init; }
+    public bool IsBlocked { get; init; }
     public IsoWeek? LastCooked { get; init; }
     public IsoWeek? LastProposed { get; init; }
 }

@@ -2,7 +2,7 @@ using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Application.Ports;
 
-/// <summary>Stores rating and favorite only.</summary>
+/// <summary>Stores rating, favorite and block only.</summary>
 public interface IRecipeRecordRepository
 {
     Task<IReadOnlyList<RecipeRecord>> ListAsync(Guid householdId, CancellationToken ct = default);

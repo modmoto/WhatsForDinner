@@ -13,6 +13,7 @@ internal sealed class RecipeRecordDoc
     public Guid RecipeId { get; set; }
     public int? Rating { get; set; }
     public bool IsFavorite { get; set; }
+    public bool IsBlocked { get; set; }
 }
 
 internal sealed class RecipeRecordRepository(MongoContext context) : IRecipeRecordRepository
@@ -20,7 +21,10 @@ internal sealed class RecipeRecordRepository(MongoContext context) : IRecipeReco
     public async Task<IReadOnlyList<RecipeRecord>> ListAsync(Guid householdId, CancellationToken ct = default) =>
     [
         .. (await context.RecipeRecords.Find(d => d.HouseholdId == householdId).ToListAsync(ct))
-            .Select(d => new RecipeRecord(d.HouseholdId, d.RecipeId) { Rating = d.Rating, IsFavorite = d.IsFavorite }),
+            .Select(d => new RecipeRecord(d.HouseholdId, d.RecipeId)
+            {
+                Rating = d.Rating, IsFavorite = d.IsFavorite, IsBlocked = d.IsBlocked,
+            }),
     ];
 
     public Task SaveAsync(RecipeRecord record, CancellationToken ct = default)
@@ -32,6 +36,7 @@ internal sealed class RecipeRecordRepository(MongoContext context) : IRecipeReco
             RecipeId = record.RecipeId,
             Rating = record.Rating,
             IsFavorite = record.IsFavorite,
+            IsBlocked = record.IsBlocked,
         };
         return context.RecipeRecords.ReplaceOneAsync(
             d => d.Id == doc.Id, doc, new ReplaceOptions { IsUpsert = true }, ct);

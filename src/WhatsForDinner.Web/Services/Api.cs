@@ -71,6 +71,11 @@ public sealed class Api(HttpClient http)
     public async Task<FavoriteRecipesDto?> FavoritesAsync() =>
         LastFavorites = await http.GetFromJsonAsync<FavoriteRecipesDto>("api/recipes/favorites");
 
+    public IReadOnlyList<RecipeCardDto>? LastBlocked { get; private set; }
+
+    public async Task<IReadOnlyList<RecipeCardDto>> BlockedAsync() =>
+        LastBlocked = await http.GetFromJsonAsync<RecipeCardDto[]>("api/recipes/blocked") ?? [];
+
     public async Task<IReadOnlyList<RecipeCardDto>> OwnRecipesAsync() =>
         LastOwnRecipes = await http.GetFromJsonAsync<RecipeCardDto[]>("api/recipes/own") ?? [];
 
@@ -139,6 +144,9 @@ public sealed class Api(HttpClient http)
 
     public Task<Saved<RecipeFeedbackDto>> MarkFavoriteAsync(Guid id, bool isFavorite) =>
         PutAsync<FavoriteDto, RecipeFeedbackDto>($"api/recipes/{id}/favorite", new FavoriteDto(isFavorite));
+
+    public Task<Saved<RecipeFeedbackDto>> BlockAsync(Guid id, bool isBlocked) =>
+        PutAsync<BlockedDto, RecipeFeedbackDto>($"api/recipes/{id}/blocked", new BlockedDto(isBlocked));
 
     public async Task<IngredientsAtHomeDto?> TickIngredientAsync(Guid recipeId, TickIngredientDto tick)
     {
@@ -261,6 +269,7 @@ public sealed class Api(HttpClient http)
     private void ForgetWeeks()
     {
         LastFavorites = null;
+        LastBlocked = null;
         LastSearch = null;
         LastCategories = null;
         LastOwnRecipes = null;

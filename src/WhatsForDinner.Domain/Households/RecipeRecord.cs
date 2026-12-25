@@ -11,7 +11,6 @@ public sealed record PastDish(IsoWeek Week, bool IsSkipped);
 public enum RecipeBadge
 {
     New,
-    NeverCooked,
 }
 
 /// <summary>What a household thinks of a recipe and did with it.</summary>
@@ -32,6 +31,17 @@ public sealed record RecipeRecord(Guid HouseholdId, Guid RecipeId)
 
     public bool IsFavorite { get; init; }
 
+    /// <summary>Never proposed again, but still to be found and planned by hand.</summary>
+    public bool IsBlocked { get; init; }
+
+    /// <summary>A favorite is not blocked.</summary>
+    public RecipeRecord WithFavorite(bool isFavorite) =>
+        this with { IsFavorite = isFavorite, IsBlocked = IsBlocked && !isFavorite };
+
+    /// <summary>A blocked recipe is no favorite.</summary>
+    public RecipeRecord WithBlocked(bool isBlocked) =>
+        this with { IsBlocked = isBlocked, IsFavorite = IsFavorite && !isBlocked };
+
     /// <summary>The latest first. Not stored: it follows from the week plans.</summary>
     public IReadOnlyList<PastDish> Past { get; init; } = [];
 
@@ -41,9 +51,7 @@ public sealed record RecipeRecord(Guid HouseholdId, Guid RecipeId)
 
     /// <summary>None for a rated recipe, its stars say more. New: the source calls it new and the household never cooked it.</summary>
     public RecipeBadge? Badge(bool isNewInMenu) =>
-        Rating is not null || TimesCooked > 0 ? null
-        : isNewInMenu ? RecipeBadge.New
-        : RecipeBadge.NeverCooked;
+        isNewInMenu && Rating is null && TimesCooked == 0 ? RecipeBadge.New : null;
 
     /// <summary>By recipe id, from what is stored and the plans of the weeks that are over.</summary>
     public static IReadOnlyDictionary<Guid, RecipeRecord> Of(

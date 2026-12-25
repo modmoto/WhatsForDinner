@@ -1,6 +1,6 @@
 @inject Api Api
 
-@* Stars, favorite and the weeks a recipe was planned in. *@
+@* Stars, favorite, block and the weeks a recipe was planned in. *@
 
 <div class="feedback">
     <div class="stars" role="group" aria-label="Bewertung">
@@ -14,11 +14,20 @@
             </button>
         }
     </div>
-    <button type="button" class="toggle favorite" disabled="@_busy"
-            aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
-        <Icon Name="heart" />Favorit
-    </button>
-    <p class="muted">@(Feedback.TimesCooked == 0 ? "Noch nie gekocht" : $"{Feedback.TimesCooked}× gekocht")</p>
+    <div class="toggles">
+        <button type="button" class="toggle favorite" disabled="@_busy"
+                aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
+            <Icon Name="heart" />Favorit
+        </button>
+        <button type="button" class="toggle block" disabled="@_busy"
+                aria-pressed="@(Feedback.IsBlocked ? "true" : "false")" @onclick="BlockAsync">
+            <Icon Name="block" />Nicht mehr vorschlagen
+        </button>
+    </div>
+    @if (Feedback.TimesCooked > 0)
+    {
+        <p class="muted">@(Feedback.TimesCooked)× gekocht</p>
+    }
     @if (Feedback.Past.Count > 0)
     {
         <ul class="list">
@@ -50,6 +59,8 @@
     private Task RateAsync(int? stars) => SaveAsync(() => Api.RateAsync(RecipeId, stars));
 
     private Task FavoriteAsync() => SaveAsync(() => Api.MarkFavoriteAsync(RecipeId, !Feedback.IsFavorite));
+
+    private Task BlockAsync() => SaveAsync(() => Api.BlockAsync(RecipeId, !Feedback.IsBlocked));
 
     private Task SkipAsync(PastDishDto past) => SaveAsync(async () =>
     {

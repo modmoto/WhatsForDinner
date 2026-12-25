@@ -48,6 +48,10 @@ public sealed record Proposals(
         var (household, catalogue) = (request.Household, request.Catalogue);
         var places = (request.Menu?.Entries ?? []).Select(e => e.RecipeId).OfType<Guid>().Distinct()
             .Index().ToDictionary(e => e.Item, e => e.Index);
+        // blocked is the dish, so also its other versions
+        var blocked = request.Recipes
+            .Where(r => request.History.GetValueOrDefault(r.Id, RecipeHistory.None).IsBlocked)
+            .Select(r => Dish.NameOf(r.Content.Name)).ToHashSet();
         List<Candidate> all =
         [
             .. request.Recipes
@@ -57,6 +61,7 @@ public sealed record Proposals(
                 // a dish of the week rated badly after cooking stays where it is
                 .Where(r => request.History.GetValueOrDefault(r.Id, RecipeHistory.None).Rating is null or > 2
                             || request.Kept.Contains(r.Id))
+                .Where(r => !blocked.Contains(Dish.NameOf(r.Content.Name)) || request.Kept.Contains(r.Id))
                 .Where(r => household.DietProfile.Allows(r.Content, catalogue))
                 .OrderBy(r => places.GetValueOrDefault(r.Id, int.MaxValue))
                 .Select(r => new Candidate(r, request, places.ContainsKey(r.Id)))

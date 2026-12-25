@@ -96,7 +96,7 @@ public sealed record RecipeCategoriesDto(IReadOnlyList<CategoryDto> Categories, 
 
 /// <summary>
 /// Picture URLs are signed and expire after a while, as all file URLs of a recipe. Rating: the household's
-/// stars or null. Badge: New, NeverCooked or null, always null with a rating. IngredientsAtHome: of how many of the
+/// stars or null. Badge: New or null, always null with a rating. IngredientsAtHome: of how many of the
 /// IngredientsCounted there is enough in the pantry.
 /// </summary>
 public sealed record RecipeCardDto(
@@ -129,12 +129,15 @@ public sealed record PastDishDto(int Year, int Week, bool IsSkipped);
 
 /// <summary>Rating: 1 to MaxRating, null for none. Past: the latest weeks first.</summary>
 public sealed record RecipeFeedbackDto(
-    int? Rating, int MaxRating, bool IsFavorite, int TimesCooked, IReadOnlyList<PastDishDto> Past);
+    int? Rating, int MaxRating, bool IsFavorite, int TimesCooked, IReadOnlyList<PastDishDto> Past,
+    bool IsBlocked = false);
 
 /// <summary>Stars null: no rating.</summary>
 public sealed record RatingDto(int? Stars);
 
 public sealed record FavoriteDto(bool IsFavorite);
+
+public sealed record BlockedDto(bool IsBlocked);
 
 /// <summary>Hidden: how many more favorites the diet profile does not allow.</summary>
 public sealed record FavoriteRecipesDto(IReadOnlyList<RecipeCardDto> Recipes, int Hidden);

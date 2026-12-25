@@ -43,6 +43,8 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
                 .Concat(plan?.Dishes.Where(d => d.IsChosen).Select(d => d.RecipeId) ?? [])
                 // favorites come back even when no recent menu has them
                 .Concat(feedback.Where(r => r.IsFavorite).Select(r => r.RecipeId).Order())
+                // the names of blocked dishes are needed to leave out their other versions
+                .Concat(feedback.Where(r => r.IsBlocked).Select(r => r.RecipeId).Order())
                 // the household's own are proposed now and then
                 .Concat(own)
                 .Distinct(),
@@ -53,7 +55,7 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
             [.. (await recipes.ListAsync(ids, ct)).OrderBy(r => places[r.Id])])
         {
             History = feedback.ToDictionary(r => r.RecipeId,
-                r => new RecipeHistory { Rating = r.Rating, IsFavorite = r.IsFavorite }),
+                r => new RecipeHistory { Rating = r.Rating, IsFavorite = r.IsFavorite, IsBlocked = r.IsBlocked }),
             AtHome = (await pantry.ExecuteAsync(householdId, ct)).Stocks.Where(s => s.RestBefore(week) > 0)
                 .Select(s => s.Ingredient.Id).ToHashSet(),
         };

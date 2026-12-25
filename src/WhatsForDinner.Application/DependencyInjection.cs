@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<GetRecipeBadges>();
         services.AddScoped<GiveFeedback>();
         services.AddScoped<GetFavoriteRecipes>();
+        services.AddScoped<GetBlockedRecipes>();
         services.AddScoped<ChangeHouseholdSettings>();
         services.AddScoped<ChangeDietProfile>();
         services.AddScoped<RequestWeekMenuSync>();

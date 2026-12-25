@@ -165,6 +165,27 @@ public class WeekPlanFlowTests
     }
 
     [Fact]
+    public async Task A_blocked_dish_stays_this_week_and_leaves_the_next_even_when_chosen()
+    {
+        var id = await EnterAsync();
+        await MenuAsync(This, 6);
+        _clock.Now = _clock.Now.AddDays(3);
+        var dish = (await Get.ExecuteAsync(id, This, Ct))!.Dishes[0].Recipe.Id;
+        await Plan.ExecuteAsync(id, Next, dish, null, Ct);
+
+        await Feedback.MarkFavoriteAsync(id, dish, true, Ct);
+        var record = await Feedback.BlockAsync(id, dish, true, Ct);
+
+        Assert.Equal((true, false), (record!.IsBlocked, record.IsFavorite));
+        Assert.Contains((await Get.ExecuteAsync(id, This, Ct))!.Dishes, d => d.Recipe.Id == dish);
+        var next = await Get.ExecuteAsync(id, Next, Ct);
+        Assert.Equal(3, next!.Dishes.Count);
+        Assert.DoesNotContain(next.Proposals, p => p.Recipe.Id == dish);
+        var blocked = await new GetBlockedRecipes(_records, _recipes).ExecuteAsync(id, Ct);
+        Assert.Equal([dish], blocked.Select(r => r.Id));
+    }
+
+    [Fact]
     public async Task A_favorite_rated_well_is_picked_when_no_recent_menu_has_it()
     {
         var id = await EnterAsync();
@@ -228,7 +249,7 @@ public class WeekPlanFlowTests
             new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock),
             Household, _clock).ExecuteAsync(id, Ct);
 
-        Assert.Equal((RecipeBadge.New, RecipeBadge.NeverCooked), (badge(await RecipeAsync(first)).Badge, badge(await RecipeAsync(second)).Badge));
+        Assert.Equal((RecipeBadge.New, (RecipeBadge?)null), (badge(await RecipeAsync(first)).Badge, badge(await RecipeAsync(second)).Badge));
     }
 
     private async Task<Recipe> RecipeAsync(Guid id) => (await _recipes.FindAsync(id, Ct))!.Recipe!;

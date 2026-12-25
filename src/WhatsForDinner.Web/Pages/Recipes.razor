@@ -35,6 +35,14 @@ else if (Show == "own" && _own is { } own)
     }
     <RecipeList Recipes="own.Sorted(Sort)" Address="@Address" />
 }
+else if (Show == "blocked" && _blocked is { } blocked)
+{
+    @if (blocked.Count == 0)
+    {
+        <EmptyState Icon="block">Nichts gesperrt. Auf der Seite eines Rezepts: „Nicht mehr vorschlagen“.</EmptyState>
+    }
+    <RecipeList Recipes="blocked.Sorted(Sort)" Address="@Address" />
+}
 else if (Show is null)
 {
     <WeekProposals WeekNumber="@WeekNumber" Filter="@Filter" Sort="@Sort" />
@@ -52,7 +60,7 @@ else if (!_failed)
 </RecipePlanner>
 
 @code {
-    /// <summary>"all", "favorites", "own" or null for the proposals of a week.</summary>
+    /// <summary>"all", "favorites", "own", "blocked" or null for the proposals of a week.</summary>
     [Parameter, SupplyParameterFromQuery(Name = "show")] public string? Show { get; set; }
 
     [Parameter, SupplyParameterFromQuery(Name = "week")] public int? WeekNumber { get; set; }
@@ -68,14 +76,15 @@ else if (!_failed)
     private FavoriteRecipesDto? _favorites;
     private bool _failed;
     private IReadOnlyList<RecipeCardDto>? _own;
+    private IReadOnlyList<RecipeCardDto>? _blocked;
 
     private bool ShowsFavorites => Show == "favorites";
 
     protected override Task OnParametersSetAsync()
     {
-        (_favorites, _own) = (Api.LastFavorites, Api.LastOwnRecipes);
+        (_favorites, _own, _blocked) = (Api.LastFavorites, Api.LastOwnRecipes, Api.LastBlocked);
         // the others load for themselves
-        return Show is not ("favorites" or "own") ? Task.CompletedTask : LoadAsync();
+        return Show is not ("favorites" or "own" or "blocked") ? Task.CompletedTask : LoadAsync();
     }
 
     private async Task LoadAsync()
@@ -84,11 +93,17 @@ else if (!_failed)
         try
         {
             if (ShowsFavorites) _favorites = await Api.FavoritesAsync();
+            else if (Show == "blocked") _blocked = await Api.BlockedAsync();
             else _own = await Api.OwnRecipesAsync();
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            _failed = ShowsFavorites ? _favorites is null : _own is null;
+            _failed = Show switch
+            {
+                "favorites" => _favorites is null,
+                "blocked" => _blocked is null,
+                _ => _own is null,
+            };
         }
     }
 

@@ -68,3 +68,17 @@ public sealed class GetRecipe(IRecipeRepository recipes, LoadPantry load, GetHou
         ]);
     }
 }
+
+/// <summary>By name, whatever the diet profile says, so each can be unblocked.</summary>
+public sealed class GetBlockedRecipes(IRecipeRecordRepository records, IRecipeRepository recipes)
+{
+    public async Task<IReadOnlyList<Recipe>> ExecuteAsync(Guid householdId, CancellationToken ct = default)
+    {
+        Guid[] ids = [.. (await records.ListAsync(householdId, ct)).Where(r => r.IsBlocked).Select(r => r.RecipeId)];
+        return
+        [
+            .. (await recipes.ListAsync(ids, ct)).Where(r => r.IsVisibleTo(householdId))
+                .OrderBy(r => r.Content.Name, StringComparer.OrdinalIgnoreCase),
+        ];
+    }
+}

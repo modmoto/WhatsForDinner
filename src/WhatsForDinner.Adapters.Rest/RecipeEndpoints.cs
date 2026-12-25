@@ -19,6 +19,14 @@ internal static class RecipeEndpoints
             return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, mark))], favorites.Hidden);
         });
 
+        recipes.MapGet("/blocked", async (CurrentHousehold current, GetBlockedRecipes get, GetRecipeBadges badges,
+            RecipeFileLinks links, CancellationToken ct) =>
+        {
+            var blocked = await get.ExecuteAsync(current.Id, ct);
+            var mark = await badges.ExecuteAsync(current.Id, ct);
+            return blocked.Select(r => ToCard(r, links, mark)).ToArray();
+        });
+
         recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, string? sort, CurrentHousehold current,
             SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
         {
@@ -56,6 +64,10 @@ internal static class RecipeEndpoints
                 GiveFeedback feedback, CancellationToken ct) =>
             Result(await feedback.MarkFavoriteAsync(current.Id, id, body.IsFavorite, ct)));
 
+        recipes.MapPut("/{id:guid}/blocked", async (Guid id, BlockedDto body, CurrentHousehold current,
+                GiveFeedback feedback, CancellationToken ct) =>
+            Result(await feedback.BlockAsync(current.Id, id, body.IsBlocked, ct)));
+
         // the name in the body: it can hold slashes
         recipes.MapPut("/{id:guid}/at-home", async (Guid id, TickIngredientDto body, CurrentHousehold current,
                 TickRecipeIngredient tick, CancellationToken ct) =>
@@ -77,7 +89,7 @@ internal static class RecipeEndpoints
 
     // enough to correct the last weeks
     private static RecipeFeedbackDto ToDto(RecipeRecord r) => new(r.Rating, RecipeRecord.MaxRating, r.IsFavorite,
-        r.TimesCooked, [.. r.Past.Take(3).Select(p => new PastDishDto(p.Week.Year, p.Week.Week, p.IsSkipped))]);
+        r.TimesCooked, [.. r.Past.Take(3).Select(p => new PastDishDto(p.Week.Year, p.Week.Week, p.IsSkipped))], r.IsBlocked);
 
     private static RecipeDto ToDto(RecipeView view, RecipeRecord record, RecipeFileLinks links)
     {

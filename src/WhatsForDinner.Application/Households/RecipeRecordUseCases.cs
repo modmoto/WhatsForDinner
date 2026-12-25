@@ -2,6 +2,7 @@ using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Domain.Households;
 using WhatsForDinner.Domain.Pantry;
+using WhatsForDinner.Domain.Planning;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Application.Households;
@@ -38,7 +39,7 @@ public sealed class GetRecipeBadges(GetRecipeRecords records, IWeekMenuRepositor
     }
 }
 
-/// <summary>Rating and favorite of a recipe. Null: there is no such recipe for this household.</summary>
+/// <summary>Rating, favorite and block of a recipe. Null: there is no such recipe for this household.</summary>
 public sealed class GiveFeedback(IRecipeRecordRepository records, IRecipeRepository recipes, IWeekPlanRepository plans,
     GetRecipeRecords get, IClock clock)
 {
@@ -58,9 +59,36 @@ public sealed class GiveFeedback(IRecipeRecordRepository records, IRecipeReposit
         Guid householdId, Guid recipeId, bool isFavorite, CancellationToken ct = default)
     {
         if (await FindAsync(householdId, recipeId, ct) is not { } record) return null;
-        var marked = record with { IsFavorite = isFavorite };
+        var marked = record.WithFavorite(isFavorite);
         await records.SaveAsync(marked, ct);
         return marked;
+    }
+
+    /// <summary>This week's dish stays, it may be bought or cooked already; later weeks give it up.</summary>
+    public async Task<RecipeRecord?> BlockAsync(
+        Guid householdId, Guid recipeId, bool isBlocked, CancellationToken ct = default)
+    {
+        if (await FindAsync(householdId, recipeId, ct) is not { } record) return null;
+        var blocked = record.WithBlocked(isBlocked);
+        await records.SaveAsync(blocked, ct);
+        if (isBlocked) await TakeOffPlansAsync(householdId, recipeId, ct);
+        return blocked;
+    }
+
+    private async Task TakeOffPlansAsync(Guid householdId, Guid recipeId, CancellationToken ct)
+    {
+        var name = Dish.NameOf((await recipes.FindAsync(recipeId, ct))!.Recipe.Content.Name);
+        var thisWeek = IsoWeek.Of(clock.Now);
+        foreach (var week in WeekPlan.OpenWeeks(clock.Now))
+        {
+            if (await plans.FindAsync(householdId, week, ct) is not { } plan) continue;
+            var versions = (await recipes.ListAsync([.. plan.Dishes.Select(d => d.RecipeId)], ct))
+                .Where(r => Dish.NameOf(r.Content.Name) == name).Select(r => r.Id).ToList();
+            var changed = week == thisWeek
+                ? versions.Count(plan.Choose) > 0
+                : plan.Drop(versions);
+            if (changed) await plans.SaveAsync(plan, ct);
+        }
     }
 
     private async Task<RecipeRecord?> FindAsync(Guid householdId, Guid recipeId, CancellationToken ct)

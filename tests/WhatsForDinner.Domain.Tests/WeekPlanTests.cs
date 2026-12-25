@@ -101,6 +101,16 @@ public class WeekPlanTests
     }
 
     [Fact]
+    public void A_blocked_dish_is_not_proposed_in_any_version()
+    {
+        InMenu("Moon soup", Of("rice", 100));
+        InMenu("moon soup", history: new() { IsBlocked = true });
+        InMenu("Good");
+
+        Assert.Equal(["Good"], Proposed(Plan()));
+    }
+
+    [Fact]
     public void The_same_name_is_proposed_once_and_the_better_one_wins()
     {
         InMenu("Moon soup", Of("rice", 100));

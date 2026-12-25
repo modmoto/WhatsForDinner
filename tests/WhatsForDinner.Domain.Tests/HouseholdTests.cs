@@ -91,7 +91,7 @@ public class HouseholdTests
     }
 
     [Theory]
-    [InlineData(null, 0, false, RecipeBadge.NeverCooked)]
+    [InlineData(null, 0, false, null)]
     [InlineData(null, 0, true, RecipeBadge.New)]
     [InlineData(null, 1, true, null)]
     [InlineData(3, 1, false, null)]

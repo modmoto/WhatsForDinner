@@ -12,7 +12,7 @@ picks, the app turns the picks into a shopping list.
 - Varied proposals with picture to choose from, sensibly sorted. How many is a setting; default: as many as HelloFresh's
   menu of that week (about 70-110). Weekly only, no other interval.
 - Mix: wishes such as one meat, one fish, one vegetarian dish. Set in general, can be changed for one week.
-- On each card: the stars of a rated recipe, else a badge "new" or "never cooked".
+- On each card: the stars of a rated recipe, else a badge "new".
 - One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
 **Reminders**
@@ -21,6 +21,7 @@ picks, the app turns the picks into a shopping list.
 
 **Recipes**
 - Browse all recipes by category (pasta, pumpkin, Chinese, ...), search, favorites.
+- "Do not propose again" per recipe; blocked dishes are listed in their own tab and can be unblocked.
 - Rating of 1-5 stars, one per recipe and household.
 - Own recipes with photo; they are proposed now and then.
 
@@ -51,7 +52,7 @@ Code and docs use the English term, the UI the German one.
 | Recipes | `Recipe` | Rezept | Name, picture, steps, ingredients per serving count, allergens, categories, source (HelloFresh or household) |
 | Recipes | `Ingredient` | Zutat | Name, aliases, aisle, kind (meat, fish, other animal, plant), staple yes/no, usual pack size, substitute |
 | Households | `Household` | Haushalt | Members, invitations, settings (dishes per week, servings, mix), diet profile |
-| Households | `RecipeRecord` | – | Per household and recipe: rating, favorite, times cooked, last cooked |
+| Households | `RecipeRecord` | – | Per household and recipe: rating, favorite, blocked, times cooked, last cooked |
 | Planning | `WeekPlan` | Woche | Per household and ISO week: proposals, picked dishes with servings, mix of this week |
 | Shopping | `ShoppingList` | Einkaufsliste | Calculated from week and pantry; only ticks are stored |
 | Pantry | `PantryItem` | Vorrat | Per household and ingredient: last count, what was bought since. The rest is calculated |
@@ -73,7 +74,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - The UI says that products from the shop can contain other allergens than HelloFresh's.
 
 **Proposals**
-1. Filter by diet profile; drop recipes without ingredients, steps or picture and dishes rated 1-2. The same name
+1. Filter by diet profile; drop recipes without ingredients, steps or picture, dishes rated 1-2 and blocked dishes, in any version of the same name. The same name
    (without "doppelt", "Große Portion") is proposed once.
 2. Score: in HelloFresh's menu of that week, favorite, rated 4-5, own recipe not proposed in the last four weeks; far
    behind if cooked in the last six weeks. Equally good: more staples at home first, then the menu's order.
@@ -239,6 +240,9 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 88 | The diet profile also hides favorites; rating 1-2 does not hide from browsing | As in decision "browsing hides it"; a rating is about proposals |
 | 89 | A card has at most one badge: "Letztes Mal lecker" (rated 4-5), else, if never cooked, "Neu" or "Noch nie gekocht" | More would crowd the card; "Neu" already says it was never cooked |
 | 90 | "Neu" comes from the tag `new` of the dish in the menu of this or a later week | The stored recipe is often another version of the dish without that tag (17 of 94 dishes in W53 have it in the menu) |
+| 91 | A recipe can be blocked ("Nicht mehr vorschlagen"): never proposed, in no version, but found under "Alle" and plannable by hand. Blocked and favorite exclude each other | Wish of the household; a dish one disliked should not come back with the menu |
+| 92 | Blocking keeps the dish of this week and takes it off the next, also if chosen | This week may be bought or cooked already |
+| 93 | No badge "never cooked" and no such line on the recipe page (replaces that part of 89) | Most recipes were never cooked; no stars says enough |
 
 | 91 | A `PantryItem` stores only what the household said: the last count and what was bought since. What dishes used is calculated each time from the week plans, week by week | Skipping a dish later gives its amount back by itself; no job has to close weeks |
 | 92 | The catalogue holds a rough weight per ml (`gramsPerMl`) for every staple. The pantry compares spoons, ml and g with it; the shopping list still keeps g and ml side by side (65) | Recipes give oil in spoons and g, butter in spoons, packs are in g or ml. A deviation of a few percent does not matter with 20 % on top |
