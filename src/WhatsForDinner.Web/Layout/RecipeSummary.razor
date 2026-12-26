@@ -3,7 +3,7 @@
 @if (Recipe.PictureUrl is not null)
 {
     <img class="picture" src="@PictureSources.Scaled(Recipe.PictureUrl, 640)" srcset="@PictureSources.Set(Recipe.PictureUrl, 1200)"
-         sizes="@Sizes" alt="" loading="lazy" decoding="async"
+         sizes="@Sizes" alt="" loading="@(Lazy ? "lazy" : "eager")" fetchpriority="@(IsBelowFold ? "low" : "auto")" decoding="async"
          style="@(Recipe.Preview is null ? null : $"background: url('{Recipe.Preview}') center / cover")" />
 }
 else
@@ -29,6 +29,12 @@ else
 
 @code {
     [Parameter, EditorRequired] public RecipeCardDto Recipe { get; set; } = null!;
+
+    /// <summary>False: the picture loads even before it is scrolled to.</summary>
+    [Parameter] public bool Lazy { get; set; } = true;
+
+    /// <summary>The picture waits behind those likely seen first.</summary>
+    [Parameter] public bool IsBelowFold { get; set; }
 
     /// <summary>Width the picture needs, as the sizes attribute of an img takes it.</summary>
     [Parameter] public string Sizes { get; set; } = "(min-width: 48rem) 30rem, 100vw";

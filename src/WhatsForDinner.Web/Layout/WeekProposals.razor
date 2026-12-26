@@ -20,7 +20,7 @@
             <EmptyState>Kein Gericht passt zu diesem Filter.</EmptyState>
         }
         <RecipeList Recipes="shown" Address="@Nav.ToBaseRelativePath(Nav.Uri)" OnlyWeek="week" Filter="@Filter" Sort="@Sort"
-                    Ingredients="@Ingredients" />
+                    Ingredients="@Ingredients" AllAtOnce="true" />
     }
 }
 @if (Planner.HasFailed)

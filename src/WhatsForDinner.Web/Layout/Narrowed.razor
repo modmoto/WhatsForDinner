@@ -7,11 +7,12 @@
 {
     <EmptyState>Kein Gericht mit diesen Zutaten.</EmptyState>
 }
-<RecipeList Recipes="shown" Address="@Address" />
+<RecipeList Recipes="shown" Address="@Address" AllAtOnce="AllAtOnce" />
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<RecipeCardDto> Recipes { get; set; } = [];
     [Parameter] public string? Ingredients { get; set; }
     [Parameter] public string? Sort { get; set; }
+    [Parameter] public bool AllAtOnce { get; set; }
     [Parameter, EditorRequired] public string Address { get; set; } = null!;
 }

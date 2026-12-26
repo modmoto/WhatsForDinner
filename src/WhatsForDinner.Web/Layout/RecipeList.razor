@@ -4,7 +4,7 @@
     @foreach (var (index, recipe) in Recipes.Index())
     {
         <li @key="recipe.Id">
-            <a href="@Url(recipe)"><RecipeSummary Recipe="recipe" Sizes="@SizesOf(index)" /></a>
+            <a href="@Url(recipe)"><RecipeSummary Recipe="recipe" Sizes="@SizesOf(index)" Lazy="!AllAtOnce" IsBelowFold="AllAtOnce && index >= 5" /></a>
             <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" />
         </li>
     }
@@ -12,6 +12,9 @@
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<RecipeCardDto> Recipes { get; set; } = [];
+
+    /// <summary>All pictures load at once, not only when scrolled to.</summary>
+    [Parameter] public bool AllAtOnce { get; set; }
 
     /// <summary>Address of the list, for the way back from a recipe.</summary>
     [Parameter, EditorRequired] public string Address { get; set; } = null!;

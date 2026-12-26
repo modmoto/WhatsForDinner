@@ -18,9 +18,10 @@
         </p>
     }
     <RecipeList Recipes="found.Recipes" Address="@Address(Category, Cuisine, Query, Sort, Ingredients)" />
-    @if (found.HasMore)
+    @* js/more.js presses it when the end of the list comes near; not after an error, else it would ask again and again *@
+    @if (found.HasMore && !_failed)
     {
-        <p><button type="button" class="secondary" disabled="@_loading" @onclick="@(() => LoadAsync(more: true))">Mehr anzeigen</button></p>
+        <p><button type="button" class="secondary" data-auto-press disabled="@_loading" @onclick="@(() => LoadAsync(more: true))">Mehr anzeigen</button></p>
     }
 }
 else if (!_failed)
@@ -31,7 +32,7 @@ else if (!_failed)
 @if (_failed)
 {
     <p role="alert">Die Rezepte konnten nicht geladen werden. Prüfe deine Verbindung.</p>
-    <button type="button" @onclick="@(() => LoadAsync(more: false))">Erneut versuchen</button>
+    <button type="button" @onclick="@(() => LoadAsync(more: _found is not null))">Erneut versuchen</button>
 }
 
 @code {
