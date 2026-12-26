@@ -38,6 +38,7 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
         builder.Services.AddApplication().AddBasket().AddStrictJson().AddIngredients()
             .AddRecipeFiles(new FilesOptions { Path = Path.GetTempPath() }).AddMongo(mongo).AddMongoSyncQueue(mongo)
             .AddSingleton(new WebPushOptions())
+            .AddSingleton(new OperatorOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);

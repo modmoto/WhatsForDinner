@@ -184,6 +184,7 @@ docker build -t whats-for-dinner .
 | `NORDVPN_USER`, `NORDVPN_PASSWORD` (secret) | NordVPN's service credentials (Nord Account, "Set up NordVPN manually") | same |
 | `VPN_COUNTRY` | `Germany` | same |
 | `WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY` (secret) | VAPID key pair (see "Reminders") | own pair |
+| `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_CITY`, `OPERATOR_EMAIL`, `OPERATOR_PHONE` (optional) | who runs the app, shown publicly on `/imprint` and `/privacy`; locally `Operator:…` in user secrets | same |
 
 3. Domain (https://whatsfordinner.modmoto.dev, test https://test.whatsfordinner.modmoto.dev) and database backup: repo `modmoto/host-bootstrap`.
 4. Sign-in: client `whats-for-dinner` in the repo `modmoto/IdentityServer`; give admins the role `admin-whats-for-dinner` in the

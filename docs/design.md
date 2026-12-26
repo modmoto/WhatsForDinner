@@ -333,6 +333,9 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 177 | Until a picture is there, a blurred preview shows: on cards a 24 px WebP sent along with the list as a data URL, on the recipe page the 400 px picture | No extra request per card, about 300 bytes each |
 | 178 | A picture that fails to load is asked for up to three more times, and again when the device is online | Mobile connections and deployments break off requests |
 | 179 | "Alle" loads the next 24 recipes when the end comes near. Favorites and the weeks load all pictures at once, those further down with low priority | Asked for by the user: the own picks are there completely, the large list only as far as looked at |
+| 180 | Every page links to `/imprint` and `/privacy` at its end; both open without signing in. No cookie banner: the app stores only what the used functions need | Required by law (§ 5 DDG, Art. 13 GDPR); without tracking there is nothing to ask for |
+| 181 | The operator's address comes from the variable groups, not from the repo | The repo is public and its history permanent |
+| 182 | The profile says that saving allergies is consent to store them | They are health data (Art. 9 GDPR) |
 
 ## Plan
 
@@ -440,6 +443,13 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
+
+Imprint and privacy (180-182):
+
+- The variables `OPERATOR_…` are missing in both variable groups; until then the pages show no address.
+- The privacy text was written from the code, not by a generator or a lawyer. Change it with every new service or stored value.
+- Whoever saved allergies before did so without the note on consent.
+- There is no way to delete account and household in the app; it is done by hand on request.
 
 Picture sizes:
 

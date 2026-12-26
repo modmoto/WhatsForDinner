@@ -17,6 +17,17 @@ stages:
     displayName: Deploy ${{ parameters.name }}
     condition: ${{ parameters.condition }}
     variables:
+      # empty until the group sets them; otherwise the text "$(…)" would reach the app
+      - name: OPERATOR_NAME
+        value: ''
+      - name: OPERATOR_STREET
+        value: ''
+      - name: OPERATOR_CITY
+        value: ''
+      - name: OPERATOR_PHONE
+        value: ''
+      - name: OPERATOR_EMAIL
+        value: ''
       - ${{ each group in parameters.groups }}:
         - group: ${{ group }}
       - name: TARGET_FOLDER
@@ -60,6 +71,11 @@ stages:
                       export NORDVPN_PASSWORD='$(NORDVPN_PASSWORD)'
                       export WEBPUSH_PUBLIC_KEY='$(WEBPUSH_PUBLIC_KEY)'
                       export WEBPUSH_PRIVATE_KEY='$(WEBPUSH_PRIVATE_KEY)'
+                      export OPERATOR_NAME='$(OPERATOR_NAME)'
+                      export OPERATOR_STREET='$(OPERATOR_STREET)'
+                      export OPERATOR_CITY='$(OPERATOR_CITY)'
+                      export OPERATOR_PHONE='$(OPERATOR_PHONE)'
+                      export OPERATOR_EMAIL='$(OPERATOR_EMAIL)'
                       docker-compose pull
                       docker-compose run --rm -T whats-for-dinner-vpn update -enduser -providers nordvpn \
                         || echo "VPN server list not updated"

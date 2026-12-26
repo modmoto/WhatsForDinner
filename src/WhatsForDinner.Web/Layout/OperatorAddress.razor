@@ -1,0 +1,43 @@
+@inject Api Api
+
+@* Who runs the app and how to reach them. *@
+
+@if (_operator is { } op)
+{
+    <address class="operator">
+        @op.Name<br />
+        @op.Street<br />
+        @op.City
+    </address>
+    <p>
+        @if (op.Phone != "")
+        {
+            <text>Telefon: <a href="tel:@op.Phone">@op.Phone</a><br /></text>
+        }
+        E-Mail: <a href="mailto:@op.Email">@op.Email</a>
+    </p>
+}
+else if (_loaded)
+{
+    <p class="error" role="alert">Die Anschrift konnte nicht geladen werden.</p>
+    <button type="button" class="secondary" @onclick="LoadAsync">Erneut versuchen</button>
+}
+else
+{
+    <p class="muted">Lädt …</p>
+}
+
+@code {
+    private OperatorDto? _operator;
+    private bool _loaded;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loaded = false;
+        try { _operator = await Api.OperatorAsync(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _operator = null; }
+        finally { _loaded = true; }
+    }
+}

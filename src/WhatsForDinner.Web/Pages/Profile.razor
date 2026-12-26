@@ -138,6 +138,10 @@ else
                 </li>
             }
         </ul>
+        <p class="hint">
+            Allergien sind Gesundheitsdaten. Mit „Ernährung speichern“ willigst du ein, dass die App sie speichert und damit
+            Gerichte filtert. Entferne sie, um das zu widerrufen. Mehr dazu: <a href="privacy">Datenschutz</a>.
+        </p>
         @Feedback(Form.Diet)
         <button type="button" class="wide-button" disabled="@_busy" @onclick="SaveDietAsync">Ernährung speichern</button>
     </section>

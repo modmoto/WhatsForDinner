@@ -4,13 +4,13 @@
 @inject AuthenticationStateProvider AuthState
 @inject NavigationManager Nav
 
-@* Everything except sign-in and the admin page is for premium users (and admins) only. *@
+@* Everything except sign-in, the admin page and the legal pages is for premium users (and admins) only. *@
 
-@if (!_loaded)
+@if (!_loaded && !IsLegalPage)
 {
     <p class="muted">Lädt …</p>
 }
-else if (IsOpenPage || _mayUse)
+else if (IsLegalPage || IsOpenPage || _mayUse)
 {
     @ChildContent
 }
@@ -43,6 +43,8 @@ else
 
     private bool IsOpenPage => Nav.ToBaseRelativePath(Nav.Uri) is var path
         && (path.StartsWith("authentication/") || path.StartsWith("admin"));
+
+    private bool IsLegalPage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0] is "imprint" or "privacy";
 
     protected override async Task OnInitializedAsync()
     {

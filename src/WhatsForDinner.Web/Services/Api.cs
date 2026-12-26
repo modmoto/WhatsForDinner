@@ -12,6 +12,8 @@ public sealed record Saved<T>(T? Value, string? Error);
 
 public sealed class Api(HttpClient http)
 {
+    public Task<OperatorDto?> OperatorAsync() => http.GetFromJsonAsync<OperatorDto>("api/operator");
+
     public Task<HouseholdSettingsDto> HouseholdSettingsAsync() =>
         http.GetFromJsonAsync<HouseholdSettingsDto>("api/household")!;
 

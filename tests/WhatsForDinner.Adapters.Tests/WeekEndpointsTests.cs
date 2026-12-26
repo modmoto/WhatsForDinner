@@ -54,6 +54,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         var mongo = new MongoOptions { ConnectionString = "mongodb://127.0.0.1:1" }; // never asked
         builder.Services.AddApplication().AddBasket().AddBooklet().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
             .AddSingleton(new WebPushOptions())
+            .AddSingleton(new OperatorOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddSingleton<IWeekPlanRepository, Plans>()
             .AddSingleton<IWeekMenuRepository, OneMenu>()

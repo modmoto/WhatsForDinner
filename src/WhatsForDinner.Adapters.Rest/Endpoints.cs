@@ -27,6 +27,9 @@ internal static class Endpoints
         api.MapGet("/auth-config", (AuthOptions auth) => new AuthConfigDto(auth.Authority, auth.ClientId,
             ["openid", "profile", "email", "roles", auth.Audience, "offline_access"])); // a refresh token
 
+        api.MapGet("/operator", (OperatorOptions options) =>
+            options.ToDto() is { } known ? Results.Ok(known) : Results.NotFound());
+
         var premium = api.MapGroup("").RequireAuthorization(Auth.Premium)
             .AddEndpointFilter(CurrentHousehold.EnterAsync);
 

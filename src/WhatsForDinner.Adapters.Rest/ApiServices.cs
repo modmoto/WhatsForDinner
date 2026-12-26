@@ -19,6 +19,8 @@ public static class ApiServices
         // the API only tells the app the public key, the sync process sends
         builder.Services.AddSingleton(
             builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions());
+        builder.Services.AddSingleton(
+            builder.Configuration.GetSection("Operator").Get<OperatorOptions>() ?? new OperatorOptions());
         builder.Services
             .AddApplication(builder.Configuration.GetSection("Archive").Get<ArchiveOptions>())
             .AddBasket()

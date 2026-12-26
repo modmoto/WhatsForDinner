@@ -4,6 +4,9 @@ public sealed record ErrorDto(string Code);
 
 public sealed record AuthConfigDto(string Authority, string ClientId, IReadOnlyList<string> Scopes);
 
+/// <summary>Who runs the app; Phone may be empty.</summary>
+public sealed record OperatorDto(string Name, string Street, string City, string Phone, string Email);
+
 /// <summary>
 /// ProposalCount null: as many as the menu of the week has. Mix: wishes of every week without its own, each Meat,
 /// Fish or Vegetarian.

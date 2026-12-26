@@ -17,6 +17,12 @@ services:
       - Archive__KeepFreeGigabytes=${ARCHIVE_KEEP_FREE_GB:-5}
       # lets the app subscribe devices to reminders; unset = no reminders
       - WebPush__PublicKey=${WEBPUSH_PUBLIC_KEY:-}
+      # who runs the app, shown on imprint and privacy page
+      - Operator__Name=${OPERATOR_NAME:-}
+      - Operator__Street=${OPERATOR_STREET:-}
+      - Operator__City=${OPERATOR_CITY:-}
+      - Operator__Phone=${OPERATOR_PHONE:-}
+      - Operator__Email=${OPERATOR_EMAIL:-}
     volumes:
       - files-whats-for-dinner:${FILES_PATH:-/data/files}
     depends_on:
