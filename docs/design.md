@@ -336,6 +336,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 180 | Every page links to `/imprint` and `/privacy` at its end; both open without signing in. No cookie banner: the app stores only what the used functions need | Required by law (§ 5 DDG, Art. 13 GDPR); without tracking there is nothing to ask for |
 | 181 | The operator's address comes from the variable groups, not from the repo | The repo is public and its history permanent |
 | 182 | The profile says that saving allergies is consent to store them | They are health data (Art. 9 GDPR) |
+| 183 | Staying signed in: Without "Stay signed in" at the identity provider the id token carries `session_only`; the app then keeps the sign-in in `sessionStorage`, so it ends with the tab | Decided by the user (checkbox) |
 
 ## Plan
 
@@ -446,7 +447,6 @@ Can move to any place after M3, the UI holds no logic.
 
 Imprint and privacy (180-182):
 
-- The variables `OPERATOR_…` are missing in both variable groups; until then the pages show no address.
 - The privacy text was written from the code, not by a generator or a lawyer. Change it with every new service or stored value.
 - Whoever saved allergies before did so without the note on consent.
 - There is no way to delete account and household in the app; it is done by hand on request.

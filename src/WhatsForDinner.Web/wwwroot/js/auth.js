@@ -4,11 +4,23 @@
     const prefix = 'whatsfordinner.oidc.';
     const patience = 8000;
 
-    // the user with the refresh token survives closing the app
+    // the provider says so when "Stay signed in" was not ticked
+    const sessionOnly = value => {
+        try { return JSON.parse(value).profile?.session_only === 'true'; } catch { return false; }
+    };
+
+    // the user with the refresh token survives closing the app, unless the sign-in is for this session only
     const store = {
-        get: async key => localStorage.getItem(prefix + key),
-        set: async (key, value) => localStorage.setItem(prefix + key, value),
-        remove: async key => localStorage.removeItem(prefix + key)
+        get: async key => sessionStorage.getItem(prefix + key) ?? localStorage.getItem(prefix + key),
+        set: async (key, value) => {
+            const [keep, drop] = sessionOnly(value) ? [sessionStorage, localStorage] : [localStorage, sessionStorage];
+            drop.removeItem(prefix + key);
+            keep.setItem(prefix + key, value);
+        },
+        remove: async key => {
+            sessionStorage.removeItem(prefix + key);
+            localStorage.removeItem(prefix + key);
+        }
     };
 
     const keepSignedIn = manager => {
@@ -43,7 +55,7 @@
         revokeAccessTokenOnSignout: true // takes the refresh token along
     }));
 
-    window.app.signInKept = () => Object.keys(localStorage)
+    window.app.signInKept = () => [sessionStorage, localStorage].some(storage => Object.keys(storage)
         .filter(key => key.startsWith(prefix + 'user:'))
-        .some(key => localStorage.getItem(key).includes('"refresh_token"'));
+        .some(key => storage.getItem(key).includes('"refresh_token"')));
 })();
