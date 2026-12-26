@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Households;
+using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Common;
@@ -11,11 +12,11 @@ internal static class OwnRecipeEndpoints
     public static void MapOwnRecipes(this RouteGroupBuilder own)
     {
         own.MapGet("", async (CurrentHousehold current, OwnRecipes recipes, GetRecipeBadges badges,
-            RecipeFileLinks links, CancellationToken ct) =>
+            RecipeFileLinks links, IRecipePictures pictures, CancellationToken ct) =>
         {
             var all = await recipes.ListAsync(current.Id, ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
-            return all.Select(r => RecipeEndpoints.ToCard(r, links, mark)).ToArray();
+            return all.Select(r => RecipeEndpoints.ToCard(r, links, pictures, mark)).ToArray();
         });
 
         own.MapGet("/{id:guid}", async (Guid id, CurrentHousehold current, OwnRecipes recipes, RecipeFileLinks links,

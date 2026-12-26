@@ -3,7 +3,8 @@
 @if (Recipe.PictureUrl is not null)
 {
     <img class="picture" src="@PictureSources.Scaled(Recipe.PictureUrl, 640)" srcset="@PictureSources.Set(Recipe.PictureUrl, 1200)"
-         sizes="@Sizes" alt="" loading="lazy" decoding="async" />
+         sizes="@Sizes" alt="" loading="lazy" decoding="async"
+         style="@(Recipe.Preview is null ? null : $"background: url('{Recipe.Preview}') center / cover")" />
 }
 else
 {

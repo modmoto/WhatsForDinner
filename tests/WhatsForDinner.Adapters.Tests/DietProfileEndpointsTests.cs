@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
 using WhatsForDinner.Adapters.Rest;
@@ -34,7 +35,8 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
         var mongo = new MongoOptions { ConnectionString = "mongodb://127.0.0.1:1" }; // never asked
-        builder.Services.AddApplication().AddBasket().AddStrictJson().AddIngredients().AddMongo(mongo).AddMongoSyncQueue(mongo)
+        builder.Services.AddApplication().AddBasket().AddStrictJson().AddIngredients()
+            .AddRecipeFiles(new FilesOptions { Path = Path.GetTempPath() }).AddMongo(mongo).AddMongoSyncQueue(mongo)
             .AddSingleton(new WebPushOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddAppAuth(new AuthOptions(), development: true)

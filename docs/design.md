@@ -330,7 +330,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 174 | The ingredient filter stands in the filter menu and in the address, so it holds for every list. It knows single ingredients and groups of the catalogue (`groups`, such as "Hackfleisch"); several chosen ones must all be in the dish | A text search for "Hack" misses "Hähnchenhack" or finds chopped tomatoes |
 | 175 | The ingredients looked for last (8) are stored on the device | No settings to share; each one looks for their own |
 | 176 | The app scales pictures to 400, 640 and 960 px (WebP, quality 85) when first asked and keeps them beside the original; the browser chooses by size and screen. The recipe page shows the original | Much less to download without visible loss; nothing to migrate or sync |
-| 177 | The recipe page shows the 400 px picture behind the original as a preview; the lists have none | A preview in a list would be one more request per card, loaded at once |
+| 177 | Until a picture is there, a blurred preview shows: on cards a 24 px WebP sent along with the list as a data URL, on the recipe page the 400 px picture | No extra request per card, about 300 bytes each |
 | 178 | A picture that fails to load is asked for up to three more times, and again when the device is online | Mobile connections and deployments break off requests |
 
 ## Plan

@@ -1,5 +1,6 @@
 using WhatsForDinner.Application.Households;
 using WhatsForDinner.Application.Pantry;
+using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Households;
@@ -12,29 +13,30 @@ internal static class RecipeEndpoints
     public static void MapRecipes(this RouteGroupBuilder recipes)
     {
         recipes.MapGet("/favorites", async (CurrentHousehold current, GetFavoriteRecipes get, GetRecipeBadges badges,
-            RecipeFileLinks links, CancellationToken ct) =>
+            RecipeFileLinks links, IRecipePictures pictures, CancellationToken ct) =>
         {
             var favorites = await get.ExecuteAsync(current.Id, ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
-            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, mark))], favorites.Hidden);
+            return new FavoriteRecipesDto([.. favorites.Recipes.Select(r => ToCard(r, links, pictures, mark))], favorites.Hidden);
         });
 
         recipes.MapGet("/blocked", async (CurrentHousehold current, GetBlockedRecipes get, GetRecipeBadges badges,
-            RecipeFileLinks links, CancellationToken ct) =>
+            RecipeFileLinks links, IRecipePictures pictures, CancellationToken ct) =>
         {
             var blocked = await get.ExecuteAsync(current.Id, ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
-            return blocked.Select(r => ToCard(r, links, mark)).ToArray();
+            return blocked.Select(r => ToCard(r, links, pictures, mark)).ToArray();
         });
 
         recipes.MapGet("", async (string? category, string? cuisine, string? q, int? page, string? sort,
             string? ingredients, CurrentHousehold current,
-            SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links, CancellationToken ct) =>
+            SearchRecipes search, GetRecipeBadges badges, RecipeFileLinks links,
+            IRecipePictures pictures, CancellationToken ct) =>
         {
             var found = await search.ExecuteAsync(current.Id, new RecipeSearch(category, cuisine, q, ingredients), page ?? 1, RecipeOrders.Parse(sort),
                 ct);
             var mark = await badges.ExecuteAsync(current.Id, ct);
-            return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, mark))], found.Total,
+            return new FoundRecipesDto([.. found.Recipes.Select(r => ToCard(r, links, pictures, mark))], found.Total,
                 found.Hidden, found.HasMore);
         });
 
@@ -77,12 +79,16 @@ internal static class RecipeEndpoints
                 : Results.NotFound());
     }
 
-    public static RecipeCardDto ToCard(Recipe recipe, RecipeFileLinks links, Func<Recipe, CardMark> mark)
+    public static RecipeCardDto ToCard(
+        Recipe recipe, RecipeFileLinks links, IRecipePictures pictures, Func<Recipe, CardMark> mark)
     {
         var (c, m) = (recipe.Content, mark(recipe));
         return new RecipeCardDto(recipe.Id, c.Name, c.Headline, Url(links, recipe.Id, c.Picture), Minutes(c),
             c.CaloriesPerServing, m.Badge?.ToString(), m.Rating,
-            m.AtHome.AtHome, m.AtHome.Total, m.FilterKeys);
+            m.AtHome.AtHome, m.AtHome.Total, m.FilterKeys,
+            c.Picture is { } picture && pictures.Preview(recipe.Id, picture) is { } preview
+                ? $"data:image/webp;base64,{Convert.ToBase64String(preview)}"
+                : null);
     }
 
     private static IResult Result(RecipeRecord? record) =>

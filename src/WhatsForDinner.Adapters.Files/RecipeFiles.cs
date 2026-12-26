@@ -14,6 +14,8 @@ public sealed class FilesOptions
 internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles, IRecipePictures, ILinkKey
 {
     private const int Quality = 85;
+    private const int PreviewWidth = 24;
+    private const int PreviewQuality = 50;
 
     // decoded pictures are large, a list asks for many at once
     private readonly SemaphoreSlim _scaling = new(2);
@@ -75,14 +77,13 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles, IRecipeP
         Guid recipeId, string name, int width, CancellationToken ct = default)
     {
         if (PathOf(recipeId, name) is not { } path || !File.Exists(path)) return null;
-        // starts with a dot: not reachable by its own name
-        var scaled = Path.Combine(Path.GetDirectoryName(path)!, $".w{width}.{name}.webp");
+        var scaled = ScaledPathOf(path, width);
         if (!IsCurrent(scaled, path))
         {
             await _scaling.WaitAsync(ct);
             try
             {
-                if (!IsCurrent(scaled, path) && Scale(path, width) is { } smaller)
+                if (!IsCurrent(scaled, path) && Scale(path, width, Quality) is { } smaller)
                 {
                     using (smaller)
                         await SaveAsync(scaled, smaller.AsStream(), ct);
@@ -98,6 +99,25 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles, IRecipeP
             ? new PictureFile(File.OpenRead(scaled), true)
             : new PictureFile(File.OpenRead(path), false);
     }
+
+    public byte[]? Preview(Guid recipeId, string name)
+    {
+        if (PathOf(recipeId, name) is not { } path || !File.Exists(path)) return null;
+        var preview = ScaledPathOf(path, PreviewWidth);
+        if (IsCurrent(preview, path)) return File.ReadAllBytes(preview);
+
+        using var smaller = Scale(path, PreviewWidth, PreviewQuality);
+        if (smaller is null) return null;
+        var bytes = smaller.ToArray();
+        var unfinished = Path.Combine(Path.GetDirectoryName(path)!, $".{Guid.NewGuid():N}.tmp");
+        File.WriteAllBytes(unfinished, bytes);
+        File.Move(unfinished, preview, overwrite: true);
+        return bytes;
+    }
+
+    // starts with a dot: not reachable by its own name
+    private static string ScaledPathOf(string path, int width) =>
+        Path.Combine(Path.GetDirectoryName(path)!, $".w{width}.{Path.GetFileName(path)}.webp");
 
     public byte[] Read()
     {
@@ -117,15 +137,17 @@ internal sealed class RecipeFiles(FilesOptions options) : IRecipeFiles, IRecipeP
         File.Exists(scaled) && File.GetLastWriteTimeUtc(scaled) >= File.GetLastWriteTimeUtc(original);
 
     /// <summary>Null: keep the original, because it is not wider, is turned by its metadata or cannot be read.</summary>
-    private static SKData? Scale(string path, int width)
+    private static SKData? Scale(string path, int width, int quality)
     {
         using var codec = SKCodec.Create(path);
         if (codec is null || codec.EncodedOrigin != SKEncodedOrigin.TopLeft || codec.Info.Width <= width) return null;
-        using var original = SKBitmap.Decode(codec);
+        // a preview needs no full decode, jpg can be read at an eighth of its size
+        var decoded = width == PreviewWidth ? codec.GetScaledDimensions((float)width / codec.Info.Width) : codec.Info.Size;
+        using var original = SKBitmap.Decode(codec, codec.Info.WithSize(decoded.Width, decoded.Height));
         if (original is null) return null;
         var size = new SKImageInfo(width, (int)Math.Round(original.Height * (double)width / original.Width));
         using var smaller = original.Resize(size, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
-        return smaller?.Encode(SKEncodedImageFormat.Webp, Quality);
+        return smaller?.Encode(SKEncodedImageFormat.Webp, quality);
     }
 
     public Task DeleteAllAsync(Guid recipeId, CancellationToken ct = default)

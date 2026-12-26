@@ -83,6 +83,20 @@ public sealed class RecipeFileEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_preview_is_a_tiny_picture()
+    {
+        using var bitmap = new SKBitmap(1200, 800);
+        using var jpg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 90);
+        await _app.Services.GetRequiredService<IRecipeFiles>().SaveAsync(_recipe, "picture.jpg", jpg.AsStream(), Ct);
+        var pictures = _app.Services.GetRequiredService<IRecipePictures>();
+
+        using var preview = SKBitmap.Decode(pictures.Preview(_recipe, "picture.jpg"));
+
+        Assert.Equal((24, 16), (preview.Width, preview.Height));
+        Assert.Null(pictures.Preview(_recipe, "missing.jpg"));
+    }
+
+    [Fact]
     public async Task A_missing_file_is_not_found() =>
         Assert.Equal(HttpStatusCode.NotFound,
             (await _http.GetAsync(_links.UrlFor(_recipe, "picture.jpg"), Ct)).StatusCode);
