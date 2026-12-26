@@ -1,4 +1,4 @@
-# WhatsForDinner
+# Whats For Dinner
 
 Purpose: Helps a household decide what to cook for dinner.
 

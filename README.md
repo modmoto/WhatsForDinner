@@ -1,4 +1,4 @@
-# WhatsForDinner
+# Whats For Dinner
 
 Helps a household decide what to cook for dinner.
 

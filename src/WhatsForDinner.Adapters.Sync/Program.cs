@@ -40,7 +40,7 @@ using (var scope = app.Services.CreateScope())
 app.MapHangfireDashboard("/hangfire");
 
 app.MapGet("/", () => Results.Text("""
-    WhatsForDinner Sync
+    Whats For Dinner Sync
     POST /sync       – sync now
     GET  /hangfire   – jobs
     """));

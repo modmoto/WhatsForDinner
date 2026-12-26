@@ -1,4 +1,4 @@
-# WhatsForDinner – Design
+# Whats For Dinner – Design
 
 ## Purpose
 
@@ -225,7 +225,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 72 | Dropped by 140: A merged amount that grew sends only the difference as a new line marked "zusätzlich"; a smaller amount or a removed item sends nothing | The note is only appended to; its lines then add up to what is needed |
 | 73 | Dropped by 140: Lines count as sent with the tap; "send all again" asks first | The app cannot know whether the shortcut ran |
 | 74 | Dropped by 140: Sending to the note makes all dishes of the week chosen, like the first "bought" | What stands in the note gets bought |
-| 75 | Dropped by 140: The shortcut is called `WhatsForDinner Einkauf`, set up by hand on each iPhone with a guide in the app | A ready-made iCloud link needs a tested shortcut first |
+| 75 | Dropped by 140: The shortcut is called `Whats For Dinner Einkauf`, set up by hand on each iPhone with a guide in the app | A ready-made iCloud link needs a tested shortcut first |
 | 76 | The list goes to REWE as a form the browser posts itself, in a new tab; the API delivers its content with the list | Basket and account belong to the user's browser; no script and no request in between that could lose the tap |
 | 77 | Staples are not sent to REWE, the UI says so | They are probably at home; REWE leaves some of them out anyway |
 | 78 | `Adapters.Rewe` words the names for REWE: a table for names it gets wrong, "Vegan" uninflected, no hyphens. The catalogue stays free of it | It is REWE's quirk; other shops will have others. Rather no product than a wrong one |
@@ -291,7 +291,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 134 | The sync container is a service of `docker-compose.yml` on the server and stores files through the upload API (`UPLOAD_URL`). `deploy/home` is removed; replaces the sync at home of 131 and 132 | One compose file, released with the app |
 | 135 | The sync on the server goes out through a NordVPN container (Gluetun, OpenVPN), always with an exit in Germany, whose network it shares | HelloFresh refuses the server's address |
 | 136 | The wishes of a week open from a button beside the week switch, which shows only their number | A row of their own took too much room on a phone |
-| 138 | Dropped by 140: The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "WhatsForDinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
+| 138 | Dropped by 140: The note gets one checklist item per line: the shortcut splits the text and uses "Append Checklist Item". The only heading, "Whats For Dinner", is typed once into the note by the household | The list is ticked off in Notes; a heading sent by the app would repeat with every send |
 | 139 | Dishes are chosen in the recipes ("Woche" tab for one week; "Diese Woche"/"Nächste Woche" on all other cards and the recipe page). The swap page and "Tauschen"/"Auslassen" are gone (replaces 60); "Entfernen" leaves a free place and can be undone | One way to fill a week instead of two odd ones |
 | 140 | The "Woche" tab shows the week's proposals instead of the plain menu (replaces 44), in an order that choosing does not change | The setting for the number of proposals and the wishes apply there; cards must not jump under the finger |
 | 146 | Servings are set in the profile only, the week has no choice per dish. Open weeks follow it, past weeks keep theirs | Requested by the user |
@@ -459,7 +459,7 @@ Spice mixes (170-173):
 
 Maybe later (only if the user asks):
 
-- Send the shopping list into the shared Apple note as a checklist, under one heading "WhatsForDinner", in the order of
+- Send the shopping list into the shared Apple note as a checklist, under one heading "Whats For Dinner", in the order of
   the page. The first try with a shortcut set up by hand was too clumsy (decision 140). Findings: "Apple Notes" below.
 
 Test of the REWE button (task 4.3, needs the user; so far tested as a guest on a desktop, in the same tab):
