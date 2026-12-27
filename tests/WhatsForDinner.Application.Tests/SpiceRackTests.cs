@@ -43,6 +43,10 @@ public class SpiceRackTests
             {
                 Kind = IngredientKind.Plant, Aisle = Aisle.Spices, Mix = [new MixPart("Salt", "salt")],
             },
+            new Ingredient("hello-unused", "Gewürzmischung „Hello Unused“")
+            {
+                Kind = IngredientKind.Plant, Aisle = Aisle.Spices, Mix = [new MixPart("Salt", "salt")],
+            },
         ]));
     }
 

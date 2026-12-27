@@ -15,7 +15,7 @@ public sealed record SpiceMix(string Id, string Name, int Uses, bool IsSubstitut
 public sealed record Spice(
     Ingredient Ingredient, int Uses, PantryState? State, Amount? Rest, bool IsUsedUp, bool? IsWantedBasic);
 
-/// <summary>The most used first.</summary>
+/// <summary>The most used first. Mixes that no recipe takes are left out.</summary>
 public sealed record SpiceRack(IReadOnlyList<SpiceMix> Mixes, IReadOnlyList<Spice> Spices);
 
 public sealed class GetSpiceRack(
@@ -61,7 +61,7 @@ public sealed class GetSpiceRack(
         var byName = StringComparer.InvariantCultureIgnoreCase;
         bool IsMix(Ingredient i) => i.Mix.Count > 0 || i.SubstituteId is not null;
         return new SpiceRack(
-            [.. spices.Where(IsMix).Select(Mix).OrderByDescending(m => m.Uses).ThenBy(m => m.Name, byName)],
+            [.. spices.Where(IsMix).Select(Mix).Where(m => m.Uses > 0).OrderByDescending(m => m.Uses).ThenBy(m => m.Name, byName)],
             [.. spices.Where(i => !IsMix(i)).Select(Single).OrderByDescending(s => s.Uses).ThenBy(s => s.Ingredient.Name, byName)]);
     }
 }
