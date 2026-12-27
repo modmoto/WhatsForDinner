@@ -321,7 +321,7 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
 .note { font-size: .875rem; }
 .note p { margin-bottom: .375rem; }
 .ingredient { flex-wrap: nowrap !important; }
-.ingredient span:first-child { flex: 1; hyphens: auto; }
+.ingredient .name { flex: 1; min-width: 0; hyphens: auto; }
 .ingredient .amount { font-weight: 600; }
 .ingredient .amount.muted { font-weight: 400; }
 .method { margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -349,12 +349,6 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
 .added { margin-top: 1rem; }
 .added > strong { display: block; margin-bottom: .5rem; }
 .content > input[type=search] { margin-bottom: 1rem; }
-.pantry li { padding: .25rem 0; }
-.pantry .toggle { align-self: flex-start; }
-.pantry-row-actions { display: flex; flex: none; gap: .25rem; }
-.pantry-row-actions button { padding: 0 .625rem; font-size: .875rem; }
-.pantry-actions { margin: .3rem 0 .25rem; }
-.pantry-actions button { flex: 1; min-width: 0; padding: 0 .4rem; font-size: .9375rem; }
 
 /* Bars at the bottom: new version ready (js/update.js), unexpected error */
 #update-ui, #blazor-error-ui { display: none; position: fixed; left: 0; right: 0; bottom: 0; padding: .625rem var(--pad) max(.625rem, env(safe-area-inset-bottom)); }
@@ -382,7 +376,7 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
     .content:has(> .wide) > :is(details, .panel) { max-width: 37rem; }
     .cards a .picture { transition: filter .2s; }
     .cards a:hover .picture { filter: brightness(1.06); }
-    button:not(.toggle, .mix-name):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
+    button:not(.toggle, .mix-name, .tile-open, .tile-sign, .have-toggle):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
     button.mix-name:hover { color: var(--radish); }
     button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .sign-in:hover:not(:disabled):not(.toggle), .account .menu :is(a, button):hover:not(:disabled):not(.toggle) { background: var(--track); }
     button.avatar:hover:not(:disabled):not(.toggle) { background: var(--radish-soft); }
@@ -425,3 +419,36 @@ button.mix-name[aria-expanded=true]::after { margin-top: .2rem; transform: rotat
 .ingredient .have.all { color: var(--leaf); }
 .mix { width: 100%; padding-left: .75rem; border-left: 3px solid var(--line); }
 .mix > p { margin: .25rem 0; font-size: .875rem; }
+
+/* pantry: a grid of ingredients with a sign for what is there */
+.ingredient-picture { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; object-fit: contain; font-size: 2rem; line-height: 1; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.tile { position: relative; display: flex; }
+button.tile-open { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-start; gap: .25rem; min-width: 0; padding: .75rem .375rem .5rem; border-radius: var(--r-m); background: var(--card); color: var(--ink); box-shadow: var(--shadow); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.tile-open strong { font-size: .8125rem; font-weight: 600; }
+.tile-open span:not(.ingredient-picture) { color: var(--muted); font-size: .75rem; font-weight: 400; }
+.tile.is-empty button.tile-open { background: var(--track); box-shadow: none; }
+.tile.is-empty .ingredient-picture { filter: grayscale(1); opacity: .45; }
+.tile-sign { position: absolute; top: .25rem; right: .25rem; display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--leaf); color: #fff; }
+.tile-sign .icon { width: 1rem; height: 1rem; stroke-width: 3; }
+button.tile-sign { min-height: 0; padding: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px #b9b4bd; }
+.tile.is-low button.tile-sign { background: var(--amber-soft); color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); }
+
+/* ingredients of a recipe: the picture is the tick */
+.have-toggle { position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; }
+.have-toggle .ingredient-picture { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; }
+button.have-toggle { min-height: 0; padding: 0; border-radius: var(--r-s); background: none; color: var(--ink); }
+.have-toggle .tile-sign { top: auto; right: 0; bottom: 0; width: 1.375rem; height: 1.375rem; background: var(--card); color: var(--muted); box-shadow: inset 0 0 0 1.5px #b9b4bd; }
+.have-toggle .tile-sign .icon { width: .8125rem; height: .8125rem; }
+.have-toggle[aria-pressed=true] .tile-sign { background: var(--leaf); color: #fff; box-shadow: none; }
+
+/* how much is at home */
+.stock-sheet header { display: flex; align-items: center; gap: .75rem; }
+.stock-sheet header h2 { flex: 1; margin: 0; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0; }
+.stepper button { width: 3.5rem; min-height: 3.5rem; padding: 0; }
+.stepper output { font: 800 1.5rem var(--display); }
+.levels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; margin-bottom: .5rem; }
+.levels button { flex-direction: column; justify-content: center; gap: .25rem; min-width: 0; padding: .625rem .25rem; font-size: .8125rem; line-height: 1.2; }
+.levels .icon { width: 2rem; height: 2rem; stroke-width: 1.6; }
+.levels small { color: var(--muted); font-weight: 400; }

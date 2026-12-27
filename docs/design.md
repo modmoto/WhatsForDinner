@@ -340,6 +340,10 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 184 | The top bar stays at the top and is opaque; name, admin link and sign-out are in a user menu there | iOS blurs the top of the installed app without such a bar; less crowded on small screens |
 | 185 | The recipe page has a download button for the PDF of this recipe beside the favorite; it replaces the link below the steps | One place for it |
 | 186 | Ingredient pictures are stored once for all recipes (folder of its own) | The same ingredient is in many recipes |
+| 187 | "Zu Hause" and "Grundvorrat" look and work the same: tiles with the ingredient's picture, grouped by aisle. A round sign shows that it is there; one tap adds a full pack or says "Reicht noch" | Seen at a glance, no typing |
+| 188 | A tap on a tile opens a sheet: less or more (a piece, else a quarter pack), "Volle Packung", "Halbe", "Nichts mehr". There is no number input any more | Typing amounts was tedious |
+| 189 | In a recipe the ingredient's picture with its sign is "Hab ich"; the text button is gone | Room for the picture and the name |
+| 190 | Inter (text) and Nunito (headings) are served by the app itself, as variable fonts (OFL). The PDF keeps its own font, because QuestPDF draws no bold from a variable font | Same look on every phone, nothing is loaded from Google |
 
 ## Plan
 
@@ -447,6 +451,15 @@ Can move to any place after M3, the UI holds no logic.
 | 9.3 | Comparison, cost of the week separate from stock-up | Sonnet |
 
 ## Open points
+
+Pantry tiles (187-189):
+
+- Not tried signed in, only as a static page at 375px.
+- An ingredient has a picture only if a synced recipe shows one; else a sign for its aisle stands in.
+
+Fonts (190):
+
+- The PDF needs static files of Inter and Nunito. Google Fonts has only the variable ones.
 
 Imprint and privacy (180-182):
 

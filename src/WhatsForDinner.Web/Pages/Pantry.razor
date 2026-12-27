@@ -1,5 +1,4 @@
 @page "/pantry"
-@using WhatsForDinner.Domain.Pantry
 @inject Api Api
 
 <PageTitle>Whats For Dinner – Vorrat</PageTitle>
@@ -30,44 +29,65 @@ else if (_items is null)
 }
 else
 {
-    <p class="muted">Gekochte Gerichte zieht die App geschätzt ab.</p>
     <input type="search" placeholder="Was ist zu Hause?" aria-label="Zutat für den Vorrat suchen"
            @bind="_search" @bind:event="oninput" />
     var matches = Matches;
     @if (matches.Count > 0)
     {
-        <div class="panel">
-            <ul class="list">
-                @foreach (var ingredient in matches)
-                {
-                    <li @key="ingredient.Id">
-                        <span>@ingredient.Name</span>
-                        <button type="button" class="secondary" disabled="@_busy" aria-label="@ingredient.Name hinzufügen"
-                                @onclick="@(() => Edit(ingredient.Id, ingredient.Pack))">Hinzufügen</button>
-                    </li>
-                }
-            </ul>
-        </div>
+        <ul class="tiles">
+            @foreach (var ingredient in matches)
+            {
+                <IngredientTile @key="ingredient.Id" Name="@ingredient.Name" PictureUrl="@ingredient.PictureUrl" State="empty"
+                                Disabled="_busy" OnOpen="@(() => AddAsync(ingredient))" />
+            }
+        </ul>
     }
-    @if (_editing is { } added && _items.All(i => i.IngredientId != added))
-    {
-        <section class="panel added">
-            <strong>@(_ingredients.FirstOrDefault(i => i.Id == added)?.Name)</strong>
-            @AmountForm
-        </section>
-    }
-    @if (_error is not null && _editing is null)
+    @if (_error is not null && _open is null)
     {
         <p class="error" role="alert">@_error</p>
     }
 
     if (_items.Count == 0)
     {
-        <EmptyState Icon="pantry">Der Vorrat ist leer. Suche oben eine Zutat, die du zu Hause hast.</EmptyState>
+        <EmptyState Icon="pantry">Der Vorrat ist leer. Suche oben eine Zutat.</EmptyState>
     }
-    @Section("Low", "Noch genug da?", "Geschätzt ist fast nichts mehr da, oder es reicht nicht für die geplanten Gerichte.")
-    @Section("Enough", "Zu Hause", null)
-    @Section("Empty", "Leer", "Kommt auf die Einkaufsliste, sobald ein Gericht es braucht.")
+    @foreach (var aisle in _items.GroupBy(i => i.Aisle))
+    {
+        <section @key="aisle.Key">
+            <h2>@RecipeTexts.Aisle(aisle.Key)</h2>
+            <ul class="tiles">
+                @foreach (var item in aisle)
+                {
+                    <IngredientTile @key="item.IngredientId" Name="@item.Name" PictureUrl="@item.PictureUrl" Aisle="@item.Aisle"
+                                    State="@StateOf(item)" Text="@TextOf(item)" Disabled="_busy"
+                                    OnOpen="@(() => (_open, _error) = (item.IngredientId, null))"
+                                    OnQuick="@(() => QuickAsync(item))" />
+                }
+            </ul>
+        </section>
+    }
+
+    @if (_open is { } open && (_items.FirstOrDefault(i => i.IngredientId == open) is var shown) )
+    {
+        var choice = ChoiceOf(open);
+        <StockSheet Name="@(shown?.Name ?? choice?.Name ?? "")" PictureUrl="@(shown?.PictureUrl ?? choice?.PictureUrl)"
+                    Aisle="@shown?.Aisle" Rest="shown?.Rest" Pack="choice?.Pack" Busy="_busy" Error="@_error"
+                    OnSet="@(amount => SaveAsync(() => Api.CountInPantryAsync(open, amount)))"
+                    OnEmpty="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(open), close: true))"
+                    OnClose="@(() => _open = null)">
+            @if (shown?.Planned is { } planned)
+            {
+                <p class="muted">Für geplante Gerichte: ca. @AmountTexts.Of(planned)</p>
+            }
+            @if (shown is not null)
+            {
+                <button type="button" class="quiet" disabled="@_busy"
+                        @onclick="@(() => SaveAsync(() => Api.RemoveFromPantryAsync(open), close: true))">
+                    <Icon Name="trash" />Aus dem Vorrat entfernen
+                </button>
+            }
+        </StockSheet>
+    }
 }
 
 @code {
@@ -82,10 +102,8 @@ else
     private bool _failed;
     private string? _error;
 
-    /// <summary>Id of the ingredient whose amount is being entered.</summary>
-    private string? _editing;
-    private decimal? _value;
-    private string _unit = "";
+    /// <summary>Id of the ingredient whose sheet is open.</summary>
+    private string? _open;
 
     private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
         : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && _items!.All(p => p.IngredientId != i.Id)),
@@ -105,26 +123,32 @@ else
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
 
-    private void Edit(string ingredientId, AmountDto? amount)
+    /// <summary>A full pack at once; without a usual pack the sheet asks.</summary>
+    private Task AddAsync(IngredientChoiceDto ingredient)
     {
-        (_editing, _value, _unit) = (ingredientId, amount?.Value, amount?.Unit ?? PantryItem.Units[0].Code);
         (_search, _error) = ("", null);
+        if (ingredient.Pack is { } pack) return SaveAsync(() => Api.CountInPantryAsync(ingredient.Id, pack));
+        _open = ingredient.Id;
+        return Task.CompletedTask;
     }
 
-    private Task SaveAmountAsync()
-    {
-        if (_editing is not { } id) return Task.CompletedTask;
-        return SaveAsync(() => Api.CountInPantryAsync(id, new AmountDto(_value ?? 0, _unit)));
-    }
+    private Task QuickAsync(PantryItemDto item) =>
+        item.State == "Low" ? SaveAsync(() => Api.ConfirmInPantryAsync(item.IngredientId))
+            : SaveAsync(() => Api.CountInPantryAsync(item.IngredientId,
+                ChoiceOf(item.IngredientId)?.Pack ?? new AmountDto(1, "piece")));
 
-    private async Task SaveAsync(Func<Task<Saved<PantryDto>>> save)
+    private async Task SaveAsync(Func<Task<Saved<PantryDto>>> save, bool close = false)
     {
         if (_busy) return;
         (_busy, _error) = (true, null);
         try
         {
             var saved = await save();
-            if (saved.Value is { } pantry) (_items, _editing) = (pantry.Items, null);
+            if (saved.Value is { } pantry)
+            {
+                _items = pantry.Items;
+                if (close) _open = null;
+            }
             else _error = ErrorTexts.For(saved.Error);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
@@ -134,87 +158,12 @@ else
         finally { _busy = false; }
     }
 
-    private RenderFragment Section(string state, string heading, string? hint) => @<text>
-        @if (_items!.Any(i => i.State == state))
-        {
-            <section class="panel">
-                <h2>@heading</h2>
-                @if (hint is not null)
-                {
-                    <p class="muted">@hint</p>
-                }
-                <ul class="list pantry">
-                    @foreach (var item in _items!.Where(i => i.State == state))
-                    {
-                        @Row(item)
-                    }
-                </ul>
-            </section>
-        }
-    </text>;
+    private static string StateOf(PantryItemDto item) =>
+        item.State switch { "Low" => "low", "Empty" => "empty", _ => "full" };
 
-    private RenderFragment Row(PantryItemDto item) =>
-        @<li @key="item.IngredientId">
-            <div class="item-text">
-                <strong>@item.Name</strong>
-                <span>@(item.State == "Empty" ? "leer" : item.Rest is null ? "wohl leer" : (item.IsEstimate ? "ca. " : "") + AmountTexts.Of(item.Rest))@(item.Planned is { } planned ? $" · geplant ca. {AmountTexts.Of(planned)}" : "")</span>
-                @if (item.State == "Low" && _editing != item.IngredientId)
-                {
-                    <button type="button" class="toggle" disabled="@_busy" aria-label="@item.Name: Reicht noch"
-                            @onclick="@(() => SaveAsync(() => Api.ConfirmInPantryAsync(item.IngredientId)))">Reicht noch</button>
-                }
-            </div>
-            @if (_editing == item.IngredientId)
-            {
-                <div class="wide">@AmountForm</div>
-            }
-            else
-            {
-                <div class="pantry-row-actions">
-                    <button type="button" class="secondary" disabled="@_busy" aria-label="@item.Name: Menge ändern"
-                            @onclick="@(() => Edit(item.IngredientId, item.Rest ?? PackOf(item.IngredientId)))">Ändern</button>
-                    @if (item.State == "Empty")
-                    {
-                        <button type="button" class="secondary" disabled="@_busy" aria-label="@item.Name entfernen"
-                                @onclick="@(() => SaveAsync(() => Api.RemoveFromPantryAsync(item.IngredientId)))">Entfernen</button>
-                    }
-                    else
-                    {
-                        <button type="button" class="secondary" disabled="@_busy" aria-label="@item.Name ist leer"
-                                @onclick="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(item.IngredientId)))">Leer</button>
-                    }
-                </div>
-            }
-        </li>;
+    private static string TextOf(PantryItemDto item) =>
+        item.State == "Empty" || item.Rest is null ? ""
+            : (item.IsEstimate ? "ca. " : "") + AmountTexts.Of(item.Rest);
 
-    private RenderFragment AmountForm => @<form @onsubmit="SaveAmountAsync">
-        <div class="row">
-            <input type="number" inputmode="decimal" step="any" min="0" aria-label="Menge" placeholder="Menge"
-                   @bind="_value" disabled="@_busy" />
-            <select aria-label="Einheit" @bind="_unit" disabled="@_busy">
-                @foreach (var unit in PantryItem.Units)
-                {
-                    <option value="@unit.Code">@AmountTexts.Unit(unit.Code)</option>
-                }
-            </select>
-        </div>
-        @if (_editing is { } id && PackOf(id) is { } pack)
-        {
-            <button type="button" class="toggle" disabled="@_busy" @onclick="@(() => (_value, _unit) = (pack.Value, pack.Unit))">
-                Volle Packung: @AmountTexts.Of(pack)
-            </button>
-        }
-        @if (_error is not null)
-        {
-            <p class="error" role="alert">@_error</p>
-        }
-        <div class="row pantry-actions">
-            <button type="submit" disabled="@_busy">Speichern</button>
-            <button type="button" class="secondary" disabled="@_busy" @onclick="@(() => (_editing, _error) = (null, null))">
-                Abbrechen
-            </button>
-        </div>
-    </form>;
-
-    private AmountDto? PackOf(string ingredientId) => _ingredients.FirstOrDefault(i => i.Id == ingredientId)?.Pack;
+    private IngredientChoiceDto? ChoiceOf(string ingredientId) => _ingredients.FirstOrDefault(i => i.Id == ingredientId);
 }

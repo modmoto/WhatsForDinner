@@ -1,0 +1,65 @@
+@* Sets how much of an ingredient is at home, without typing. *@
+@using WhatsForDinner.Domain.Pantry
+@using WhatsForDinner.Domain.Recipes
+
+<div class="backdrop" @onclick="OnClose"></div>
+<div class="dialog stock-sheet" role="dialog" aria-modal="true" aria-label="@Name" tabindex="-1">
+    <header>
+        <IngredientPicture Url="@PictureUrl" Aisle="@Aisle" />
+        <h2>@Name</h2>
+        <button type="button" class="quiet" aria-label="Schließen" @onclick="OnClose"><Icon Name="close" /></button>
+    </header>
+
+    <div class="stepper">
+        <button type="button" class="secondary" aria-label="Weniger" disabled="@(Busy || Rest is null)" @onclick="() => StepAsync(-1)"><Icon Name="minus" /></button>
+        <output aria-live="polite">@(Rest is null ? "nichts" : AmountTexts.Of(Rest))</output>
+        <button type="button" class="secondary" aria-label="Mehr" disabled="@Busy" @onclick="() => StepAsync(1)"><Icon Name="plus" /></button>
+    </div>
+
+    <div class="levels">
+        @if (Pack is not null)
+        {
+            <button type="button" class="secondary" disabled="@Busy" @onclick="@(() => OnSet.InvokeAsync(Pack))">
+                <Icon Name="full" />Volle Packung<small>@AmountTexts.Of(Pack)</small>
+            </button>
+            <button type="button" class="secondary" disabled="@Busy" @onclick="HalfAsync">
+                <Icon Name="half" />Halbe
+            </button>
+        }
+        <button type="button" class="secondary" disabled="@Busy" @onclick="OnEmpty">
+            <Icon Name="empty" />Nichts mehr
+        </button>
+    </div>
+
+    @if (Error is not null)
+    {
+        <p class="error" role="alert">@Error</p>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+    [Parameter] public string? PictureUrl { get; set; }
+    [Parameter] public string? Aisle { get; set; }
+    [Parameter] public AmountDto? Rest { get; set; }
+    [Parameter] public AmountDto? Pack { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<AmountDto> OnSet { get; set; }
+    [Parameter] public EventCallback OnEmpty { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task HalfAsync() => OnSet.InvokeAsync(ToDto(StockSteps.Half(ToAmount(Pack!))));
+
+    private Task StepAsync(int direction)
+    {
+        var next = StockSteps.Stepped(Rest is null ? null : ToAmount(Rest), Pack is null ? null : ToAmount(Pack), direction);
+        return next.Value == 0 ? OnEmpty.InvokeAsync() : OnSet.InvokeAsync(ToDto(next));
+    }
+
+    private static Amount ToAmount(AmountDto amount) => new(amount.Value, Unit.Of(amount.Unit));
+
+    private static AmountDto ToDto(Amount amount) => new(amount.Value, amount.Unit.Code);
+}

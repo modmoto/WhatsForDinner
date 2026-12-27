@@ -1,0 +1,37 @@
+@* One ingredient of the pantry: a tap opens it, the round sign says whether it is there and one tap adds it. *@
+
+<li class="tile is-@State">
+    <button type="button" class="tile-open" disabled="@Disabled" aria-label="@Name: @Label" @onclick="OnOpen">
+        <IngredientPicture Url="@PictureUrl" Aisle="@Aisle" />
+        <strong>@Name</strong>
+        <span>@Text</span>
+    </button>
+    @if (State == "full")
+    {
+        <span class="tile-sign" aria-hidden="true"><Icon Name="check" /></span>
+    }
+    else if (OnQuick.HasDelegate)
+    {
+        <button type="button" class="tile-sign" disabled="@Disabled" aria-label="@Name: @QuickLabel" title="@QuickLabel" @onclick="OnQuick">
+            <Icon Name="@(State == "low" ? "check" : "plus")" />
+        </button>
+    }
+</li>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+    [Parameter] public string? PictureUrl { get; set; }
+    [Parameter] public string? Aisle { get; set; }
+    [Parameter] public string Text { get; set; } = "";
+
+    /// <summary>full, low or empty.</summary>
+    [Parameter, EditorRequired] public string State { get; set; } = null!;
+
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnOpen { get; set; }
+    [Parameter] public EventCallback OnQuick { get; set; }
+
+    private string QuickLabel => State == "low" ? "Reicht noch" : "Haben wir";
+
+    private string Label => State switch { "full" => "da", "low" => "wird knapp", _ => "fehlt" };
+}

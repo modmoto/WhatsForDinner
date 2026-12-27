@@ -1,0 +1,35 @@
+@* The picture of an ingredient, else a sign for its aisle. *@
+
+@if (Url is not null)
+{
+    <img class="ingredient-picture" src="@Url" alt="" loading="lazy" decoding="async" />
+}
+else
+{
+    <span class="ingredient-picture" aria-hidden="true">@Sign</span>
+}
+
+@code {
+    [Parameter] public string? Url { get; set; }
+    [Parameter] public string? Aisle { get; set; }
+
+    private string Sign => Aisle switch
+    {
+        "Produce" => "🥕",
+        "Bakery" => "🍞",
+        "Meat" => "🥩",
+        "Fish" => "🐟",
+        "Dairy" => "🧀",
+        "Chilled" => "🥟",
+        "Frozen" => "❄️",
+        "PastaAndGrains" => "🍝",
+        "CansAndJars" => "🥫",
+        "SaucesAndOils" => "🫙",
+        "Spices" => "🧂",
+        "Baking" => "🌰",
+        "Spreads" => "🍯",
+        "Snacks" => "🍿",
+        "Drinks" => "🧃",
+        _ => "🥣",
+    };
+}
