@@ -1,4 +1,5 @@
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
 @implements IDisposable
 @inject Session Session
 @inject Api Api
@@ -6,25 +7,48 @@
 @inject NavigationManager Nav
 @inject IJSRuntime Js
 
-@* Top bar: "Anmelden", or who is signed in and the way out. *@
+@* Top bar: "Anmelden", or the user menu with name, admin link and the way out. *@
 
 @if (_signedIn)
 {
-    @if (_admin)
-    {
-        <a href="admin">Admin</a>
-    }
-    <span class="who">@_name</span>
-    <button type="button" @onclick="SignOutAsync">Abmelden</button>
+    <div class="account">
+        <button type="button" class="avatar" title="Benutzermenü" aria-label="Benutzermenü"
+                aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen" @onkeydown="CloseOnEscape">
+            @if (string.IsNullOrEmpty(_name))
+            {
+                <Icon Name="profile" />
+            }
+            else
+            {
+                @_name[..1].ToUpperInvariant()
+            }
+        </button>
+        @if (_isOpen)
+        {
+            <div class="menu-backdrop" @onclick="Close"></div>
+            <section class="panel menu" aria-label="Benutzermenü" @onkeydown="CloseOnEscape">
+                @if (!string.IsNullOrEmpty(_name))
+                {
+                    <p class="who">@_name</p>
+                }
+                @if (_admin)
+                {
+                    <a href="admin" @onclick="Close">Admin</a>
+                }
+                <button type="button" @onclick="SignOutAsync">Abmelden</button>
+            </section>
+        }
+    </div>
 }
 else
 {
-    <button type="button" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
+    <button type="button" class="sign-in" @onclick="@(() => Nav.NavigateToLogin("authentication/login"))">Anmelden</button>
 }
 
 @code {
     private bool _signedIn;
     private bool _admin;
+    private bool _isOpen;
     private string? _name;
 
     protected override async Task OnInitializedAsync()
@@ -32,6 +56,7 @@ else
         // the layout stays while signing in returns to a page, so it has to follow the change
         AuthState.AuthenticationStateChanged += OnChanged;
         Session.SignedOut += OnSignedOut;
+        Nav.LocationChanged += OnLocationChanged;
         _signedIn = await Session.WasSignedInAsync(); // no flicker while the provider is asked
         await RefreshAsync();
     }
@@ -44,8 +69,22 @@ else
         _signedIn = user is not null || await Session.WasSignedInAsync();
     }
 
+    private void Close() => _isOpen = false;
+
+    private void CloseOnEscape(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        Close();
+        StateHasChanged();
+    }
+
     private async Task SignOutAsync()
     {
+        Close();
         try { await Api.CloseDashboardSessionAsync(); }
         catch (HttpRequestException) { /* expires on its own */ }
         try
@@ -71,7 +110,7 @@ else
 
     private void OnSignedOut() => _ = InvokeAsync(() =>
     {
-        (_signedIn, _admin, _name) = (false, false, null);
+        (_signedIn, _admin, _name, _isOpen) = (false, false, null, false);
         StateHasChanged();
     });
 
@@ -79,5 +118,6 @@ else
     {
         AuthState.AuthenticationStateChanged -= OnChanged;
         Session.SignedOut -= OnSignedOut;
+        Nav.LocationChanged -= OnLocationChanged;
     }
 }

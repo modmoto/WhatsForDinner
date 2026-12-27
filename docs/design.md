@@ -337,6 +337,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 181 | The operator's address comes from the variable groups, not from the repo | The repo is public and its history permanent |
 | 182 | The profile says that saving allergies is consent to store them | They are health data (Art. 9 GDPR) |
 | 183 | Staying signed in: Without "Stay signed in" at the identity provider the id token carries `session_only`; the app then keeps the sign-in in `sessionStorage`, so it ends with the tab | Decided by the user (checkbox) |
+| 184 | The top bar stays at the top and is opaque; name, admin link and sign-out are in a user menu there | iOS blurs the top of the installed app without such a bar; less crowded on small screens |
 
 ## Plan
 

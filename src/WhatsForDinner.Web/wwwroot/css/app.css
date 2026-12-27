@@ -49,17 +49,23 @@ h1:focus { outline: none; }
 .icon { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Page frame */
+/* sticky and opaque: without such a bar at the top edge, iOS blurs the top of the installed app */
 .topbar {
-    display: flex; align-items: center; gap: .25rem;
-    padding: .375rem max(.5rem, env(safe-area-inset-right)) .375rem max(var(--pad), env(safe-area-inset-left));
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .25rem;
+    padding: calc(.375rem + env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .375rem max(var(--pad), env(safe-area-inset-left));
+    background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: .4rem; margin-right: auto; color: var(--ink); font: 800 1.0625rem var(--display); letter-spacing: -.02em; text-decoration: none; }
 .brand img { width: 1.75rem; height: 1.75rem; }
-.topbar button, .topbar a:not(.brand) {
-    display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .375rem;
-    background: none; color: var(--ink); font-size: .8125rem; font-weight: 600; text-decoration: none;
+.sign-in { padding: 0 .375rem; background: none; color: var(--ink); font-size: .8125rem; }
+.account { position: relative; }
+button.avatar { width: var(--tap); padding: 0; border-radius: 50%; background: var(--radish-soft); color: var(--radish); }
+.account .menu { width: max-content; min-width: 12rem; max-width: calc(100vw - 2 * var(--pad)); padding: .375rem; }
+.account .who { margin: 0; padding: .5rem .75rem; overflow: hidden; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .875rem; text-overflow: ellipsis; white-space: nowrap; }
+.account .menu :is(a, button) {
+    display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: var(--tap); padding: 0 .75rem;
+    border-radius: var(--r-s); background: none; color: var(--ink); font-size: .9375rem; font-weight: 600; text-decoration: none;
 }
-.who { max-width: 6rem; overflow: hidden; color: var(--muted); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
 .content { max-width: 40rem; margin: 0 auto; padding: .25rem var(--pad) 1rem; }
 #app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 #app > .content { flex: 1 0 auto; width: 100%; }
@@ -373,7 +379,8 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
     .cards a .picture { transition: filter .2s; }
     .cards a:hover .picture { filter: brightness(1.06); }
     button:not(.toggle):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
-    button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .topbar button:hover:not(:disabled):not(.toggle) { background: var(--track); }
+    button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .sign-in:hover:not(:disabled):not(.toggle), .account .menu :is(a, button):hover:not(:disabled):not(.toggle) { background: var(--track); }
+    button.avatar:hover:not(:disabled):not(.toggle) { background: var(--radish-soft); }
     button.toggle[aria-pressed=false]:hover:not(:disabled) { background: var(--line) padding-box; }
     .segmented button:hover:not(:disabled):not(.toggle) { background: none; }
     .segmented button[aria-pressed=true]:hover:not(:disabled):not(.toggle) { background: var(--card); }
@@ -389,7 +396,7 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
     .method li:has(.picture) { display: grid; grid-template-columns: 2fr 3fr; gap: 1.25rem; align-items: start; }
 }
 @media (min-width: 60rem) {
-    .topbar { position: sticky; top: 0; z-index: 20; height: 4rem; padding-inline: var(--pad); border-bottom: 1px solid var(--line); background: rgb(247 248 245 / .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .topbar { height: 4rem; padding-inline: var(--pad); }
     .content { padding-top: 1.5rem; }
     .legal-links { padding-bottom: 1rem; }
     [data-action-status], .toast { bottom: 2rem; }
