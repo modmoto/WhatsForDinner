@@ -38,10 +38,12 @@ public sealed record JoinInvitationDto(string Code);
 /// IsBought false: it does not belong in a pantry, such as water.
 /// </summary>
 public sealed record IngredientChoiceDto(
-    string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true);
+    string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true,
+    string? PictureUrl = null);
 
 /// <summary>State: Missing, Low or AtHome. IsWanted false: the household does not keep it at home.</summary>
-public sealed record BasicDto(string Id, string Name, string Aisle, AmountDto Pack, string State, bool IsWanted);
+public sealed record BasicDto(string Id, string Name, string Aisle, AmountDto Pack, string State, bool IsWanted,
+    string? PictureUrl = null);
 
 /// <summary>
 /// In the order one walks through the shop. Text and Basket: a pack of each wanted basic that is not at home, empty
@@ -58,7 +60,8 @@ public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
 /// Low (ask whether there is enough) or Empty. Planned: what the dishes of the open weeks need, null for none.
 /// </summary>
 public sealed record PantryItemDto(
-    string IngredientId, string Name, AmountDto? Rest, bool IsEstimate, string State, AmountDto? Planned);
+    string IngredientId, string Name, AmountDto? Rest, bool IsEstimate, string State, AmountDto? Planned,
+    string Aisle = "", string? PictureUrl = null);
 
 /// <summary>
 /// Name: as the recipe has it. Servings: how many the dish is cooked for. Choices: to answer for. PartId: only this
@@ -164,10 +167,11 @@ public sealed record AllergensDto(
 /// </summary>
 public sealed record IngredientDto(
     string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome,
-    IReadOnlyList<MixPartDto>? Mix = null);
+    IReadOnlyList<MixPartDto>? Mix = null, string? PictureUrl = null);
 
 /// <summary>A part of a spice mix, IsAtHome per serving choice. Id null: unknown, so it cannot be ticked off.</summary>
-public sealed record MixPartDto(string? Id, string Name, IReadOnlyList<bool?> IsAtHome);
+public sealed record MixPartDto(
+    string? Id, string Name, IReadOnlyList<bool?> IsAtHome, string? PictureUrl = null);
 
 public sealed record AmountDto(decimal Value, string Unit);
 

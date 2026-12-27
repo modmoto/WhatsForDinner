@@ -23,7 +23,7 @@ public interface IRecipeFiles
 /// <summary>A picture of an ingredient is the same in every recipe, so it is stored only once.</summary>
 public static class RecipeFolders
 {
-    private static readonly Guid Ingredients = new("00000000-0000-0000-0000-000000000001");
+    public static readonly Guid Ingredients = new("00000000-0000-0000-0000-000000000001");
 
     public static Guid Of(Guid recipeId, string name) =>
         name.StartsWith("ingredient-", StringComparison.Ordinal) ? Ingredients : recipeId;

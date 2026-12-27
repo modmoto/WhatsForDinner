@@ -51,12 +51,13 @@ internal static class RecipeEndpoints
         recipes.MapGroup("/own").MapOwnRecipes();
 
         recipes.MapGet("/{id:guid}", async (Guid id, int? servings, CurrentHousehold current, GetRecipe get,
+            GetIngredientPictures pictures,
             GetRecipeRecords records, RecipeFileLinks links, CancellationToken ct) =>
         {
             if (await get.ExecuteAsync(current.Id, id, servings, ct) is not { } view) return Results.NotFound();
             var record = (await records.ExecuteAsync(current.Id, ct)).GetValueOrDefault(id)
                          ?? new RecipeRecord(current.Id, id);
-            return Results.Ok(ToDto(view, record, links, current.Id));
+            return Results.Ok(ToDto(view, record, links, current.Id, await pictures.ByIdAsync(links, ct)));
         });
 
         recipes.MapPut("/{id:guid}/rating", async (Guid id, RatingDto body, CurrentHousehold current,
@@ -99,7 +100,7 @@ internal static class RecipeEndpoints
         r.TimesCooked, [.. r.Past.Take(3).Select(p => new PastDishDto(p.Week.Year, p.Week.Week, p.IsSkipped))], r.IsBlocked);
 
     private static RecipeDto ToDto(RecipeView view, RecipeRecord record, RecipeFileLinks links,
-        Guid householdId)
+        Guid householdId, Func<string?, string?> picture)
     {
         var (id, c) = (view.Recipe.Id, view.Recipe.Content);
         return new RecipeDto(id, c.Name, c.Headline, Url(links, id, c.Picture), links.PdfUrlFor(householdId, id), Minutes(c),
@@ -111,9 +112,13 @@ internal static class RecipeEndpoints
                     a.IsIncomplete),
             view.Servings, view.ServingChoices,
             [
-                .. view.Ingredients.Select(i => new IngredientDto(i.Name,
+                .. view.Ingredients.Select((i, n) => new IngredientDto(i.Name,
                     ToDto(i.Amounts), i.IsAtHome,
-                    [.. i.Mix.Select(p => new MixPartDto(p.Id, p.Name, p.IsAtHome))])),
+                    [.. i.Mix.Select(p => new MixPartDto(p.Id, p.Name, p.IsAtHome, picture(p.Id)))],
+                    // the recipe's own picture, else one of the same ingredient
+                    c.Ingredients[n].Picture is { } file
+                        ? links.UrlFor(RecipeFolders.Ingredients, file)
+                        : picture(i.IngredientId))),
             ],
             [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record),
             view.Recipe.Source is HouseholdSource);

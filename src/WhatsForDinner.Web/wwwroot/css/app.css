@@ -1,3 +1,6 @@
+@font-face { font-family: Inter; src: url("../fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Nunito; src: url("../fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
 /* Tokens */
 :root {
     --paper: #f7f8f5;
@@ -23,9 +26,9 @@
     --pad: 1rem;
     --tap: 2.75rem;         /* minimum touch target */
     --shadow: 0 1px 2px rgb(35 26 41 / .05), 0 10px 24px -14px rgb(35 26 41 / .22);
-    --display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: Nunito, system-ui, sans-serif;
 
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: Inter, system-ui, sans-serif;
     line-height: 1.45;
     color: var(--ink);
     background: var(--paper);

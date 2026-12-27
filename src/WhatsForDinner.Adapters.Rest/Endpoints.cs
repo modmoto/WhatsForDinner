@@ -45,9 +45,14 @@ internal static class Endpoints
         premium.MapGroup("/weeks").MapWeeks();
         premium.MapGroup("/pantry").MapPantry();
         premium.MapGroup("/push").MapPush();
-        premium.MapGet("/ingredients", async (GetIngredients get, CancellationToken ct) =>
-            (await get.ExecuteAsync(ct)).Select(i => new IngredientChoiceDto(i.Id, i.Name, i.Aliases,
-                i.Pack is { } pack ? new AmountDto(pack.Value, pack.Unit.Code) : null, i.Aisle != Aisle.NotBought && !i.IsMixed)));
+        premium.MapGet("/ingredients", async (GetIngredients get, GetIngredientPictures pictures, RecipeFileLinks links,
+            CancellationToken ct) =>
+        {
+            var picture = await pictures.ByIdAsync(links, ct);
+            return (await get.ExecuteAsync(ct)).Select(i => new IngredientChoiceDto(i.Id, i.Name, i.Aliases,
+                i.Pack is { } pack ? new AmountDto(pack.Value, pack.Unit.Code) : null,
+                i.Aisle != Aisle.NotBought && !i.IsMixed, picture(i.Id)));
+        });
 
         premium.MapGet("/ingredients/filters", async (GetIngredientFilters get, CancellationToken ct) =>
             (await get.ExecuteAsync(ct)).Select(c => new IngredientChoiceDto(c.Key, c.Name, c.Aliases)));
