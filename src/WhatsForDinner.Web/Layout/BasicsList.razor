@@ -15,9 +15,8 @@
 }
 else
 {
-    // spices have a view of their own; the list to send still has them
-    var wanted = _basics.Items.Where(i => i.IsWanted && i.Aisle != "Spices").ToList();
-    var unwanted = _basics.Items.Where(i => !i.IsWanted && i.Aisle != "Spices").ToList();
+    var wanted = _basics.Items.Where(i => i.IsWanted).ToList();
+    var unwanted = _basics.Items.Where(i => !i.IsWanted).ToList();
 
     @if (_failed)
     {
@@ -41,7 +40,7 @@ else
         </section>
     }
 
-    @if (_basics.Items.Any(i => i.IsWanted && i.State != "AtHome"))
+    @if (wanted.Any(i => i.State != "AtHome"))
     {
         <section class="panel" aria-label="Liste senden">
             @if (_basics.Basket is { } basket)

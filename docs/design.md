@@ -344,7 +344,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 188 | A tap on a tile opens a sheet: less or more (a piece, else a quarter pack), "Volle Packung", "Halbe", "Nichts mehr". There is no number input any more | Typing amounts was tedious |
 | 189 | In a recipe the ingredient's picture is "Hab ich", with an empty circle that becomes a check; the text button is gone. Its picture is the recipe's own, else one for the same name | Room for the picture and the name |
 | 190 | Inter (text) and Nunito (headings) are served by the app itself, as variable fonts (OFL). The PDF embeds fixed weights made from them with fonttools (`varLib.instancer`), because QuestPDF draws no bold from a variable font | Same look on every phone, nothing is loaded from Google |
-| 191 | The pantry has a third view "Gewürzregal": HelloFresh's mixes with their parts (or what is bought instead), then every single spice, each with the number of recipes that take it, the most used first. Spices no longer show in "Zu Hause" and "Grundvorrat"; the list the basics send still has them | Spices are many and are looked for differently |
+| 191 | The pantry has a third view "Gewürzregal": HelloFresh's mixes with their parts (or what is bought instead), then every single spice, each with the number of recipes that take it, the most used first. Spices stay in "Zu Hause" and "Grundvorrat" as well | Spices are many and are looked for differently |
 
 ## Plan
 
