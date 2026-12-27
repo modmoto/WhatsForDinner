@@ -3,6 +3,7 @@ using PdfSharp;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 using QuestPDF;
+using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -21,11 +22,20 @@ internal sealed class BookletPrinter : IBookletPrinter
     private const string Ink = "#231a29";
     private const string Muted = "#6b6272";
     private const string Zebra = "#faf0f3";
+    private const string Display = "Nunito";
 
     private static readonly string Logo = LoadLogo();
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
-    static BookletPrinter() => Settings.License = LicenseType.Community;
+    static BookletPrinter()
+    {
+        Settings.License = LicenseType.Community;
+        foreach (var font in new[] { "Inter-Regular", "Inter-Bold", "Nunito-Bold", "Nunito-ExtraBold" })
+        {
+            using var stream = typeof(BookletPrinter).Assembly.GetManifestResourceStream($"{font}.ttf")!;
+            FontManager.RegisterFontFromStream(stream);
+        }
+    }
 
     public byte[] Print(Booklet booklet)
     {
@@ -73,7 +83,7 @@ internal sealed class BookletPrinter : IBookletPrinter
                 content.Item().PaddingTop(10).BorderBottom(2).BorderColor(Radish).PaddingBottom(4)
                     .Text($"KW {week.Week.Week} · {monday.ToString("d. MMMM", German)} – "
                           + monday.AddDays(6).ToString("d. MMMM yyyy", German))
-                    .FontSize(15).Bold();
+                    .FontFamily(Display).FontSize(15).Bold();
                 if (week.Dishes.Count == 0) content.Item().Text("Keine Gerichte geplant.").FontColor(Muted);
                 foreach (var dish in week.Dishes)
                     content.Item().ShowEntire().Row(row =>
@@ -83,7 +93,7 @@ internal sealed class BookletPrinter : IBookletPrinter
                         if (dish.Picture is not null) picture.Image(dish.Picture).FitArea();
                         row.RelativeItem().AlignMiddle().Column(text =>
                         {
-                            text.Item().Text(dish.Name).FontSize(14).Bold();
+                            text.Item().Text(dish.Name).FontFamily(Display).FontSize(14).Bold();
                             if (dish.Headline is not null) text.Item().Text(dish.Headline).FontColor(Muted);
                             text.Item().Text(Facts(dish.Servings, dish.Minutes, dish.Calories)).FontSize(9).FontColor(Muted);
                         });
@@ -110,8 +120,8 @@ internal sealed class BookletPrinter : IBookletPrinter
                 row.ConstantItem(230).Element(Brand);
                 row.RelativeItem().Column(title =>
                 {
-                    title.Item().Text(dish.Name).FontSize(22).Bold();
-                    if (dish.Headline is not null) title.Item().Text(dish.Headline).FontSize(13).Bold();
+                    title.Item().Text(dish.Name).FontFamily(Display).FontSize(22).Bold();
+                    if (dish.Headline is not null) title.Item().Text(dish.Headline).FontFamily(Display).FontSize(13).Bold();
                     title.Item().PaddingTop(8).Text(Facts(null, dish.Minutes, dish.Calories)).FontSize(11);
                 });
             });
@@ -168,18 +178,18 @@ internal sealed class BookletPrinter : IBookletPrinter
     private static void Side(ColumnDescriptor side, RecipeSheet dish)
     {
         side.Spacing(8);
-        side.Item().Text("Los geht’s").FontSize(24).Bold().FontColor(Radish);
+        side.Item().Text("Los geht’s").FontFamily(Display).FontSize(24).Bold().FontColor(Radish);
         if (dish.Utensils.Count > 0)
             side.Item().Background(Radish).Padding(6).Column(box =>
             {
-                box.Item().Text("Kochutensilien").FontSize(12).Bold().FontColor(Colors.White);
+                box.Item().Text("Kochutensilien").FontFamily(Display).FontSize(12).Bold().FontColor(Colors.White);
                 box.Item().Text(string.Join(", ", dish.Utensils)).FontSize(8).FontColor(Colors.White);
             });
 
         if (dish.Ingredients.Count > 0)
         {
             var (fewest, most) = (dish.ServingChoices[0], dish.ServingChoices[^1]);
-            side.Item().Text($"Zutaten {fewest} – {most} Personen").FontSize(13).Bold().FontColor(Radish);
+            side.Item().Text($"Zutaten {fewest} – {most} Personen").FontFamily(Display).FontSize(13).Bold().FontColor(Radish);
             side.Item().Table(table =>
             {
                 table.ColumnsDefinition(columns =>
@@ -213,7 +223,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         if (dish.Nutrition.Count > 0)
         {
             side.Item().PaddingTop(6).Text("Durchschnittliche Nährwerte pro Portion")
-                .FontSize(13).Bold().FontColor(Radish);
+                .FontFamily(Display).FontSize(13).Bold().FontColor(Radish);
             side.Item().Column(values =>
             {
                 for (var i = 0; i < dish.Nutrition.Count; i++)
@@ -245,9 +255,9 @@ internal sealed class BookletPrinter : IBookletPrinter
             {
                 layers.PrimaryLayer().Image(step.Picture).FitArea();
                 layers.Layer().AlignTop().AlignLeft().Width(22).Height(22).Background(Colors.White)
-                    .AlignCenter().AlignMiddle().Text($"{number}").FontSize(13).Bold().FontColor(Radish);
+                    .AlignCenter().AlignMiddle().Text($"{number}").FontFamily(Display).FontSize(13).Bold().FontColor(Radish);
             });
-        column.Item().Text(step.Title ?? $"Schritt {number}").FontSize(13).Bold().FontColor(Radish);
+        column.Item().Text(step.Title ?? $"Schritt {number}").FontFamily(Display).FontSize(13).Bold().FontColor(Radish);
         column.Item().Text(step.Text).FontSize(9);
     });
 
@@ -255,7 +265,7 @@ internal sealed class BookletPrinter : IBookletPrinter
     {
         row.Spacing(8);
         row.ConstantItem(34).Height(34).Svg(Logo);
-        row.RelativeItem().AlignMiddle().Text("Whats For Dinner").FontSize(20).ExtraBold();
+        row.RelativeItem().AlignMiddle().Text("Whats For Dinner").FontFamily(Display).FontSize(20).ExtraBold();
     });
 
     private static string LoadLogo()
@@ -269,7 +279,7 @@ internal sealed class BookletPrinter : IBookletPrinter
     {
         page.Size(PageSizes.A4.Landscape());
         page.Margin(24);
-        page.DefaultTextStyle(t => t.FontSize(11).FontColor(Ink));
+        page.DefaultTextStyle(t => t.FontFamily("Inter").FontSize(11).FontColor(Ink));
     }
 
     private static string Facts(int? servings, int? minutes, int? calories) => string.Join(" · ", new[]

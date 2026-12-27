@@ -144,9 +144,10 @@ public sealed class SyncArchive(
         var listed = await source.FetchArchiveAsync(ct);
         var known = (await archive.AllPagesAsync(ct)).ToDictionary(p => p.Page);
         var since = clock.Now.AddMonths(-options.Months);
-        var wanted = listed.Where(r => r.CreatedAt is not { } created || created >= since).ToList();
+        // what was read once is read again by a newer parser, however old
+        var wanted = listed.Where(r => r.CreatedAt is not { } created || created >= since
+            || known.GetValueOrDefault(r.Page)?.State == ArchivePageState.Done).ToList();
         var pages = wanted.Select(r => r.Page).ToHashSet();
-        // what is stored stays, however old
         await archive.RemovePagesAsync(
             [.. known.Values.Where(p => p.State != ArchivePageState.Done && !pages.Contains(p.Page)).Select(p => p.Page)], ct);
         List<ArchivePage> changed =
