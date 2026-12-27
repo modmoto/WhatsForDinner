@@ -262,11 +262,15 @@ internal sealed class BookletPrinter : IBookletPrinter
     });
 
     // as high as the logo, else the name sinks to the middle of what stands beside it
-    private static void Brand(IContainer container) => container.AlignTop().Height(34).Row(row =>
+    private static void Brand(IContainer container) => container.AlignTop().Height(46).Row(row =>
     {
         row.Spacing(8);
-        row.ConstantItem(34).Height(34).Svg(Logo);
-        row.RelativeItem().AlignMiddle().Text("Whats For Dinner").FontFamily(Display).FontSize(20).ExtraBold();
+        row.ConstantItem(46).Height(46).Svg(Logo);
+        row.RelativeItem().AlignMiddle().Column(name =>
+        {
+            name.Item().Text("Whats For").FontFamily(Display).FontSize(13).ExtraBold().LineHeight(0.9f);
+            name.Item().Text("Dinner").FontFamily(Display).FontSize(27).ExtraBold().LineHeight(0.9f);
+        });
     });
 
     private static string LoadLogo()
