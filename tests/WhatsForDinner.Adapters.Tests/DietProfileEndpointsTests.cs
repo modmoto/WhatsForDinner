@@ -17,6 +17,7 @@ using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Contracts;
+using WhatsForDinner.Domain.Recipes;
 using WhatsForDinner.Domain.Households;
 
 namespace WhatsForDinner.Adapters.Tests;
@@ -40,6 +41,7 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
             .AddSingleton(new WebPushOptions())
             .AddSingleton(new OperatorOptions())
             .AddSingleton<IHouseholdRepository, Households>()
+            .AddSingleton<IRecipeRepository, NoRecipes>()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
         _app = builder.Build();
@@ -111,6 +113,35 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
         _http.DefaultRequestHeaders.Remove("role");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync(url, Ct)).StatusCode);
+    }
+
+    private sealed class NoRecipes : IRecipeRepository
+    {
+        public Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Recipe>>([]);
+
+        public Task<SyncedRecipe?> FindAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Recipe>> ListAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<SyncedRecipe?> FindBySourceAsync(string sourceRecipeId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> OutdatedAsync(int parserVersion, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> SourceIdsAsync(CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Recipe>> OwnAsync(Guid householdId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<bool> SaveAsync(SyncedRecipe recipe, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<IngredientName>> IngredientNamesAsync(CancellationToken ct = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class RoleFromHeader(
