@@ -5,13 +5,18 @@
 
 <h1>Vorrat</h1>
 <nav class="segmented" aria-label="Ansicht wählen">
-    <a aria-current="@(IsBasics ? null : "page")" href="pantry">Zu Hause</a>
+    <a aria-current="@(IsBasics || IsSpices ? null : "page")" href="pantry">Zu Hause</a>
     <a aria-current="@(IsBasics ? "page" : null)" href="pantry?view=basics">Grundvorrat</a>
+    <a aria-current="@(IsSpices ? "page" : null)" href="pantry?view=spices">Gewürzregal</a>
 </nav>
 
 @if (IsBasics)
 {
     <BasicsList />
+}
+else if (IsSpices)
+{
+    <SpiceRack />
 }
 else if (_items is null)
 {
@@ -47,11 +52,11 @@ else
         <p class="error" role="alert">@_error</p>
     }
 
-    if (_items.Count == 0)
+    if (_items.All(i => i.Aisle == Spices))
     {
         <EmptyState Icon="pantry">Der Vorrat ist leer. Suche oben eine Zutat.</EmptyState>
     }
-    @foreach (var aisle in _items.GroupBy(i => i.Aisle))
+    @foreach (var aisle in _items.Where(i => i.Aisle != Spices).GroupBy(i => i.Aisle))
     {
         <section @key="aisle.Key">
             <h2>@RecipeTexts.Aisle(aisle.Key)</h2>
@@ -95,6 +100,10 @@ else
     [Parameter, SupplyParameterFromQuery(Name = "view")] public string? View { get; set; }
 
     private bool IsBasics => View == "basics";
+    private bool IsSpices => View == "spices";
+
+    // spices have a view of their own
+    private const string Spices = "Spices";
 
     private IReadOnlyList<PantryItemDto>? _items;
     private IReadOnlyList<IngredientChoiceDto> _ingredients = [];
@@ -107,11 +116,11 @@ else
     private string? _open;
 
     private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
-        : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && _items!.All(p => p.IngredientId != i.Id)),
+        : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && i.Aisle != Spices && _items!.All(p => p.IngredientId != i.Id)),
             _search.Trim());
 
-    // also when coming back from the basics, which change the pantry
-    protected override Task OnParametersSetAsync() => IsBasics ? Task.CompletedTask : LoadAsync();
+    // also when coming back from the other views, which change the pantry
+    protected override Task OnParametersSetAsync() => IsBasics || IsSpices ? Task.CompletedTask : LoadAsync();
 
     private async Task LoadAsync()
     {

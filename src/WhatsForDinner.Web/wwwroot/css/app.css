@@ -456,3 +456,10 @@ button.have-toggle { min-height: 0; padding: 0; border-radius: var(--r-s); backg
 .levels button { flex-direction: column; justify-content: center; gap: .25rem; min-width: 0; padding: .625rem .25rem; font-size: .8125rem; line-height: 1.2; }
 .levels .icon { width: 2rem; height: 2rem; stroke-width: 1.6; }
 .levels small { color: var(--muted); font-weight: 400; }
+
+/* the spice mixes, opened to see what is in them */
+.mix-card { margin-bottom: .5rem; padding: 0 .75rem; border-radius: var(--r-m); background: var(--card); box-shadow: var(--shadow); }
+.mix-card summary { display: flex; align-items: center; gap: .75rem; min-height: 4rem; cursor: pointer; }
+.mix-card summary .ingredient-picture { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.5rem; }
+.mix-card summary > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.mix-card small { color: var(--muted); }

@@ -51,7 +51,7 @@ internal static class Endpoints
             var picture = await pictures.ByIdAsync(links, ct);
             return (await get.ExecuteAsync(ct)).Select(i => new IngredientChoiceDto(i.Id, i.Name, i.Aliases,
                 i.Pack is { } pack ? new AmountDto(pack.Value, pack.Unit.Code) : null,
-                i.Aisle != Aisle.NotBought && !i.IsMixed, picture(i.Id)));
+                i.Aisle != Aisle.NotBought && !i.IsMixed, picture(i.Id), i.Aisle.ToString()));
         });
 
         premium.MapGet("/ingredients/filters", async (GetIngredientFilters get, CancellationToken ct) =>

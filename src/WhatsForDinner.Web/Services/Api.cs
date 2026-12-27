@@ -186,6 +186,8 @@ public sealed class Api(HttpClient http)
         return new Saved<PantryDto>(await response.Content.ReadFromJsonAsync<PantryDto>(), null);
     }
 
+    public async Task<SpiceRackDto> SpicesAsync() => (await http.GetFromJsonAsync<SpiceRackDto>("api/pantry/spices"))!;
+
     public async Task<BasicsDto> BasicsAsync() => (await http.GetFromJsonAsync<BasicsDto>("api/pantry/basics"))!;
 
     public Task<BasicsDto> KeepBasicAsync(string ingredientId, bool isWanted) =>

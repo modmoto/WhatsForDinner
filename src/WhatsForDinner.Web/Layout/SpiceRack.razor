@@ -1,0 +1,159 @@
+@* The spice pantry: HelloFresh's mixes with what is in them, then single spices; the most used first. *@
+@inject Api Api
+
+@if (_rack is null)
+{
+    if (_failed)
+    {
+        <p class="error" role="alert">Die Gewürze konnten nicht geladen werden. Prüfe deine Verbindung.</p>
+        <button type="button" @onclick="LoadAsync">Erneut versuchen</button>
+    }
+    else
+    {
+        <p class="muted">Lädt …</p>
+    }
+}
+else
+{
+    <input type="search" placeholder="Gewürz suchen" aria-label="Gewürz suchen" @bind="_search" @bind:event="oninput" />
+    @if (_failed || _error is not null)
+    {
+        <p class="error" role="alert">@(_error ?? "Die Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung.")</p>
+    }
+
+    var mixes = _rack.Mixes.Where(m => Matches(m.Name) || m.Parts.Any(p => Matches(p.Name))).ToList();
+    @if (mixes.Count > 0)
+    {
+        <h2>Mischungen</h2>
+        @foreach (var mix in mixes)
+        {
+            <details class="mix-card" @key="mix.Id">
+                <summary>
+                    <IngredientPicture Url="@mix.PictureUrl" Aisle="Spices" />
+                    <span>
+                        <strong>@ShortName(mix.Name)</strong>
+                        <small>@UsesText(mix.Uses) · @mix.Parts.Count(p => p.IsAtHome)/@mix.Parts.Count(p => p.Id is not null) da</small>
+                    </span>
+                </summary>
+                <p class="muted">@(mix.IsSubstitute ? "Stattdessen nehmen:" : "Zum Selbstmischen:")</p>
+                <ul class="list">
+                    @foreach (var part in mix.Parts)
+                    {
+                        <li class="ingredient" @key="part.Name">
+                            @if (part.Id is { } id)
+                            {
+                                <button type="button" class="have-toggle" disabled="@_busy" aria-pressed="@(part.IsAtHome ? "true" : "false")"
+                                        aria-label="@part.Name: Haben wir" @onclick="@(() => ToggleAsync(id, part.IsAtHome))">
+                                    <IngredientPicture Url="@part.PictureUrl" Aisle="Spices" />
+                                    <span class="tile-sign">
+                                        @if (part.IsAtHome)
+                                        {
+                                            <Icon Name="check" />
+                                        }
+                                    </span>
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="have-toggle"><IngredientPicture Url="@part.PictureUrl" Aisle="Spices" /></span>
+                            }
+                            <span class="name">@part.Name</span>
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    }
+
+    var spices = _rack.Spices.Where(s => Matches(s.Name)).ToList();
+    @if (spices.Count > 0)
+    {
+        <h2>Gewürze</h2>
+        <ul class="tiles">
+            @foreach (var spice in spices)
+            {
+                <IngredientTile @key="spice.Id" Name="@spice.Name" PictureUrl="@spice.PictureUrl" Aisle="Spices"
+                                State="@StateOf(spice)" Text="@UsesText(spice.Uses)" Disabled="_busy"
+                                OnOpen="@(() => (_open, _error) = (spice.Id, null))"
+                                OnQuick="@(() => QuickAsync(spice))"
+                                OnRemove="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(spice.Id)))" />
+            }
+        </ul>
+    }
+
+    @if (_open is { } open && _rack.Spices.FirstOrDefault(s => s.Id == open) is { } shown)
+    {
+        <StockSheet Name="@shown.Name" PictureUrl="@shown.PictureUrl" Aisle="Spices" Rest="shown.Rest" Pack="shown.Pack"
+                    Busy="_busy" Error="@_error"
+                    OnSet="@(amount => SaveAsync(() => Api.CountInPantryAsync(open, amount)))"
+                    OnEmpty="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(open), close: true))"
+                    OnClose="@(() => _open = null)">
+            @if (shown.IsWantedBasic is { } isWanted)
+            {
+                <button type="button" class="quiet" disabled="@_busy" @onclick="@(() => KeepAsync(open, !isWanted))">
+                    <Icon Name="@(isWanted ? "block" : "plus")" />@(isWanted ? "Brauchen wir nicht" : "Doch vorrätig halten")
+                </button>
+            }
+        </StockSheet>
+    }
+}
+
+@code {
+    private SpiceRackDto? _rack;
+    private string _search = "";
+    private bool _busy;
+    private bool _failed;
+    private string? _error;
+    private string? _open;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task LoadAsync() => ChangeAsync(() => Task.FromResult<string?>(null));
+
+    /// <summary>The change answers with an error code, or null; the rack is read again after it.</summary>
+    private async Task ChangeAsync(Func<Task<string?>> change)
+    {
+        if (_busy) return;
+        (_busy, _failed, _error) = (true, false, null);
+        try
+        {
+            if (await change() is { } code) _error = ErrorTexts.For(code);
+            _rack = await Api.SpicesAsync();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveAsync(Func<Task<Saved<PantryDto>>> save, bool close = false)
+    {
+        await ChangeAsync(async () => (await save()).Error);
+        if (close && !_failed && _error is null) _open = null;
+    }
+
+    private Task KeepAsync(string id, bool isWanted) => ChangeAsync(async () =>
+    {
+        await Api.KeepBasicAsync(id, isWanted);
+        return null;
+    });
+
+    private Task QuickAsync(SpiceDto spice) => spice.State == "Low"
+        ? SaveAsync(() => Api.ConfirmInPantryAsync(spice.Id))
+        : SaveAsync(() => Api.CountInPantryAsync(spice.Id, spice.Pack ?? new AmountDto(1, "piece")));
+
+    private Task ToggleAsync(string id, bool isAtHome)
+    {
+        if (isAtHome) return SaveAsync(() => Api.MarkEmptyInPantryAsync(id));
+        var pack = _rack!.Spices.FirstOrDefault(s => s.Id == id)?.Pack;
+        return SaveAsync(() => Api.CountInPantryAsync(id, pack ?? new AmountDto(1, "pack")));
+    }
+
+    private bool Matches(string name) => name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase);
+
+    private static string StateOf(SpiceDto spice) =>
+        spice.State switch { "Enough" => "full", "Low" => "low", _ => "empty" };
+
+    private static string UsesText(int uses) => uses == 1 ? "in 1 Rezept" : $"in {uses} Rezepten";
+
+    /// <summary>All are mixes, so the word only takes room.</summary>
+    private static string ShortName(string name) => name.Replace("Gewürzmischung ", "").Trim('„', '“', '"');
+}

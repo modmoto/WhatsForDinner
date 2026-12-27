@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<GetPantry>();
         services.AddScoped<ChangePantry>();
         services.AddScoped<GetBasics>();
+        services.AddScoped<GetSpiceRack>();
         services.AddScoped<ChangeBasics>();
         services.AddScoped<TickRecipeIngredient>();
         services.AddScoped<OpenWeekPlan>();

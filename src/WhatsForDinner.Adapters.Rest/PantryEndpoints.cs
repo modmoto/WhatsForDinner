@@ -20,6 +20,19 @@ internal static class PantryEndpoints
             GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
             ToBasicsAsync(get, shop, clock, pictures, links, current, ct));
 
+        pantry.MapGet("/spices", async (CurrentHousehold current, GetSpiceRack get, GetIngredientPictures pictures,
+            RecipeFileLinks links, CancellationToken ct) =>
+        {
+            var picture = await pictures.ByIdAsync(links, ct);
+            var rack = await get.ExecuteAsync(current.Id, ct);
+            return new SpiceRackDto(
+                [.. rack.Mixes.Select(m => new SpiceMixDto(m.Id, m.Name, m.Uses, m.IsSubstitute,
+                    [.. m.Parts.Select(p => new SpicePartDto(p.Id, p.Name, p.IsAtHome, picture(p.Id)))], picture(m.Id)))],
+                [.. rack.Spices.Select(s => new SpiceDto(s.Ingredient.Id, s.Ingredient.Name, s.Uses,
+                    s.State?.ToString() ?? (s.IsUsedUp ? nameof(PantryState.Empty) : null), ToDto(s.Rest),
+                    ToDto(s.Ingredient.Pack), s.IsWantedBasic, picture(s.Ingredient.Id)))]);
+        });
+
         pantry.MapPut("/basics/{ingredientId}", async (string ingredientId, KeepBasicDto body,
             CurrentHousehold current, ChangeBasics change, GetBasics get, HandOverToBasket shop, IClock clock,
             GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>

@@ -39,7 +39,7 @@ public sealed record JoinInvitationDto(string Code);
 /// </summary>
 public sealed record IngredientChoiceDto(
     string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true,
-    string? PictureUrl = null);
+    string? PictureUrl = null, string? Aisle = null);
 
 /// <summary>State: Missing, Low or AtHome. IsWanted false: the household does not keep it at home.</summary>
 public sealed record BasicDto(string Id, string Name, string Aisle, AmountDto Pack, string State, bool IsWanted,
@@ -238,3 +238,17 @@ public sealed record BasketFormDto(string Action, string Field, string Value);
 
 /// <summary>Key: of the item. Tick: Bought, HaveIt or null for open again.</summary>
 public sealed record ShoppingTickDto(string Key, string? Tick);
+
+/// <summary>Id null: unknown, so it cannot be ticked off.</summary>
+public sealed record SpicePartDto(string? Id, string Name, bool IsAtHome, string? PictureUrl = null);
+
+/// <summary>IsSubstitute: the parts are what is bought instead, not what it is mixed from.</summary>
+public sealed record SpiceMixDto(
+    string Id, string Name, int Uses, bool IsSubstitute, IReadOnlyList<SpicePartDto> Parts, string? PictureUrl = null);
+
+/// <summary>State as in the pantry, null: never said. IsWantedBasic null: no basic.</summary>
+public sealed record SpiceDto(
+    string Id, string Name, int Uses, string? State, AmountDto? Rest, AmountDto? Pack, bool? IsWantedBasic,
+    string? PictureUrl = null);
+
+public sealed record SpiceRackDto(IReadOnlyList<SpiceMixDto> Mixes, IReadOnlyList<SpiceDto> Spices);
