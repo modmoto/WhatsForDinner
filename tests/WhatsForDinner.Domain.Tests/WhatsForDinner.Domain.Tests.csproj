@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WhatsForDinner.Domain\WhatsForDinner.Domain.csproj" />
+    <ProjectReference Include="..\..\src\WhatsForDinner.Contracts\WhatsForDinner.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

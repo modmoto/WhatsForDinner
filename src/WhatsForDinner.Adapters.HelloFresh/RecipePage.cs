@@ -28,8 +28,9 @@ internal static class RecipePage
         {
             var text = PlainText.FromHtml(step.InstructionsHtml ?? step.Instructions);
             if (text.Length == 0) continue;
-            var path = step.Images?.FirstOrDefault()?.Path;
-            steps.Add(new RecipeStep(text, Image(files, $"step-{steps.Count + 1}.jpg", path, 800)));
+            var image = step.Images?.FirstOrDefault();
+            var title = string.IsNullOrWhiteSpace(image?.Caption) ? null : image.Caption.Trim();
+            steps.Add(new RecipeStep(text, Image(files, $"step-{steps.Count + 1}.jpg", image?.Path, 800), title));
         }
 
         var content = new RecipeContent(recipe.Name)
@@ -39,8 +40,16 @@ internal static class RecipePage
             Card = card,
             CookingTime = Duration(recipe.PrepTime),
             CaloriesPerServing = Calories(recipe.Nutrition),
-            Ingredients = Ingredients(recipe),
+            // only the card this app lays out itself shows the ingredients
+            Ingredients = Ingredients(recipe, card is null ? files : null),
             Steps = steps,
+            Utensils = Names(recipe.Utensils),
+            Nutrition =
+            [
+                .. (recipe.Nutrition ?? [])
+                    .Where(n => !string.IsNullOrWhiteSpace(n.Name) && n.Amount is >= 0 && n.Unit is not null)
+                    .Select(n => new Domain.Recipes.Nutrient(n.Name!.Trim(), Math.Round((decimal)n.Amount!.Value, 2), n.Unit!)),
+            ],
             Allergens = SourceAllergens.Read(recipe.Allergens),
             Diet = DietOf(recipe.Tags),
             Cuisines = Names(recipe.Cuisines),
@@ -54,15 +63,16 @@ internal static class RecipePage
         return new SourceRecipe(recipe.RecipeId, content, files, recipe.UpdatedAt);
     }
 
-    private static string? Image(List<SourceFile> files, string name, string? path, int width)
+    private static string? Image(
+        List<SourceFile> files, string name, string? path, int width, string format = "f_jpg")
     {
         if (string.IsNullOrWhiteSpace(path) || !path.StartsWith('/')) return null;
-        // jpg whatever the original is, so the file name fits the content
-        files.Add(new SourceFile(name, new Uri($"{Images}/f_jpg,q_auto,w_{width}/hellofresh_s3{path}")));
+        // converted whatever the original is, so the file name fits the content
+        files.Add(new SourceFile(name, new Uri($"{Images}/{format},q_auto,w_{width}/hellofresh_s3{path}")));
         return name;
     }
 
-    private static List<RecipeIngredient> Ingredients(Recipe recipe)
+    private static List<RecipeIngredient> Ingredients(Recipe recipe, List<SourceFile>? pictures)
     {
         var yields = (recipe.Yields ?? []).Where(y => y.Yields >= 1).DistinctBy(y => y.Yields).ToList();
 
@@ -79,7 +89,9 @@ internal static class RecipePage
                         if (Read(given) is { } amount) amounts[yield.Yields] = amount;
                     }
 
-                    return new RecipeIngredient(ingredient.Name, amounts);
+                    var picture = pictures is null ? null
+                        : Image(pictures, $"ingredient-{ingredient.Id}.png", ingredient.ImagePath, 200, "f_png");
+                    return new RecipeIngredient(ingredient.Name, amounts, picture);
                 }),
         ];
     }
@@ -144,6 +156,7 @@ internal static class RecipePage
         string? PrepTime,
         DateTimeOffset? UpdatedAt,
         List<Nutrient>? Nutrition,
+        List<Named>? Utensils,
         List<Ingredient>? Ingredients,
         List<Yield>? Yields,
         List<Step>? Steps,
@@ -156,9 +169,9 @@ internal static class RecipePage
 
     private sealed record Tag(string? Type, string? Name, bool? DisplayLabel) : Named(Name);
 
-    private sealed record Nutrient(double? Amount, string? Unit);
+    private sealed record Nutrient(string? Name, double? Amount, string? Unit);
 
-    private sealed record Ingredient(string? Id, string? Name);
+    private sealed record Ingredient(string? Id, string? Name, string? ImagePath);
 
     private sealed record Yield(int Yields, List<YieldAmount>? Ingredients);
 
@@ -166,5 +179,5 @@ internal static class RecipePage
 
     private sealed record Step(int Index, string? Instructions, string? InstructionsHtml, List<StepImage>? Images);
 
-    private sealed record StepImage(string? Path);
+    private sealed record StepImage(string? Path, string? Caption);
 }

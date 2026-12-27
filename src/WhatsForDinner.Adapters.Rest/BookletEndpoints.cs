@@ -30,7 +30,28 @@ internal static class BookletEndpoints
     // never a file name, so a ticket for a file opens no booklet
     private static string Signed(string weeks) => $"booklet:{weeks}";
 
-    public static void MapBooklets(this IEndpointRouteBuilder app) =>
+    public static string PdfUrlFor(this RecipeFileLinks links, Guid householdId, Guid recipeId)
+    {
+        var ticket = links.Sign(householdId, SignedRecipe(recipeId));
+        return $"{Route}/{householdId}/recipes/{recipeId}?expires={ticket.Expires}&signature={ticket.Signature}";
+    }
+
+    private static string SignedRecipe(Guid recipeId) => $"recipe:{recipeId}";
+
+    public static void MapBooklets(this IEndpointRouteBuilder app)
+    {
+        app.MapGet(Route + "/{householdId:guid}/recipes/{recipeId:guid}", async (Guid householdId, Guid recipeId,
+            long expires, string signature, RecipeFileLinks links, PrintBooklet print, HttpContext context,
+            CancellationToken ct) =>
+        {
+            if (!links.IsValid(householdId, SignedRecipe(recipeId), expires, signature))
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
+            if (await print.RecipeAsync(householdId, recipeId, ct) is not { } recipe) return Results.NotFound();
+
+            context.Response.Headers.CacheControl = "private, no-store";
+            return Results.File(recipe.Pdf, "application/pdf", $"{recipe.Name}.pdf");
+        });
+
         app.MapGet(Route + "/{householdId:guid}/{weeks}", async (Guid householdId, string weeks, long expires,
             string signature, RecipeFileLinks links, PrintBooklet print, HttpContext context, CancellationToken ct) =>
         {
@@ -45,4 +66,5 @@ internal static class BookletEndpoints
             context.Response.Headers.ContentDisposition = $"inline; filename=\"{name}\"";
             return Results.Bytes(pdf, "application/pdf");
         });
+    }
 }

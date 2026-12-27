@@ -298,7 +298,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 141 | A chosen recipe stays even if it is incomplete, shares its name with another or is rated 1-2. Only the diet profile removes it | The household picked it on purpose |
 | 142 | A rated recipe shows its stars instead of a badge (replaces "Letztes Mal lecker" of 89) | Says more in the same room |
 | 143 | "Have it" on a recipe or the list puts a full pack into the pantry (changes 95, 98 and 104). "Reicht noch" in the pantry still sets the estimate of 95. Oil and white wine vinegar count as 750 ml bottles | "140 ml vinegar" looked made up; a bottle is what stands at home |
-| 144 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else a page laid out from the recipe. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns. Blank pages (PDFsharp) let every recipe start on a front, for printing on both sides | One file to print; merging needs no work in the browser |
+| 144 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else two landscape pages in the layout of that card (without HelloFresh's logo): picture and ingredients, then amounts for 2-4, nutrition and the steps with their pictures. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns. Blank pages (PDFsharp) let every recipe start on a front, for printing on both sides | One file to print; merging needs no work in the browser |
 | 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 140 | Apple Notes is removed: button, shortcut guide, stored sent lines. The list is copied or shared by hand. Replaces 17, 71 to 75 and 138 | The user finds the shortcut way too clumsy |
 | 147 | The menu sync reads only the next two weeks, not the current one. A recipe page that does not exist yet (404) is no failure and does not count to the limit of 39 | More is not needed; menus name dishes before their pages are published |
@@ -338,6 +338,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 182 | The profile says that saving allergies is consent to store them | They are health data (Art. 9 GDPR) |
 | 183 | Staying signed in: Without "Stay signed in" at the identity provider the id token carries `session_only`; the app then keeps the sign-in in `sessionStorage`, so it ends with the tab | Decided by the user (checkbox) |
 | 184 | The top bar stays at the top and is opaque; name, admin link and sign-out are in a user menu there | iOS blurs the top of the installed app without such a bar; less crowded on small screens |
+| 185 | The recipe page has a download button for the PDF of this recipe (beside the favorite), the card or the laid out pages; it replaces the link below the steps | Also recipes without a card can be printed |
+| 186 | Ingredient pictures are only downloaded for recipes without a card (parser version 2 reads all pages again) | Only the laid out pages show them; the card has its own |
 
 ## Plan
 

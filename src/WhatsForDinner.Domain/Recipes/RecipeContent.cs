@@ -34,6 +34,8 @@ public sealed class RecipeContent
     public int? CaloriesPerServing { get; init; }
     public IReadOnlyList<RecipeIngredient> Ingredients { get; init; } = [];
     public IReadOnlyList<RecipeStep> Steps { get; init; } = [];
+    public IReadOnlyList<string> Utensils { get; init; } = [];
+    public IReadOnlyList<Nutrient> Nutrition { get; init; } = [];
 
     /// <summary>Null: the source gives no allergen data, which is not the same as no allergens.</summary>
     public RecipeAllergens? Allergens { get; init; }
@@ -65,8 +67,10 @@ public sealed class RecipeContent
             Card = Kept(Card),
             CookingTime = CookingTime,
             CaloriesPerServing = CaloriesPerServing,
-            Ingredients = Ingredients,
-            Steps = [.. Steps.Select(s => new RecipeStep(s.Text, Kept(s.Picture)))],
+            Ingredients = [.. Ingredients.Select(i => new RecipeIngredient(i.Name, i.Amounts, Kept(i.Picture)))],
+            Steps = [.. Steps.Select(s => new RecipeStep(s.Text, Kept(s.Picture), s.Title))],
+            Utensils = Utensils,
+            Nutrition = Nutrition,
             Allergens = Allergens,
             Diet = Diet,
             Cuisines = Cuisines,

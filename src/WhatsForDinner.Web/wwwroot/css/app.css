@@ -311,6 +311,7 @@ button.star { width: 2.5rem; padding: 0; background: none; color: #8d8494; }
 button.star .icon { width: 1.625rem; height: 1.625rem; }
 button.star.on { color: var(--star); }
 button.star.on .icon { fill: currentColor; }
+a.download { display: flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); border: solid transparent; border-width: .25rem 0; border-radius: 2rem; background: var(--track) padding-box; color: var(--ink); }
 button.favorite[aria-pressed=true] { background: var(--radish-soft) padding-box; color: var(--radish); }
 button.favorite[aria-pressed=true] .icon { fill: currentColor; }
 button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var(--card); }

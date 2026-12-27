@@ -15,6 +15,9 @@
         }
     </div>
     <div class="toggles">
+        <a class="toggle download" href="@PdfUrl" download aria-label="Rezept als PDF herunterladen" title="Als PDF herunterladen">
+            <Icon Name="download" />
+        </a>
         <button type="button" class="toggle favorite" disabled="@_busy"
                 aria-pressed="@(Feedback.IsFavorite ? "true" : "false")" @onclick="FavoriteAsync">
             <Icon Name="heart" />Favorit
@@ -51,6 +54,7 @@
 @code {
     [Parameter, EditorRequired] public Guid RecipeId { get; set; }
     [Parameter, EditorRequired] public RecipeFeedbackDto Feedback { get; set; } = null!;
+    [Parameter, EditorRequired] public string PdfUrl { get; set; } = null!;
     [Parameter] public EventCallback<RecipeFeedbackDto> OnChanged { get; set; }
 
     private bool _busy;

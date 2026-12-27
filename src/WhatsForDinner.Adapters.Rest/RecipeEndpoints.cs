@@ -56,7 +56,7 @@ internal static class RecipeEndpoints
             if (await get.ExecuteAsync(current.Id, id, servings, ct) is not { } view) return Results.NotFound();
             var record = (await records.ExecuteAsync(current.Id, ct)).GetValueOrDefault(id)
                          ?? new RecipeRecord(current.Id, id);
-            return Results.Ok(ToDto(view, record, links));
+            return Results.Ok(ToDto(view, record, links, current.Id));
         });
 
         recipes.MapPut("/{id:guid}/rating", async (Guid id, RatingDto body, CurrentHousehold current,
@@ -98,10 +98,11 @@ internal static class RecipeEndpoints
     private static RecipeFeedbackDto ToDto(RecipeRecord r) => new(r.Rating, RecipeRecord.MaxRating, r.IsFavorite,
         r.TimesCooked, [.. r.Past.Take(3).Select(p => new PastDishDto(p.Week.Year, p.Week.Week, p.IsSkipped))], r.IsBlocked);
 
-    private static RecipeDto ToDto(RecipeView view, RecipeRecord record, RecipeFileLinks links)
+    private static RecipeDto ToDto(RecipeView view, RecipeRecord record, RecipeFileLinks links,
+        Guid householdId)
     {
         var (id, c) = (view.Recipe.Id, view.Recipe.Content);
-        return new RecipeDto(id, c.Name, c.Headline, Url(links, id, c.Picture), Url(links, id, c.Card), Minutes(c),
+        return new RecipeDto(id, c.Name, c.Headline, Url(links, id, c.Picture), links.PdfUrlFor(householdId, id), Minutes(c),
             c.CaloriesPerServing,
             view.Allergens is not { } a
                 ? null

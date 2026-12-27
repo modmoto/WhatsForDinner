@@ -31,7 +31,7 @@
                 <p><a class="button secondary" href="recipes/own/@recipe.Id">Bearbeiten</a></p>
             }
             <PlanButtons RecipeId="recipe.Id" Name="@recipe.Name" OnlyWeek="OnlyWeek" NamesWeek="true" />
-            <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback"
+            <RecipeFeedback @key="recipe.Id" RecipeId="recipe.Id" Feedback="recipe.Feedback" PdfUrl="@recipe.PdfUrl"
                             OnChanged="@(f => _recipe = recipe with { Feedback = f })" />
         </header>
         <div class="recipe-body">
@@ -150,10 +150,6 @@
                             }
                         </ol>
                     </section>
-                }
-                @if (recipe.CardUrl is not null)
-                {
-                    <a class="button secondary" href="@recipe.CardUrl" target="_blank" rel="noopener">Rezeptkarte als PDF</a>
                 }
             </div>
         </div>

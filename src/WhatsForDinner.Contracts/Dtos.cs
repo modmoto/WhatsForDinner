@@ -128,7 +128,7 @@ public sealed record NewRecipeDto(Guid Id);
 
 /// <summary>Calories are per serving. Allergens null: neither the source nor the ingredients say anything.</summary>
 public sealed record RecipeDto(
-    Guid Id, string Name, string? Headline, string? PictureUrl, string? CardUrl, int? Minutes, int? Calories,
+    Guid Id, string Name, string? Headline, string? PictureUrl, string PdfUrl, int? Minutes, int? Calories,
     AllergensDto? Allergens, int Servings, IReadOnlyList<int> ServingChoices,
     IReadOnlyList<IngredientDto> Ingredients, IReadOnlyList<StepDto> Steps, RecipeFeedbackDto Feedback,
     bool IsOwn = false);

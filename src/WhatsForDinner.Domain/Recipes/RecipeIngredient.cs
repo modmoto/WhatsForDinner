@@ -7,15 +7,19 @@ public sealed class RecipeIngredient
 {
     private readonly SortedDictionary<int, Amount> _amounts;
 
-    public RecipeIngredient(string? name, IReadOnlyDictionary<int, Amount> amounts)
+    public RecipeIngredient(string? name, IReadOnlyDictionary<int, Amount> amounts, string? picture = null)
     {
         var trimmed = name?.Trim() ?? "";
         if (trimmed.Length == 0) throw new DomainException(DomainError.IngredientNameMissing);
         if (amounts.Keys.Any(servings => servings < 1)) throw new DomainException(DomainError.ServingsOutOfRange);
+        Picture = picture;
         (Name, _amounts) = (trimmed, new SortedDictionary<int, Amount>(amounts.ToDictionary()));
     }
 
     public string Name { get; }
+
+    /// <summary>File name in the recipe's folder.</summary>
+    public string? Picture { get; }
 
     /// <summary>Unchanged from the source, by servings. Empty: to taste.</summary>
     public IReadOnlyDictionary<int, Amount> Amounts => _amounts;
@@ -56,6 +60,9 @@ public sealed class RecipeIngredient
                 fewer.Value.Unit)
             : Proportional(fewer, servings);
 }
+
+/// <summary>Value per serving.</summary>
+public sealed record Nutrient(string Name, decimal Amount, string Unit);
 
 /// <summary>An ingredient for a chosen number of servings. No amount: to taste.</summary>
 public sealed record ScaledIngredient(string Name, Amount? Amount);

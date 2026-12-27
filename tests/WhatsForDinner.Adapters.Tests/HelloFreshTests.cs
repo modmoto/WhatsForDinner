@@ -87,7 +87,7 @@ public class HelloFreshTests
                 {
                     index = 1,
                     instructionsHTML = "<p>Boil <span style=\"color: red\">water</span>.<br>Add salt &amp; dust.</p>\n<ul><li>Stir</li></ul>",
-                    images = new object[] { new { path = "/abc/step-1a2b.jpg" } },
+                    images = new object[] { new { path = "/abc/step-1a2b.jpg", caption = "Boil" } },
                 },
             },
         });
@@ -103,7 +103,7 @@ public class HelloFreshTests
         Assert.Equal(["Lunar"], content.Cuisines);
         Assert.Equal(["Soups", "Vegetarisch"], content.Categories);
         Assert.Equal(
-            [new RecipeStep("Boil water.\nAdd salt & dust.\nStir", "step-1.jpg"), new RecipeStep("Serve hot.", null)],
+            [new RecipeStep("Boil water.\nAdd salt & dust.\nStir", "step-1.jpg", "Boil"), new RecipeStep("Serve hot.", null)],
             content.Steps);
         Assert.Equal(("picture.jpg", "card.pdf"), (content.Picture, content.Card));
         Assert.Equal(
@@ -113,6 +113,23 @@ public class HelloFreshTests
                 new SourceFile("step-1.jpg", new Uri("https://img.hellofresh.com/f_jpg,q_auto,w_800/hellofresh_s3/abc/step-1a2b.jpg")),
             ],
             recipe.Files);
+    }
+
+    [Fact]
+    public async Task Ingredient_pictures_are_only_loaded_without_a_card()
+    {
+        object Recipe(string? cardLink) => new
+        {
+            recipeId = "abc", name = "Moon Soup", cardLink,
+            ingredients = new[] { new { id = "i1", name = "Moon rice", imagePath = "/ingredient/i1.png" } },
+        };
+
+        var without = await FetchAsync(Recipe(null));
+        Assert.Equal("ingredient-i1.png", Assert.Single(without.Content.Ingredients).Picture);
+        Assert.Equal("ingredient-i1.png", Assert.Single(without.Files).Name);
+
+        var with = await FetchAsync(Recipe("https://www.hellofresh.de/recipecards/card/moon.pdf"));
+        Assert.Null(Assert.Single(with.Content.Ingredients).Picture);
     }
 
     [Fact]

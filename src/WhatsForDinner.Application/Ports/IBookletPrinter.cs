@@ -6,4 +6,7 @@ namespace WhatsForDinner.Application.Ports;
 public interface IBookletPrinter
 {
     byte[] Print(Booklet booklet);
+
+    /// <summary>The card of one recipe.</summary>
+    byte[] PrintRecipe(BookletDish dish);
 }

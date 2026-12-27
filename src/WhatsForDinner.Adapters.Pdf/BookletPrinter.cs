@@ -19,7 +19,7 @@ internal sealed class BookletPrinter : IBookletPrinter
     private const string Radish = "#c8184f";
     private const string Ink = "#231a29";
     private const string Muted = "#6b6272";
-    private const string Line = "#e4e5df";
+    private const string Zebra = "#faf0f3";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -32,7 +32,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         foreach (var dish in booklet.Weeks.SelectMany(w => w.Dishes).DistinctBy(d => d.RecipeId))
         {
             // printed on both sides, every recipe starts on a sheet of its own
-            if (pdf.PageCount % 2 != 0) pdf.AddPage().Size = PdfSharp.PageSize.A4;
+            if (pdf.PageCount % 2 != 0) Blank(pdf);
             Append(pdf, dish.Card ?? Page(dish));
         }
 
@@ -40,6 +40,15 @@ internal sealed class BookletPrinter : IBookletPrinter
         pdf.Save(bytes);
         return bytes.ToArray();
     }
+
+    private static void Blank(PdfDocument pdf)
+    {
+        var page = pdf.AddPage();
+        page.Size = PdfSharp.PageSize.A4;
+        page.Orientation = PageOrientation.Landscape;
+    }
+
+    public byte[] PrintRecipe(BookletDish dish) => dish.Card ?? Page(dish);
 
     private static void Append(PdfDocument pdf, byte[] part)
     {
@@ -83,41 +92,173 @@ internal sealed class BookletPrinter : IBookletPrinter
         });
     })).GeneratePdf();
 
-    /// <summary>For a recipe without a card of its own, such as the household's.</summary>
-    private static byte[] Page(BookletDish dish) => Document.Create(document => document.Page(page =>
+    /// <summary>
+    /// For a recipe without a card of its own, laid out like HelloFresh's: the dish and its ingredients on the
+    /// front, amounts and steps on the back.
+    /// </summary>
+    private static byte[] Page(BookletDish dish) => Document.Create(document =>
+    {
+        document.Page(page => Front(page, dish));
+        document.Page(page => Back(page, dish));
+    }).GeneratePdf();
+
+    private static void Front(PageDescriptor page, BookletDish dish)
     {
         Style(page);
-        page.Content().Column(content =>
+        page.Content().ScaleToFit().Column(content =>
         {
-            content.Spacing(10);
-            content.Item().Text(dish.Name).FontSize(24).Bold().FontColor(Radish);
-            if (dish.Headline is not null) content.Item().Text(dish.Headline).FontSize(13);
-            content.Item().Text(Facts(dish)).FontColor(Muted);
-            if (dish.Picture is not null) content.Item().MaxHeight(220).Image(dish.Picture).FitArea();
-            if (dish.Ingredients.Count > 0) content.Item().PaddingTop(8).Text("Zutaten").FontSize(15).Bold();
-            foreach (var ingredient in dish.Ingredients)
-                content.Item().BorderBottom(1).BorderColor(Line).Row(row =>
-                {
-                    row.ConstantItem(100).Text(AmountOf(ingredient.Amount));
-                    row.RelativeItem().Text(ingredient.Name);
-                });
-            if (dish.Steps.Count > 0) content.Item().PaddingTop(8).Text("Zubereitung").FontSize(15).Bold();
-            for (var i = 0; i < dish.Steps.Count; i++)
+            content.Spacing(14);
+            content.Item().Row(row =>
             {
-                var (number, step) = (i + 1, dish.Steps[i]);
-                content.Item().Row(row =>
+                row.ConstantItem(170).Text("Was gibt’s\nzu essen?").FontSize(24).Bold().FontColor(Radish);
+                row.RelativeItem().Column(title =>
                 {
-                    row.ConstantItem(24).Text($"{number}.").Bold().FontColor(Radish);
-                    row.RelativeItem().Text(step);
+                    title.Item().Text(dish.Name).FontSize(22).Bold();
+                    if (dish.Headline is not null) title.Item().Text(dish.Headline).FontSize(13).Bold();
+                    title.Item().PaddingTop(8).Text(Facts(dish)).FontSize(11);
                 });
-            }
+            });
+            content.Item().Height(430).Row(row =>
+            {
+                row.Spacing(16);
+                var picture = row.RelativeItem(1);
+                if (dish.Picture is not null) picture.Image(dish.Picture).FitArea();
+                row.ConstantItem(180).ScaleToFit().Column(list =>
+                {
+                    list.Spacing(8);
+                    foreach (var pair in dish.Ingredients.Chunk(2))
+                        list.Item().Row(cells =>
+                        {
+                            cells.Spacing(8);
+                            foreach (var ingredient in pair)
+                                cells.RelativeItem().Column(cell =>
+                                {
+                                    if (ingredient.Picture is not null)
+                                        cell.Item().Height(44).AlignCenter().Image(ingredient.Picture).FitArea();
+                                    cell.Item().Text(ingredient.Name).FontSize(8).AlignCenter();
+                                });
+                            if (pair.Length == 1) cells.RelativeItem();
+                        });
+                });
+            });
         });
-    })).GeneratePdf();
+    }
+
+    private static void Back(PageDescriptor page, BookletDish dish)
+    {
+        Style(page);
+        page.Content().ScaleToFit().Row(row =>
+        {
+            row.ConstantItem(210).BorderRight(1.5f).BorderColor(Ink).PaddingRight(12).Column(side => Side(side, dish));
+            row.RelativeItem().PaddingLeft(14).Column(steps =>
+            {
+                steps.Spacing(14);
+                var number = 0;
+                foreach (var three in dish.Steps.Chunk(3))
+                    steps.Item().Row(cells =>
+                    {
+                        cells.Spacing(14);
+                        foreach (var step in three) Step(cells.RelativeItem(), ++number, step);
+                        for (var empty = three.Length; empty < 3; empty++) cells.RelativeItem();
+                    });
+                // HelloFresh often ends the last step with it
+                if (dish.Steps.Count > 0 && !dish.Steps[^1].Text.Contains("Guten Appetit"))
+                    steps.Item().Text("Guten Appetit!").Bold().FontColor(Radish);
+            });
+        });
+    }
+
+    private static void Side(ColumnDescriptor side, BookletDish dish)
+    {
+        side.Spacing(8);
+        side.Item().Text("Los geht’s").FontSize(24).Bold().FontColor(Radish);
+        if (dish.Utensils.Count > 0)
+            side.Item().Background(Radish).Padding(6).Column(box =>
+            {
+                box.Item().Text("Kochutensilien").FontSize(12).Bold().FontColor(Colors.White);
+                box.Item().Text(string.Join(", ", dish.Utensils)).FontSize(8).FontColor(Colors.White);
+            });
+
+        if (dish.Ingredients.Count > 0)
+        {
+            var (fewest, most) = (dish.ServingChoices[0], dish.ServingChoices[^1]);
+            side.Item().Text($"Zutaten {fewest} – {most} Personen").FontSize(13).Bold().FontColor(Radish);
+            side.Item().Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.RelativeColumn();
+                    foreach (var _ in dish.ServingChoices) columns.ConstantColumn(40);
+                });
+                table.Cell().Background(Zebra);
+                foreach (var servings in dish.ServingChoices)
+                    table.Cell().Background(Zebra).AlignCenter().Text($"{servings}P").FontSize(8).Bold();
+                for (var i = 0; i < dish.Ingredients.Count; i++)
+                {
+                    var (ingredient, background) = (dish.Ingredients[i], i % 2 == 0 ? "#ffffff" : Zebra);
+                    table.Cell().Background(background).Padding(2).Text(ingredient.Name).FontSize(8);
+                    if (ingredient.Amounts.All(a => a is null))
+                    {
+                        table.Cell().ColumnSpan((uint)dish.ServingChoices.Count).Background(background).Padding(2)
+                            .AlignCenter().Text(AmountOf(null)).FontSize(8);
+                        continue;
+                    }
+
+                    for (var choice = 0; choice < dish.ServingChoices.Count; choice++)
+                    {
+                        var amount = table.Cell().Background(background).Padding(2).AlignCenter()
+                            .Text(AmountOf(ingredient.Amounts[choice])).FontSize(8);
+                        if (dish.ServingChoices[choice] == dish.Servings) amount.Bold();
+                    }
+                }
+            });
+        }
+
+        if (dish.Nutrition.Count > 0)
+        {
+            side.Item().PaddingTop(6).Text("Durchschnittliche Nährwerte pro Portion")
+                .FontSize(13).Bold().FontColor(Radish);
+            side.Item().Column(values =>
+            {
+                for (var i = 0; i < dish.Nutrition.Count; i++)
+                {
+                    var nutrient = dish.Nutrition[i];
+                    values.Item().Background(i % 2 == 0 ? Zebra : "#ffffff").Padding(2).Row(line =>
+                    {
+                        line.RelativeItem().Text(nutrient.Name).FontSize(8);
+                        line.AutoItem().Text($"{nutrient.Amount.ToString("0.#", German)} {nutrient.Unit}").FontSize(8);
+                    });
+                }
+            });
+        }
+
+        if (dish.Allergens.Count > 0)
+            side.Item().Text(text =>
+            {
+                text.DefaultTextStyle(t => t.FontSize(8));
+                text.Span("Allergene: ").Bold();
+                text.Span(string.Join(", ", dish.Allergens.Select(a => AllergenTexts.Of(a.ToString()))));
+            });
+    }
+
+    private static void Step(IContainer cell, int number, BookletStep step) => cell.Column(column =>
+    {
+        column.Spacing(4);
+        if (step.Picture is not null)
+            column.Item().Height(115).Layers(layers =>
+            {
+                layers.PrimaryLayer().Image(step.Picture).FitArea();
+                layers.Layer().AlignTop().AlignLeft().Width(22).Height(22).Background(Colors.White)
+                    .AlignCenter().AlignMiddle().Text($"{number}").FontSize(13).Bold().FontColor(Radish);
+            });
+        column.Item().Text(step.Title ?? $"Schritt {number}").FontSize(13).Bold().FontColor(Radish);
+        column.Item().Text(step.Text).FontSize(9);
+    });
 
     private static void Style(PageDescriptor page)
     {
-        page.Size(PageSizes.A4);
-        page.Margin(40);
+        page.Size(PageSizes.A4.Landscape());
+        page.Margin(24);
         page.DefaultTextStyle(t => t.FontSize(11).FontColor(Ink));
     }
 

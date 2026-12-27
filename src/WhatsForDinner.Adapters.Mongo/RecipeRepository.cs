@@ -23,6 +23,8 @@ internal sealed class RecipeDoc
     public int? CaloriesPerServing { get; set; }
     public List<IngredientDoc> Ingredients { get; set; } = [];
     public List<StepDoc> Steps { get; set; } = [];
+    public List<string> Utensils { get; set; } = [];
+    public List<NutrientDoc> Nutrition { get; set; } = [];
     public AllergensDoc? Allergens { get; set; }
     public Diet? Diet { get; set; }
     public List<string> Cuisines { get; set; } = [];
@@ -37,6 +39,17 @@ internal sealed class IngredientDoc
 {
     public string Name { get; set; } = "";
     public List<AmountDoc> Amounts { get; set; } = [];
+    public string? Picture { get; set; }
+}
+
+internal sealed class NutrientDoc
+{
+    public string Name { get; set; } = "";
+
+    [BsonRepresentation(BsonType.Decimal128)]
+    public decimal Amount { get; set; }
+
+    public string Unit { get; set; } = "";
 }
 
 internal sealed class AmountDoc
@@ -53,6 +66,7 @@ internal sealed class StepDoc
 {
     public string Text { get; set; } = "";
     public string? Picture { get; set; }
+    public string? Title { get; set; }
 }
 
 internal sealed class AllergensDoc
@@ -155,6 +169,7 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
                 .. content.Ingredients.Select(i => new IngredientDoc
                 {
                     Name = i.Name,
+                    Picture = i.Picture,
                     Amounts =
                     [
                         .. i.Amounts.Select(a => new AmountDoc
@@ -162,7 +177,9 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
                     ],
                 }),
             ],
-            Steps = [.. content.Steps.Select(s => new StepDoc { Text = s.Text, Picture = s.Picture })],
+            Steps = [.. content.Steps.Select(s => new StepDoc { Text = s.Text, Picture = s.Picture, Title = s.Title })],
+            Utensils = [.. content.Utensils],
+            Nutrition = [.. content.Nutrition.Select(n => new NutrientDoc { Name = n.Name, Amount = n.Amount, Unit = n.Unit })],
             Allergens = content.Allergens is not { } allergens
                 ? null
                 : new AllergensDoc
@@ -198,9 +215,11 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
             Ingredients =
             [
                 .. d.Ingredients.Select(i => new RecipeIngredient(
-                    i.Name, i.Amounts.ToDictionary(a => a.Servings, a => new Amount(a.Value, Unit.Of(a.Unit))))),
+                    i.Name, i.Amounts.ToDictionary(a => a.Servings, a => new Amount(a.Value, Unit.Of(a.Unit))), i.Picture)),
             ],
-            Steps = [.. d.Steps.Select(s => new RecipeStep(s.Text, s.Picture))],
+            Steps = [.. d.Steps.Select(s => new RecipeStep(s.Text, s.Picture, s.Title))],
+            Utensils = d.Utensils,
+            Nutrition = [.. d.Nutrition.Select(n => new Nutrient(n.Name, n.Amount, n.Unit))],
             Allergens = d.Allergens is { } a ? new(a.Contained, a.Traces, a.HasUnspecifiedTraces, a.IsIncomplete) : null,
             Diet = d.Diet,
             Cuisines = d.Cuisines,

@@ -1,3 +1,4 @@
+using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Pantry;
 using WhatsForDinner.Domain.Recipes;
 
@@ -8,26 +9,7 @@ public static class RecipeTexts
 {
     public const string ToTaste = "nach Geschmack";
 
-    public static string Allergen(string code) => Enum.TryParse<Allergen>(code, out var allergen)
-        ? allergen switch
-        {
-            Domain.Recipes.Allergen.Gluten => "Gluten",
-            Domain.Recipes.Allergen.Crustaceans => "Krebstiere",
-            Domain.Recipes.Allergen.Eggs => "Eier",
-            Domain.Recipes.Allergen.Fish => "Fisch",
-            Domain.Recipes.Allergen.Peanuts => "Erdnüsse",
-            Domain.Recipes.Allergen.Soy => "Soja",
-            Domain.Recipes.Allergen.Milk => "Milch",
-            Domain.Recipes.Allergen.Nuts => "Schalenfrüchte",
-            Domain.Recipes.Allergen.Celery => "Sellerie",
-            Domain.Recipes.Allergen.Mustard => "Senf",
-            Domain.Recipes.Allergen.Sesame => "Sesam",
-            Domain.Recipes.Allergen.Sulphites => "Sulfite",
-            Domain.Recipes.Allergen.Lupin => "Lupinen",
-            Domain.Recipes.Allergen.Molluscs => "Weichtiere",
-            _ => code,
-        }
-        : code;
+    public static string Allergen(string code) => AllergenTexts.Of(code);
 
     /// <summary>Null: an ingredient the catalogue does not know.</summary>
     public static string Aisle(string? code) => code switch
