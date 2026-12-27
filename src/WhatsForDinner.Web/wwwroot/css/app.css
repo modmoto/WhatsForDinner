@@ -58,7 +58,7 @@ h1:focus { outline: none; }
     padding: calc(.375rem + env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .375rem max(var(--pad), env(safe-area-inset-left));
     background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: .4rem; margin-right: auto; color: var(--ink); font: 800 .8125rem/1 var(--display); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: .4rem; margin-right: auto; color: var(--ink); font: 800 .8125rem/1 var(--display); text-align: center; text-decoration: none; }
 .brand img { width: 2.5rem; height: 2.5rem; }
 .brand strong { display: block; font-size: 1.5rem; letter-spacing: -.02em; }
 .sign-in { padding: 0 .375rem; background: none; color: var(--ink); font-size: .8125rem; }

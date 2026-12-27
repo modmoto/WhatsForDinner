@@ -266,9 +266,9 @@ internal sealed class BookletPrinter : IBookletPrinter
     {
         row.Spacing(8);
         row.ConstantItem(46).Height(46).Svg(Logo);
-        row.RelativeItem().AlignMiddle().Column(name =>
+        row.AutoItem().AlignMiddle().Column(name =>
         {
-            name.Item().Text("Whats For").FontFamily(Display).FontSize(13).ExtraBold().LineHeight(0.9f);
+            name.Item().AlignCenter().Text("Whats For").FontFamily(Display).FontSize(13).ExtraBold().LineHeight(0.9f);
             name.Item().Text("Dinner").FontFamily(Display).FontSize(27).ExtraBold().LineHeight(0.9f);
         });
     });
