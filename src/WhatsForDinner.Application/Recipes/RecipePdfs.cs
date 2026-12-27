@@ -18,7 +18,7 @@ public sealed record SheetStep(string? Title, string Text, byte[]? Picture);
 public sealed class RecipePdfs(IRecipeFiles files, IBookletPrinter printer, IIngredientRepository ingredients)
 {
     // a new layout needs a new name, so PDFs of the old one are made again
-    public const string FileName = "recipe-v2.pdf";
+    public const string FileName = "recipe-v3.pdf";
 
     private static readonly int[] Servings = [2, 3, 4];
 

@@ -261,7 +261,8 @@ internal sealed class BookletPrinter : IBookletPrinter
         column.Item().Text(step.Text).FontSize(9);
     });
 
-    private static void Brand(IContainer container) => container.Row(row =>
+    // as high as the logo, else the name sinks to the middle of what stands beside it
+    private static void Brand(IContainer container) => container.AlignTop().Height(34).Row(row =>
     {
         row.Spacing(8);
         row.ConstantItem(34).Height(34).Svg(Logo);
