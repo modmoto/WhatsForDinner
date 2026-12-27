@@ -6,7 +6,7 @@ namespace WhatsForDinner.Application.Recipes;
 public sealed record ImportedRecipe(Guid Id, bool IsChanged);
 
 /// <summary>Stores a recipe of the source with its files; shared by the menu and the archive sync.</summary>
-public sealed class RecipeImport(IRecipeSource source, IRecipeRepository recipes, IRecipeFiles files)
+public sealed class RecipeImport(IRecipeSource source, IRecipeRepository recipes, IRecipeFiles files, RecipePdfs pdfs)
 {
     /// <summary>Created is called as soon as a new recipe is stored, even if its downloads fail then.</summary>
     public async Task<ImportedRecipe> StoreAsync(SourceRecipe page, Action created, CancellationToken ct = default)
@@ -35,6 +35,7 @@ public sealed class RecipeImport(IRecipeSource source, IRecipeRepository recipes
         var there = await DownloadAsync(recipe.Id, page, stored, ct);
         recipe.Change(page.Content.WithFilesOnly(there.Select(f => f.Name).ToHashSet()));
         var changed = await recipes.SaveAsync(new SyncedRecipe(recipe, page.UpdatedAt, there, source.ParserVersion), ct);
+        await pdfs.BuildAsync(recipe, ct);
         return new ImportedRecipe(recipe.Id, changed && stored is not null);
     }
 
@@ -45,14 +46,17 @@ public sealed class RecipeImport(IRecipeSource source, IRecipeRepository recipes
         var there = new List<SourceFile>();
         foreach (var file in page.Files)
         {
-            var unchanged = stored is not null && stored.UpdatedAt == page.UpdatedAt && stored.Files.Contains(file);
-            if (!unchanged || !await files.ExistsAsync(recipeId, file.Name, ct))
+            var folder = RecipeFolders.Of(recipeId, file.Name);
+            // a shared picture may be there from another recipe
+            var unchanged = folder != recipeId
+                || (stored is not null && stored.UpdatedAt == page.UpdatedAt && stored.Files.Contains(file));
+            if (!unchanged || !await files.ExistsAsync(folder, file.Name, ct))
             {
                 await using var content = await source.OpenFileAsync(file.Url, ct);
-                if (content is not null) await files.SaveAsync(recipeId, file.Name, content, ct);
+                if (content is not null) await files.SaveAsync(folder, file.Name, content, ct);
             }
 
-            if (await files.ExistsAsync(recipeId, file.Name, ct)) there.Add(file);
+            if (await files.ExistsAsync(folder, file.Name, ct)) there.Add(file);
         }
 
         return there;

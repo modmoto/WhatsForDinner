@@ -30,7 +30,7 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 # app (API + Blazor WASM)
 ENV ASPNETCORE_HTTP_PORTS=80
-# recipe pictures and PDF cards; a new volume mounted here takes over the owner
+# recipe pictures and PDFs; a new volume mounted here takes over the owner
 ENV Files__Path=/data/files
 RUN mkdir -p /data/files && chown $APP_UID /data/files
 USER $APP_UID

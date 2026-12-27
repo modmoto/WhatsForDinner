@@ -404,6 +404,8 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<Recipe>>([Curry]);
 
+        public Task<IReadOnlyList<Guid>> SourceIdsAsync(CancellationToken ct = default) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<Recipe>>([Curry]);
 

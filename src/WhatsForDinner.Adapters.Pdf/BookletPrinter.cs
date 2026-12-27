@@ -8,12 +8,13 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Pdf;
 
-/// <summary>A recipe on the plan of two weeks is printed once.</summary>
+/// <summary>Recipes are laid out like HelloFresh's cards. A recipe on the plan of two weeks is printed once.</summary>
 internal sealed class BookletPrinter : IBookletPrinter
 {
     private const string Radish = "#c8184f";
@@ -21,6 +22,7 @@ internal sealed class BookletPrinter : IBookletPrinter
     private const string Muted = "#6b6272";
     private const string Zebra = "#faf0f3";
 
+    private static readonly string Logo = LoadLogo();
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
     static BookletPrinter() => Settings.License = LicenseType.Community;
@@ -33,7 +35,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         {
             // printed on both sides, every recipe starts on a sheet of its own
             if (pdf.PageCount % 2 != 0) Blank(pdf);
-            Append(pdf, dish.Card ?? Page(dish));
+            Append(pdf, dish.Pdf);
         }
 
         var bytes = new MemoryStream();
@@ -48,8 +50,6 @@ internal sealed class BookletPrinter : IBookletPrinter
         page.Orientation = PageOrientation.Landscape;
     }
 
-    public byte[] PrintRecipe(BookletDish dish) => dish.Card ?? Page(dish);
-
     private static void Append(PdfDocument pdf, byte[] part)
     {
         using var source = PdfReader.Open(new MemoryStream(part), PdfDocumentOpenMode.Import);
@@ -61,7 +61,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         Style(page);
         page.Header().PaddingBottom(24).Column(header =>
         {
-            header.Item().Text("Was gibt’s zu essen?").FontSize(36).Bold().FontColor(Radish);
+            header.Item().Element(Brand);
             header.Item().Text("Unser Kochplan").FontSize(16).FontColor(Muted);
         });
         page.Content().Column(content =>
@@ -85,24 +85,21 @@ internal sealed class BookletPrinter : IBookletPrinter
                         {
                             text.Item().Text(dish.Name).FontSize(14).Bold();
                             if (dish.Headline is not null) text.Item().Text(dish.Headline).FontColor(Muted);
-                            text.Item().Text(Facts(dish)).FontSize(9).FontColor(Muted);
+                            text.Item().Text(Facts(dish.Servings, dish.Minutes, dish.Calories)).FontSize(9).FontColor(Muted);
                         });
                     });
             }
         });
     })).GeneratePdf();
 
-    /// <summary>
-    /// For a recipe without a card of its own, laid out like HelloFresh's: the dish and its ingredients on the
-    /// front, amounts and steps on the back.
-    /// </summary>
-    private static byte[] Page(BookletDish dish) => Document.Create(document =>
+    /// <summary>The dish and its ingredients on the front, amounts and steps on the back.</summary>
+    public byte[] PrintRecipe(RecipeSheet sheet) => Document.Create(document =>
     {
-        document.Page(page => Front(page, dish));
-        document.Page(page => Back(page, dish));
+        document.Page(page => Front(page, sheet));
+        document.Page(page => Back(page, sheet));
     }).GeneratePdf();
 
-    private static void Front(PageDescriptor page, BookletDish dish)
+    private static void Front(PageDescriptor page, RecipeSheet dish)
     {
         Style(page);
         page.Content().ScaleToFit().Column(content =>
@@ -110,12 +107,12 @@ internal sealed class BookletPrinter : IBookletPrinter
             content.Spacing(14);
             content.Item().Row(row =>
             {
-                row.ConstantItem(170).Text("Was gibt’s\nzu essen?").FontSize(24).Bold().FontColor(Radish);
+                row.ConstantItem(230).Element(Brand);
                 row.RelativeItem().Column(title =>
                 {
                     title.Item().Text(dish.Name).FontSize(22).Bold();
                     if (dish.Headline is not null) title.Item().Text(dish.Headline).FontSize(13).Bold();
-                    title.Item().PaddingTop(8).Text(Facts(dish)).FontSize(11);
+                    title.Item().PaddingTop(8).Text(Facts(null, dish.Minutes, dish.Calories)).FontSize(11);
                 });
             });
             content.Item().Height(430).Row(row =>
@@ -144,7 +141,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         });
     }
 
-    private static void Back(PageDescriptor page, BookletDish dish)
+    private static void Back(PageDescriptor page, RecipeSheet dish)
     {
         Style(page);
         page.Content().ScaleToFit().Row(row =>
@@ -168,7 +165,7 @@ internal sealed class BookletPrinter : IBookletPrinter
         });
     }
 
-    private static void Side(ColumnDescriptor side, BookletDish dish)
+    private static void Side(ColumnDescriptor side, RecipeSheet dish)
     {
         side.Spacing(8);
         side.Item().Text("Los geht’s").FontSize(24).Bold().FontColor(Radish);
@@ -206,9 +203,8 @@ internal sealed class BookletPrinter : IBookletPrinter
 
                     for (var choice = 0; choice < dish.ServingChoices.Count; choice++)
                     {
-                        var amount = table.Cell().Background(background).Padding(2).AlignCenter()
+                        table.Cell().Background(background).Padding(2).AlignCenter()
                             .Text(AmountOf(ingredient.Amounts[choice])).FontSize(8);
-                        if (dish.ServingChoices[choice] == dish.Servings) amount.Bold();
                     }
                 }
             });
@@ -241,7 +237,7 @@ internal sealed class BookletPrinter : IBookletPrinter
             });
     }
 
-    private static void Step(IContainer cell, int number, BookletStep step) => cell.Column(column =>
+    private static void Step(IContainer cell, int number, SheetStep step) => cell.Column(column =>
     {
         column.Spacing(4);
         if (step.Picture is not null)
@@ -255,6 +251,20 @@ internal sealed class BookletPrinter : IBookletPrinter
         column.Item().Text(step.Text).FontSize(9);
     });
 
+    private static void Brand(IContainer container) => container.Row(row =>
+    {
+        row.Spacing(8);
+        row.ConstantItem(34).Height(34).Svg(Logo);
+        row.RelativeItem().AlignMiddle().Text("Whats For Dinner").FontSize(20).ExtraBold();
+    });
+
+    private static string LoadLogo()
+    {
+        using var stream = typeof(BookletPrinter).Assembly.GetManifestResourceStream("logo.svg")!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
     private static void Style(PageDescriptor page)
     {
         page.Size(PageSizes.A4.Landscape());
@@ -262,11 +272,11 @@ internal sealed class BookletPrinter : IBookletPrinter
         page.DefaultTextStyle(t => t.FontSize(11).FontColor(Ink));
     }
 
-    private static string Facts(BookletDish dish) => string.Join(" · ", new[]
+    private static string Facts(int? servings, int? minutes, int? calories) => string.Join(" · ", new[]
     {
-        dish.Servings == 1 ? "1 Portion" : $"{dish.Servings} Portionen",
-        dish.Minutes is { } minutes ? $"{minutes} Min." : null,
-        dish.Calories is { } calories ? $"{calories} kcal" : null,
+        servings switch { null => null, 1 => "1 Portion", { } several => $"{several} Portionen" },
+        minutes is { } m ? $"{m} Min." : null,
+        calories is { } c ? $"{c} kcal" : null,
     }.OfType<string>());
 
     private static string AmountOf(Amount? amount) =>

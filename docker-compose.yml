@@ -9,7 +9,7 @@ services:
       - Mongo__ConnectionString=mongodb://admin:${DB_SECRET}@mongo-db-whats-for-dinner-${CONTAINER_SUFFIX}:27017/?authSource=admin
       # host of this stage's identity provider (no "https://"); unset or empty = production
       - Auth__Authority=https://${IDENTITY_BASE_URI:-identity.modmoto.dev}
-      # recipe pictures and PDF cards; the image prepares /data/files for the app user
+      # recipe pictures and PDFs; the image prepares /data/files for the app user
       - Files__Path=${FILES_PATH:-/data/files}
       # lets a sync elsewhere store files here; unset = no uploads
       - Upload__Key=${FILES_UPLOAD_KEY:-}

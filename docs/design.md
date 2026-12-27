@@ -137,7 +137,7 @@ household id.
 | Port | Adapter | Purpose |
 |---|---|---|
 | `IRecipeSource` | `Adapters.HelloFresh` | Weekly menus, recipe list, recipe data, files |
-| `IRecipeFiles` | `Adapters.Files` | Images and PDF cards in the volume |
+| `IRecipeFiles` | `Adapters.Files` | Images and recipe PDFs in the volume |
 | `IRecipeRepository`, `IHouseholdRepository`, `IRecipeRecordRepository`, `IWeekPlanRepository`, `IShoppingTickRepository`, `IPantryRepository` | `Adapters.Mongo` | Data |
 | `IIngredientRepository` | `Adapters.Ingredients` | Ingredient catalogue from the seed file |
 | `IReminderRepository` | `Adapters.Mongo` | Subscribed devices, weeks looked at |
@@ -157,8 +157,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 4 | Sign-in with the shared identity provider, role `admin-whats-for-dinner` | One account for all apps, no passwords stored here |
 | 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees a notice whom to contact | Closed beta, access is granted per user at the identity provider |
 | 6 | Recipes come from hellofresh.de: the public weekly menus and the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
-| 7 | Recipe data and file paths in MongoDB, images and PDF cards as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
-| 8 | The HelloFresh sync downloads everything, including all PDF cards and images; the app never links to HelloFresh | Everything is available locally |
+| 7 | Recipe data and file paths in MongoDB, images and recipe PDFs as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
+| 8 | The HelloFresh sync downloads all images, no PDF cards (they are generated, 144); the app never links to HelloFresh | Everything is available locally |
 | 9 | UI texts are German, directly in the `.razor` files; code, routes, docs and domain terms stay English | Recipes and users are German; one language needs no translation layer |
 | 10 | The domain reports errors as codes, `Web` holds the German texts | Keeps UI texts out of the domain |
 | 11 | One rating per recipe and household | Simple; the household agrees on a number |
@@ -298,7 +298,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 141 | A chosen recipe stays even if it is incomplete, shares its name with another or is rated 1-2. Only the diet profile removes it | The household picked it on purpose |
 | 142 | A rated recipe shows its stars instead of a badge (replaces "Letztes Mal lecker" of 89) | Says more in the same room |
 | 143 | "Have it" on a recipe or the list puts a full pack into the pantry (changes 95, 98 and 104). "Reicht noch" in the pantry still sets the estimate of 95. Oil and white wine vinegar count as 750 ml bottles | "140 ml vinegar" looked made up; a bottle is what stands at home |
-| 144 | The booklet is built on the server with QuestPDF (`Adapters.Pdf`, community licence): a cover, then HelloFresh's card of each dish, else two landscape pages in the layout of that card (without HelloFresh's logo): picture and ingredients, then amounts for 2-4, nutrition and the steps with their pictures. Skipped dishes are left out, a dish of both weeks is printed once. Cards keep their own serving columns. Blank pages (PDFsharp) let every recipe start on a front, for printing on both sides | One file to print; merging needs no work in the browser |
+| 144 | Every recipe gets a PDF of our own in the layout of HelloFresh's cards (app logo, two landscape pages: picture and ingredients; amounts for 2-4, nutrition, steps with pictures). HelloFresh's cards are not used: some recipes have none, and all look alike this way. The sync makes it when it stores a recipe; the archive sync also makes missing ones without reading the page again; a household's recipe on saving. The booklet (QuestPDF, community licence) is a cover plus these files, merged with PDFsharp, blank pages for printing on both sides | No layout work on a download |
 | 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 140 | Apple Notes is removed: button, shortcut guide, stored sent lines. The list is copied or shared by hand. Replaces 17, 71 to 75 and 138 | The user finds the shortcut way too clumsy |
 | 147 | The menu sync reads only the next two weeks, not the current one. A recipe page that does not exist yet (404) is no failure and does not count to the limit of 39 | More is not needed; menus name dishes before their pages are published |
@@ -338,8 +338,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 182 | The profile says that saving allergies is consent to store them | They are health data (Art. 9 GDPR) |
 | 183 | Staying signed in: Without "Stay signed in" at the identity provider the id token carries `session_only`; the app then keeps the sign-in in `sessionStorage`, so it ends with the tab | Decided by the user (checkbox) |
 | 184 | The top bar stays at the top and is opaque; name, admin link and sign-out are in a user menu there | iOS blurs the top of the installed app without such a bar; less crowded on small screens |
-| 185 | The recipe page has a download button for the PDF of this recipe (beside the favorite), the card or the laid out pages; it replaces the link below the steps | Also recipes without a card can be printed |
-| 186 | Ingredient pictures are only downloaded for recipes without a card (parser version 2 reads all pages again) | Only the laid out pages show them; the card has its own |
+| 185 | The recipe page has a download button for the PDF of this recipe beside the favorite; it replaces the link below the steps | One place for it |
+| 186 | Ingredient pictures are stored once for all recipes (folder of its own) | The same ingredient is in many recipes |
 
 ## Plan
 
@@ -498,7 +498,7 @@ Technical:
   ingredients is not built.
 - Browsing speed with the whole archive is not measured.
 - Archive recipes are not proposed for a week, only the menus of the last weeks are (56).
-- Room needed on the server for files: up to 30 GB for PDF cards, main images about 3 GB, step images more (not
+- Room needed on the server for files: recipe PDFs (under 1 MB each), main images about 3 GB, step images more (not
   measured).
 - The files volume is not backed up. It holds the photos of own recipes (7.3), which cannot be synced again.
 - Invitations (5.1) were not tried with the real identity provider or on an iPhone. A link tapped there opens in Safari,

@@ -5,6 +5,7 @@
     <ProjectReference Include="..\WhatsForDinner.Adapters.HelloFresh\WhatsForDinner.Adapters.HelloFresh.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Files\WhatsForDinner.Adapters.Files.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Ingredients\WhatsForDinner.Adapters.Ingredients.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.Pdf\WhatsForDinner.Adapters.Pdf.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Mongo\WhatsForDinner.Adapters.Mongo.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.WebPush\WhatsForDinner.Adapters.WebPush.csproj" />
   </ItemGroup>

@@ -12,6 +12,7 @@ public sealed class SyncArchive(
     IRecipeRepository recipes,
     IRecipeFiles files,
     RecipeImport import,
+    RecipePdfs pdfs,
     IArchiveRepository archive,
     ISyncQueue queue,
     ArchiveOptions options,
@@ -40,7 +41,7 @@ public sealed class SyncArchive(
             {
                 ArchiveState.DiskFull => "Stopped: the disk of the files is almost full.",
                 ArchiveState.Failed => $"Stopped after {FailuresInARow} failures in a row.",
-                _ => _failed > 0 ? $"{_failed} recipe pages failed, see the log lines." : null,
+                _ => _failed > 0 ? $"{_failed} recipes failed, see the log lines." : null,
             };
         }
         catch (SourceRefusedException e)
@@ -77,7 +78,11 @@ public sealed class SyncArchive(
         while (true)
         {
             var pending = await archive.PendingAsync(Batch, ct);
-            if (pending.Count == 0) return await EndAsync(sync.Run, ArchiveState.Done, ct);
+            if (pending.Count == 0)
+            {
+                if (await BuildMissingPdfsAsync(sync.Run, until, ct)) return true;
+                return await EndAsync(sync.Run, ArchiveState.Done, ct);
+            }
 
             foreach (var page in pending)
             {
@@ -103,6 +108,35 @@ public sealed class SyncArchive(
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// For recipes whose page is not read again, such as after a new layout. True: there is more to do.
+    /// </summary>
+    private async Task<bool> BuildMissingPdfsAsync(Guid run, DateTimeOffset until, CancellationToken ct)
+    {
+        var ids = await recipes.SourceIdsAsync(ct);
+        for (var i = 0; i < ids.Count; i++)
+        {
+            if (await files.ExistsAsync(ids[i], RecipePdfs.FileName, ct)) continue;
+            if (!IsCurrent(await archive.LoadAsync(ct), run)) return false;
+            if (IsDiskFull()) return await EndAsync(run, ArchiveState.DiskFull, ct);
+
+            try
+            {
+                if ((await recipes.FindAsync(ids[i], ct))?.Recipe is { } recipe) await pdfs.BuildAsync(recipe, ct);
+            }
+            catch (Exception e) when (!ct.IsCancellationRequested)
+            {
+                log.LogWarning(e, "No PDF for recipe {Recipe}", ids[i]);
+                _failed++;
+            }
+
+            progress.Report("PDF", i + 1, ids.Count);
+            if (clock.Now >= until) return true;
+        }
+
+        return false;
     }
 
     private async Task ListAsync(CancellationToken ct)
@@ -149,7 +183,7 @@ public sealed class SyncArchive(
         if (stored.ParserVersion < source.ParserVersion || stored.UpdatedAt is not { } updated) return false;
         if (page.ChangedAt is { } changed && updated < changed) return false;
         foreach (var file in stored.Files)
-            if (!await files.ExistsAsync(stored.Recipe.Id, file.Name, ct))
+            if (!await files.ExistsAsync(RecipeFolders.Of(stored.Recipe.Id, file.Name), file.Name, ct))
                 return false;
         return true;
     }

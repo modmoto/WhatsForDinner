@@ -8,7 +8,7 @@ namespace WhatsForDinner.Application.Recipes;
 /// The recipes a household wrote itself. Every method works on those of the given household only; false or null:
 /// it has no such recipe.
 /// </summary>
-public sealed class OwnRecipes(IRecipeRepository recipes, IRecipeFiles files)
+public sealed class OwnRecipes(IRecipeRepository recipes, IRecipeFiles files, RecipePdfs pdfs)
 {
     public const int MostPerHousehold = 500;
 
@@ -81,6 +81,9 @@ public sealed class OwnRecipes(IRecipeRepository recipes, IRecipeFiles files)
         return content;
     }
 
-    private Task SaveAsync(Recipe recipe, CancellationToken ct) =>
-        recipes.SaveAsync(new SyncedRecipe(recipe, null, []), ct);
+    private async Task SaveAsync(Recipe recipe, CancellationToken ct)
+    {
+        await recipes.SaveAsync(new SyncedRecipe(recipe, null, []), ct);
+        await pdfs.BuildAsync(recipe, ct);
+    }
 }

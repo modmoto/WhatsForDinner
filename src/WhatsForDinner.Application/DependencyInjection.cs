@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddSingleton<RecipeShelf>();
         services.AddScoped<SearchRecipes>();
         services.AddScoped<OwnRecipes>();
+        services.AddScoped<RecipePdfs>();
         services.AddScoped<LoadPantry>();
         services.AddScoped<GetPantry>();
         services.AddScoped<ChangePantry>();

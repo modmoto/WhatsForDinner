@@ -149,7 +149,7 @@ public sealed class SyncWeekMenus(
         if (await recipes.FindAsync(id, ct) is not { } stored || stored.ParserVersion < source.ParserVersion) return true;
 
         foreach (var file in stored.Files)
-            if (!await files.ExistsAsync(id, file.Name, ct))
+            if (!await files.ExistsAsync(RecipeFolders.Of(id, file.Name), file.Name, ct))
                 return true;
         return false;
     }

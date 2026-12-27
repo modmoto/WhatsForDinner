@@ -105,31 +105,26 @@ public class HelloFreshTests
         Assert.Equal(
             [new RecipeStep("Boil water.\nAdd salt & dust.\nStir", "step-1.jpg", "Boil"), new RecipeStep("Serve hot.", null)],
             content.Steps);
-        Assert.Equal(("picture.jpg", "card.pdf"), (content.Picture, content.Card));
+        Assert.Equal("picture.jpg", content.Picture);
         Assert.Equal(
             [
                 new SourceFile("picture.jpg", new Uri("https://img.hellofresh.com/f_jpg,q_auto,w_1200/hellofresh_s3/image/moon.png")),
-                new SourceFile("card.pdf", new Uri("https://www.hellofresh.de/recipecards/card/moon.pdf")),
                 new SourceFile("step-1.jpg", new Uri("https://img.hellofresh.com/f_jpg,q_auto,w_800/hellofresh_s3/abc/step-1a2b.jpg")),
             ],
             recipe.Files);
     }
 
     [Fact]
-    public async Task Ingredient_pictures_are_only_loaded_without_a_card()
+    public async Task Reads_the_pictures_of_ingredients_but_no_card()
     {
-        object Recipe(string? cardLink) => new
+        var recipe = await FetchAsync(new
         {
-            recipeId = "abc", name = "Moon Soup", cardLink,
+            recipeId = "abc", name = "Moon Soup", cardLink = "https://www.hellofresh.de/recipecards/card/moon.pdf",
             ingredients = new[] { new { id = "i1", name = "Moon rice", imagePath = "/ingredient/i1.png" } },
-        };
+        });
 
-        var without = await FetchAsync(Recipe(null));
-        Assert.Equal("ingredient-i1.png", Assert.Single(without.Content.Ingredients).Picture);
-        Assert.Equal("ingredient-i1.png", Assert.Single(without.Files).Name);
-
-        var with = await FetchAsync(Recipe("https://www.hellofresh.de/recipecards/card/moon.pdf"));
-        Assert.Null(Assert.Single(with.Content.Ingredients).Picture);
+        Assert.Equal("ingredient-i1.png", Assert.Single(recipe.Content.Ingredients).Picture);
+        Assert.Equal("ingredient-i1.png", Assert.Single(recipe.Files).Name);
     }
 
     [Fact]
@@ -140,12 +135,12 @@ public class HelloFreshTests
             recipeId = "abc",
             name = "Moon Soup",
             prepTime = "PT0S",
-            cardLink = "https://elsewhere.example/card.pdf",
+            imagePath = "https://elsewhere.example/picture.jpg",
         });
 
         Assert.Null(recipe.UpdatedAt);
         Assert.Null(recipe.Content.CookingTime);
-        Assert.Null(recipe.Content.Card);
+        Assert.Null(recipe.Content.Picture);
         Assert.Null(recipe.Content.Allergens);
         Assert.Null(recipe.Content.Diet);
         Assert.Empty(recipe.Content.Ingredients);

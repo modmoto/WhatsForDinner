@@ -18,11 +18,6 @@ internal static class RecipePage
 
         var files = new List<SourceFile>();
         var picture = Image(files, "picture.jpg", recipe.ImagePath, 1200);
-        string? card = null;
-        if (Uri.TryCreate(recipe.CardLink, UriKind.Absolute, out var cardUrl)
-            && HelloFreshRecipeSource.IsHelloFresh(cardUrl))
-            files.Add(new SourceFile(card = "card.pdf", cardUrl));
-
         var steps = new List<RecipeStep>();
         foreach (var step in (recipe.Steps ?? []).OrderBy(s => s.Index))
         {
@@ -37,11 +32,9 @@ internal static class RecipePage
         {
             Headline = string.IsNullOrWhiteSpace(recipe.Headline) ? null : recipe.Headline.Trim(),
             Picture = picture,
-            Card = card,
             CookingTime = Duration(recipe.PrepTime),
             CaloriesPerServing = Calories(recipe.Nutrition),
-            // only the card this app lays out itself shows the ingredients
-            Ingredients = Ingredients(recipe, card is null ? files : null),
+            Ingredients = Ingredients(recipe, files),
             Steps = steps,
             Utensils = Names(recipe.Utensils),
             Nutrition =
@@ -72,7 +65,7 @@ internal static class RecipePage
         return name;
     }
 
-    private static List<RecipeIngredient> Ingredients(Recipe recipe, List<SourceFile>? pictures)
+    private static List<RecipeIngredient> Ingredients(Recipe recipe, List<SourceFile> pictures)
     {
         var yields = (recipe.Yields ?? []).Where(y => y.Yields >= 1).DistinctBy(y => y.Yields).ToList();
 
@@ -89,8 +82,7 @@ internal static class RecipePage
                         if (Read(given) is { } amount) amounts[yield.Yields] = amount;
                     }
 
-                    var picture = pictures is null ? null
-                        : Image(pictures, $"ingredient-{ingredient.Id}.png", ingredient.ImagePath, 200, "f_png");
+                    var picture = Image(pictures, $"ingredient-{ingredient.Id}.png", ingredient.ImagePath, 200, "f_png");
                     return new RecipeIngredient(ingredient.Name, amounts, picture);
                 }),
         ];
@@ -152,7 +144,6 @@ internal static class RecipePage
         string? Name,
         string? Headline,
         string? ImagePath,
-        string? CardLink,
         string? PrepTime,
         DateTimeOffset? UpdatedAt,
         List<Nutrient>? Nutrition,

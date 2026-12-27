@@ -27,9 +27,6 @@ public sealed class RecipeContent
     /// <summary>File name in the recipe's folder.</summary>
     public string? Picture { get; init; }
 
-    /// <summary>File name of the PDF card in the recipe's folder.</summary>
-    public string? Card { get; init; }
-
     public TimeSpan? CookingTime { get; init; }
     public int? CaloriesPerServing { get; init; }
     public IReadOnlyList<RecipeIngredient> Ingredients { get; init; } = [];
@@ -64,7 +61,6 @@ public sealed class RecipeContent
         {
             Headline = Headline,
             Picture = Kept(Picture),
-            Card = Kept(Card),
             CookingTime = CookingTime,
             CaloriesPerServing = CaloriesPerServing,
             Ingredients = [.. Ingredients.Select(i => new RecipeIngredient(i.Name, i.Amounts, Kept(i.Picture)))],

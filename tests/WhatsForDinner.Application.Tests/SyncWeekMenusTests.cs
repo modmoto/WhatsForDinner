@@ -17,7 +17,7 @@ public class SyncWeekMenusTests
     private readonly FakeClock _clock = new() { Now = new DateTimeOffset(2026, 12, 23, 4, 0, 0, TimeSpan.Zero) };
 
     private Task<SyncRun> SyncAsync() =>
-        new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files), _runs, _clock, new NoProgress(), NullLogger<SyncWeekMenus>.Instance)
+        new SyncWeekMenus(_source, _recipes, _menus, _files, new RecipeImport(_source, _recipes, _files, FakePrinter.Pdfs(_files)), _runs, _clock, new NoProgress(), NullLogger<SyncWeekMenus>.Instance)
             .ExecuteAsync(Ct);
 
     [Fact]
@@ -31,7 +31,7 @@ public class SyncWeekMenusTests
         Assert.Equal((SyncState.Done, 2, 2, 2), (run.State, run.Weeks, run.Dishes, run.NewRecipes));
         var entry = Assert.Single(_menus[2027, 1].Entries);
         var recipe = (await _recipes.FindAsync(entry.RecipeId!.Value, Ct))!.Recipe;
-        Assert.Equal(("pie", "picture.jpg", "card.pdf"), (recipe.Content.Name, recipe.Content.Picture, recipe.Content.Card));
+        Assert.Equal(("pie", "picture.jpg"), (recipe.Content.Name, recipe.Content.Picture));
     }
 
     [Fact]
@@ -163,7 +163,6 @@ public class SyncWeekMenusTests
         await SyncAsync();
 
         var stored = Assert.Single(_recipes.All);
-        Assert.Null(stored.Recipe.Content.Card);
         Assert.Equal("picture.jpg", Assert.Single(stored.Files).Name);
     }
 
@@ -340,7 +339,6 @@ public class SyncWeekMenusTests
             var content = new RecipeContent(Names.GetValueOrDefault(id, id))
             {
                 Picture = "picture.jpg",
-                Card = "card.pdf",
                 Ingredients = WithoutIngredients ? [] : [new RecipeIngredient(Ingredient, new Dictionary<int, Amount>())],
             };
             SourceFile[] files =

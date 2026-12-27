@@ -7,6 +7,8 @@ using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo;
 
+// older documents still name a PDF card
+[BsonIgnoreExtraElements]
 internal sealed class RecipeDoc
 {
     public Guid Id { get; set; }
@@ -18,7 +20,6 @@ internal sealed class RecipeDoc
     public string Name { get; set; } = "";
     public string? Headline { get; set; }
     public string? Picture { get; set; }
-    public string? Card { get; set; }
     public TimeSpan? CookingTime { get; set; }
     public int? CaloriesPerServing { get; set; }
     public List<IngredientDoc> Ingredients { get; set; } = [];
@@ -94,6 +95,9 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         return [.. docs.Select(d => ToDomain(d)!.Recipe)];
     }
 
+    public async Task<IReadOnlyList<Guid>> SourceIdsAsync(CancellationToken ct = default) =>
+        await context.Recipes.Find(d => d.SourceRecipeId != null).Project(d => d.Id).ToListAsync(ct);
+
     public async Task<IReadOnlyList<Recipe>> BrowsableAsync(CancellationToken ct = default)
     {
         var filter = Builders<RecipeDoc>.Filter;
@@ -161,7 +165,6 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
             Name = content.Name,
             Headline = content.Headline,
             Picture = content.Picture,
-            Card = content.Card,
             CookingTime = content.CookingTime,
             CaloriesPerServing = content.CaloriesPerServing,
             Ingredients =
@@ -209,7 +212,6 @@ internal sealed class RecipeRepository(MongoContext context) : IRecipeRepository
         {
             Headline = d.Headline,
             Picture = d.Picture,
-            Card = d.Card,
             CookingTime = d.CookingTime,
             CaloriesPerServing = d.CaloriesPerServing,
             Ingredients =

@@ -1,3 +1,4 @@
+using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Domain.Recipes;
@@ -26,6 +27,10 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
             .. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource { IsReplaced: false } && r.ParserVersion < parserVersion)
                 .Select(r => r.Recipe.Id),
         ]);
+
+    public Task<IReadOnlyList<Guid>> SourceIdsAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>(
+            [.. _recipes.Values.Where(r => r.Recipe.Source is HelloFreshSource).Select(r => r.Recipe.Id)]);
 
     public int Browsed { get; private set; }
 
@@ -75,7 +80,7 @@ internal sealed class InMemoryRecipeRepository : IRecipeRepository
     private static string Text(SyncedRecipe r)
     {
         var c = r.Recipe.Content;
-        return string.Join('|', c.Name, c.Picture, c.Card, c.Ingredients.Count, r.UpdatedAt,
+        return string.Join('|', c.Name, c.Picture, c.Ingredients.Count, r.UpdatedAt,
             string.Join(',', c.Steps), string.Join(',', r.Files));
     }
 }
@@ -198,4 +203,13 @@ internal sealed class InMemoryArchiveRepository : IArchiveRepository
         Task.FromResult(new ArchiveCounts(_pages.Count, _pages.Values.Count(p => p.State == ArchivePageState.Done),
             _pages.Values.Count(p => p.State == ArchivePageState.Failed),
             _pages.Values.Count(p => p.State == ArchivePageState.Gone)));
+}
+
+internal sealed class FakePrinter : IBookletPrinter
+{
+    public static RecipePdfs Pdfs(IRecipeFiles files) => new(files, new FakePrinter(), new InMemoryIngredientRepository());
+
+    public byte[] Print(Booklet booklet) => [1];
+
+    public byte[] PrintRecipe(RecipeSheet sheet) => [1];
 }

@@ -16,7 +16,7 @@ public class OwnRecipesTests
     private readonly InMemoryRecipeFiles _files = new();
     private readonly Guid _us = Guid.NewGuid();
 
-    private OwnRecipes Own => new(_recipes, _files);
+    private OwnRecipes Own => new(_recipes, _files, FakePrinter.Pdfs(_files));
 
     [Fact]
     public async Task Only_the_own_household_sees_changes_and_deletes_it()
@@ -45,7 +45,7 @@ public class OwnRecipesTests
 
         var recipe = (await Own.FindAsync(_us, id, Ct))!;
         Assert.NotEqual(first, recipe.Content.Picture);
-        Assert.Equal((id, recipe.Content.Picture!), Assert.Single(_files.All));
+        Assert.Equal((id, recipe.Content.Picture!), Assert.Single(_files.All, f => f.Item2 != RecipePdfs.FileName));
         Assert.Equal("Better stew", recipe.Content.Name);
     }
 
@@ -62,7 +62,7 @@ public class OwnRecipesTests
             () => Own.SavePhotoAsync(_us, id, new MemoryStream([1, 2, 3]), Ct));
 
         Assert.Equal((DomainError.PhotoTooLarge, DomainError.PhotoTypeNotAllowed), (tooLarge.Error, noPhoto.Error));
-        Assert.Empty(_files.All);
+        Assert.DoesNotContain(_files.All, f => f.Item2 != RecipePdfs.FileName);
     }
 
     [Fact]
@@ -74,6 +74,6 @@ public class OwnRecipesTests
         Assert.True(await Own.DeleteAsync(_us, id, Ct));
 
         Assert.Empty(_recipes.All);
-        Assert.Empty(_files.All);
+        Assert.DoesNotContain(_files.All, f => f.Item2 != RecipePdfs.FileName);
     }
 }

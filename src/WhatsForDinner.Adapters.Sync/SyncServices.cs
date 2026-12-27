@@ -4,6 +4,7 @@ using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.HelloFresh;
 using WhatsForDinner.Adapters.Ingredients;
 using WhatsForDinner.Adapters.Mongo;
+using WhatsForDinner.Adapters.Pdf;
 using WhatsForDinner.Adapters.Mongo.Jobs;
 using WhatsForDinner.Adapters.WebPush;
 using WhatsForDinner.Application;
@@ -24,6 +25,7 @@ public static class SyncServices
             .AddWebPush(builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions())
             .AddHelloFresh()
             .AddIngredients()
+            .AddBookletPrinter()
             .AddMongo(mongo)
             .AddMongoSyncQueue(mongo);
 

@@ -22,7 +22,7 @@ public class SyncArchiveTests
     private Task StopAsync() => new StopArchiveSync(_archive, _clock).ExecuteAsync(Ct);
 
     private Task RunAsync(Guid run) =>
-        new SyncArchive(_source, _recipes, _files, new RecipeImport(_source, _recipes, _files), _archive, _queue,
+        new SyncArchive(_source, _recipes, _files, new RecipeImport(_source, _recipes, _files, FakePrinter.Pdfs(_files)), FakePrinter.Pdfs(_files), _archive, _queue,
             _options, _clock, new SyncWeekMenusTests.NoProgress(), NullLogger<SyncArchive>.Instance).ExecuteAsync(run, Ct);
 
     private async Task RunAllAsync()
@@ -63,6 +63,23 @@ public class SyncArchiveTests
         Assert.Equal(new ArchiveCounts(3, 2, 0, 1), await _archive.CountAsync(Ct));
         Assert.Equal(2, _recipes.All.Count);
         Assert.Equal(4, _source.Downloads);
+    }
+
+    [Fact]
+    public async Task A_start_makes_missing_pdfs_without_reading_the_pages_again()
+    {
+        Listed("soup");
+        await StartAsync();
+        await RunAllAsync();
+        var id = Assert.Single(_recipes.All).Recipe.Id;
+        await _files.DeleteAsync(id, RecipePdfs.FileName, Ct);
+        var (pages, downloads) = (_source.Pages, _source.Downloads);
+
+        await StartAsync();
+        await RunAllAsync();
+
+        Assert.True(await _files.ExistsAsync(id, RecipePdfs.FileName, Ct));
+        Assert.Equal((pages, downloads), (_source.Pages, _source.Downloads));
     }
 
     [Fact]

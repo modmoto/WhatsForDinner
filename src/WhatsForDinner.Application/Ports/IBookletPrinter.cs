@@ -1,12 +1,13 @@
 using WhatsForDinner.Application.Planning;
+using WhatsForDinner.Application.Recipes;
 
 namespace WhatsForDinner.Application.Ports;
 
-/// <summary>One PDF to print: a cover, then every recipe.</summary>
 public interface IBookletPrinter
 {
+    /// <summary>A cover with the weeks, then the PDF of every dish.</summary>
     byte[] Print(Booklet booklet);
 
-    /// <summary>The card of one recipe.</summary>
-    byte[] PrintRecipe(BookletDish dish);
+    /// <summary>The PDF of one recipe.</summary>
+    byte[] PrintRecipe(RecipeSheet sheet);
 }
