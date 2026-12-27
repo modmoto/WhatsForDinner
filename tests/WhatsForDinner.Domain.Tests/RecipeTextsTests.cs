@@ -31,7 +31,8 @@ public class RecipeTextsTests
     {
         Assert.Equal("30 Min.", RecipeTexts.Facts(30, null));
         Assert.Equal("", RecipeTexts.Facts(null, null));
-        Assert.Equal("30 Min.", RecipeTexts.Facts(30, null, new(0, 10)));
+        Assert.Equal("30 Min. · 0/10\u00a0Zutaten\u00a0da", RecipeTexts.Facts(30, null, new(0, 10)));
+        Assert.Equal("30 Min.", RecipeTexts.Facts(30, null, new(0, 0)));
         Assert.Equal("6/12\u00a0Zutaten\u00a0da", RecipeTexts.Facts(null, null, new(6, 12)));
     }
 }

@@ -378,7 +378,8 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
     .content:has(> .wide) > :is(details, .panel) { max-width: 37rem; }
     .cards a .picture { transition: filter .2s; }
     .cards a:hover .picture { filter: brightness(1.06); }
-    button:not(.toggle):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
+    button:not(.toggle, .mix-name):hover:not(:disabled), a.button:hover { background: var(--radish-dark); }
+    button.mix-name:hover { color: var(--radish); }
     button:is(.secondary, .quiet, .star, .tick):hover:not(:disabled), a.button.secondary:hover, label.button.secondary:hover, .sign-in:hover:not(:disabled):not(.toggle), .account .menu :is(a, button):hover:not(:disabled):not(.toggle) { background: var(--track); }
     button.avatar:hover:not(:disabled):not(.toggle) { background: var(--radish-soft); }
     button.toggle[aria-pressed=false]:hover:not(:disabled) { background: var(--line) padding-box; }
@@ -413,8 +414,8 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
 
 /* spice mixes: the name opens what to mix */
 .ingredient:has(.mix-name) { flex-wrap: wrap !important; }
-button.mix-name { flex: 1; justify-content: flex-start; min-width: 0; padding: 0; background: none; color: var(--radish); font-weight: 600; text-align: left; hyphens: auto; }
-button.mix-name::after { content: ""; flex: none; width: .45rem; height: .45rem; margin: -.2rem 0 0 .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+button.mix-name { flex: 1; justify-content: flex-start; min-width: 0; padding: 0; border-radius: .5rem; background: none; color: inherit; font-weight: inherit; text-align: left; hyphens: auto; }
+button.mix-name::after { content: ""; flex: none; width: .45rem; height: .45rem; margin: -.2rem 0 0 .5rem; border: solid var(--radish); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 button.mix-name[aria-expanded=true]::after { margin-top: .2rem; transform: rotate(-135deg); }
 .ingredient .have { flex: none; color: var(--muted); font-size: .875rem; white-space: nowrap; }
 .ingredient .have.all { color: var(--leaf); }

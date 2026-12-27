@@ -80,6 +80,6 @@ public static class RecipeTexts
     {
         minutes is { } m ? $"{m} Min." : null,
         calories is { } c ? $"{c} kcal" : null,
-        ingredients is { AtHome: > 0 } ? $"{ingredients.AtHome}/{ingredients.Total}\u00a0Zutaten\u00a0da" : null,
+        ingredients is { Total: > 0 } ? $"{ingredients.AtHome}/{ingredients.Total}\u00a0Zutaten\u00a0da" : null,
     }.OfType<string>();
 }
