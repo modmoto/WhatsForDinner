@@ -364,6 +364,8 @@ button.block[aria-pressed=true] { background: var(--ink) padding-box; color: var
 
 /* Tablet and Mac */
 @media (min-width: 48rem) {
+    /* a sheet from the bottom is for the thumb; with room it stands in the middle */
+    .dialog { top: 50%; bottom: auto; padding-bottom: 1.25rem; border-radius: var(--r-l); transform: translateY(-50%); }
     :root { --pad: 1.5rem; }
     h1 { font-size: 2.25rem; }
     .cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.5rem; }
@@ -432,6 +434,7 @@ button.tile-open { display: flex; flex: 1; flex-direction: column; align-items: 
 .tile-sign { position: absolute; top: .25rem; right: .25rem; display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--leaf); color: #fff; }
 .tile-sign .icon { width: 1rem; height: 1rem; stroke-width: 3; }
 button.tile-sign { min-height: 0; padding: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px #b9b4bd; }
+.tile.is-full button.tile-sign { background: var(--leaf); color: #fff; box-shadow: none; }
 .tile.is-low button.tile-sign { background: var(--amber-soft); color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); }
 
 /* ingredients of a recipe: the picture is the tick */

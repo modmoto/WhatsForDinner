@@ -34,8 +34,7 @@ public sealed class GetFavoriteRecipes(IRecipeRecordRepository records, IRecipeR
 /// <see cref="Domain.Pantry.HouseholdPantry.HasEnough"/>.
 /// </summary>
 public sealed record IngredientAmounts(
-    string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome, IReadOnlyList<MixPartAmounts> Mix,
-    string? IngredientId = null);
+    string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome, IReadOnlyList<MixPartAmounts> Mix);
 
 /// <summary>A part of a spice mix, IsAtHome per serving choice. Id and IsAtHome null: unknown to the catalogue.</summary>
 public sealed record MixPartAmounts(string? Id, string Name, IReadOnlyList<bool?> IsAtHome);
@@ -71,8 +70,7 @@ public sealed class GetRecipe(IRecipeRepository recipes, LoadPantry load, GetHou
             .. recipe.Content.Ingredients.Select((ingredient, i) =>
                 new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i].Amount)],
                     [.. scaled.Select(s => pantry.HasEnough(s[i]))],
-                    MixOf(pantry, [.. scaled.Select(s => s[i])]),
-                    pantry.Catalogue.Match(ingredient.Name) is { IsComplete: true, Ingredients: [var one] } ? one.Id : null)),
+                    MixOf(pantry, [.. scaled.Select(s => s[i])]))),
         ]);
     }
 

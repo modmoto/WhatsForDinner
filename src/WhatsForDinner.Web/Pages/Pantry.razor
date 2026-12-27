@@ -61,7 +61,8 @@ else
                     <IngredientTile @key="item.IngredientId" Name="@item.Name" PictureUrl="@item.PictureUrl" Aisle="@item.Aisle"
                                     State="@StateOf(item)" Text="@TextOf(item)" Disabled="_busy"
                                     OnOpen="@(() => (_open, _error) = (item.IngredientId, null))"
-                                    OnQuick="@(() => QuickAsync(item))" />
+                                    OnQuick="@(() => QuickAsync(item))"
+                                    OnRemove="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(item.IngredientId)))" />
                 }
             </ul>
         </section>

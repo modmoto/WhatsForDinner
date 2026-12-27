@@ -33,7 +33,8 @@ else
                     <IngredientTile @key="item.Id" Name="@item.Name" PictureUrl="@item.PictureUrl" Aisle="@item.Aisle"
                                     State="@StateOf(item)" Text="@TextOf(item)" Disabled="_busy"
                                     OnOpen="@(() => _open = item.Id)"
-                                    OnQuick="@(() => ChangeAsync(() => Api.HaveBasicAsync(item.Id)))" />
+                                    OnQuick="@(() => ChangeAsync(() => Api.HaveBasicAsync(item.Id)))"
+                                    OnRemove="@(() => ChangeAsync(() => EmptyAsync(item.Id)))" />
                 }
             </ul>
         </section>

@@ -340,9 +340,9 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 184 | The top bar stays at the top and is opaque; name, admin link and sign-out are in a user menu there | iOS blurs the top of the installed app without such a bar; less crowded on small screens |
 | 185 | The recipe page has a download button for the PDF of this recipe beside the favorite; it replaces the link below the steps | One place for it |
 | 186 | Ingredient pictures are stored once for all recipes (folder of its own) | The same ingredient is in many recipes |
-| 187 | "Zu Hause" and "Grundvorrat" look and work the same: tiles with the ingredient's picture, grouped by aisle. A round sign shows that it is there; one tap adds a full pack or says "Reicht noch" | Seen at a glance, no typing |
+| 187 | "Zu Hause" and "Grundvorrat" look and work the same: tiles with the ingredient's picture, grouped by aisle. A round sign shows that it is there; one tap adds a full pack or says "Reicht noch", a tap on the green check says "Nichts mehr" | Seen at a glance, no typing |
 | 188 | A tap on a tile opens a sheet: less or more (a piece, else a quarter pack), "Volle Packung", "Halbe", "Nichts mehr". There is no number input any more | Typing amounts was tedious |
-| 189 | In a recipe the ingredient's picture with its sign is "Hab ich"; the text button is gone | Room for the picture and the name |
+| 189 | In a recipe the ingredient's picture is "Hab ich", with an empty circle that becomes a check; the text button is gone. Its picture is the recipe's own, else one for the same name | Room for the picture and the name |
 | 190 | Inter (text) and Nunito (headings) are served by the app itself, as variable fonts (OFL). The PDF embeds fixed weights made from them with fonttools (`varLib.instancer`), because QuestPDF draws no bold from a variable font | Same look on every phone, nothing is loaded from Google |
 
 ## Plan

@@ -240,7 +240,12 @@ else
         @<button type="button" class="have-toggle" disabled="@_ticking" aria-pressed="@(isAtHome ? "true" : "false")"
                  aria-label="@name: Hab ich" @onclick="toggle">
             <IngredientPicture Url="@picture" />
-            <span class="tile-sign"><Icon Name="@(isAtHome ? "check" : "plus")" /></span>
+            <span class="tile-sign">
+                @if (isAtHome)
+                {
+                    <Icon Name="check" />
+                }
+            </span>
         </button>;
 
     private static string Names(IReadOnlyList<string> allergens) =>
