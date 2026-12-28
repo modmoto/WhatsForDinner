@@ -230,7 +230,7 @@ public sealed record ShoppingListDto(
 /// </summary>
 public sealed record ShoppingItemDto(
     string Key, string Name, string? Aisle, IReadOnlyList<AmountDto> Amounts, bool IsUsedToTaste, string? Tick,
-    bool IsStockUp = false, bool IsLow = false);
+    bool IsStockUp = false, bool IsLow = false, string? PictureUrl = null);
 
 /// <summary>
 /// To be posted by the browser itself with one field, to fill the basket at REWE. Null in the list: nothing to order.

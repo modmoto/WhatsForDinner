@@ -76,12 +76,12 @@
 
     @foreach (var aisle in list.Items.GroupBy(i => i.Aisle))
     {
-        <section class="panel" @key="aisle.Key">
+        <section @key="aisle.Key">
             <h2>@RecipeTexts.Aisle(aisle.Key)</h2>
-            <ul class="list shopping">
+            <ul class="tiles">
                 @foreach (var item in aisle)
                 {
-                    @Row(item)
+                    @Tile(item, "Bought")
                 }
             </ul>
         </section>
@@ -89,12 +89,12 @@
 
     if (list.Staples.Count > 0)
     {
-        <section class="panel">
+        <section>
             <h2>Hast du wahrscheinlich</h2>
-            <ul class="list shopping">
+            <ul class="tiles">
                 @foreach (var item in list.Staples)
                 {
-                    @Row(item)
+                    @Tile(item, "HaveIt")
                 }
             </ul>
         </section>
@@ -104,16 +104,18 @@
     {
         <details>
             <summary>Vorrat auffüllen (@refill.Count)</summary>
-            <ul class="list">
+            <ul class="tiles">
                 @foreach (var basic in refill)
                 {
-                    <li @key="basic.Id">
-                        <span class="item-text">
+                    <li class="tile is-shopping" @key="basic.Id">
+                        <button type="button" class="tile-open" disabled="@TickDisabled"
+                                aria-label="@basic.Name auf die Liste" @onclick="@(() => AddAsync(basic))">
+                            <IngredientPicture Url="@basic.PictureUrl" Aisle="@basic.Aisle" />
                             <strong>@basic.Name</strong>
-                            <span>@AmountTexts.Of(basic.Pack)@(basic.State == "Low" ? " · wird knapp" : " · leer")</span>
-                        </span>
-                        <button type="button" class="secondary" disabled="@TickDisabled" aria-label="@basic.Name auf die Liste"
-                                @onclick="@(() => AddAsync(basic))">Dazu</button>
+                            <span>@AmountTexts.Of(basic.Pack)</span>
+                            <span>@(basic.State == "Low" ? "wird knapp" : "leer")</span>
+                        </button>
+                        <span class="tile-sign" aria-hidden="true"><Icon Name="plus" /></span>
                     </li>
                 }
             </ul>
@@ -181,9 +183,9 @@ else if (!_failed)
     private string Label(int index, WeekDto week) =>
         _weeksKnown ? $"{(index == 0 ? "Diese" : "Nächste")} Woche" : $"KW {week.Week}";
 
-    /// <summary>The tick the item has already takes it back.</summary>
+    /// <summary>A ticked item opens again.</summary>
     private Task TickAsync(ShoppingItemDto item, string tick) =>
-        SaveAsync(week => Api.TickAsync(week, item.Key, item.Tick == tick ? null : tick));
+        SaveAsync(week => Api.TickAsync(week, item.Key, item.Tick is null ? tick : null));
 
     private Task AddAsync(BasicDto basic) => SaveAsync(week => Api.AddBasicAsync(week, basic.Id));
 
@@ -224,23 +226,24 @@ else if (!_failed)
         }
     }
 
-    private RenderFragment Row(ShoppingItemDto item) =>
-        @<li class="@(item.Tick is null ? "" : "done")" @key="item.Key">
-            <button type="button" class="tick" aria-pressed="@Pressed(item, "Bought")" aria-label="@item.Name: Gekauft"
-                    disabled="@TickDisabled" @onclick="@(() => TickAsync(item, "Bought"))"><Icon Name="check" /></button>
-            <span class="item-text">
+    private RenderFragment Tile(ShoppingItemDto item, string tick) =>
+        @<li class="tile is-shopping @(item.Tick is null ? "" : "is-done")" @key="item.Key">
+            <button type="button" class="tile-open" aria-pressed="@(item.Tick is null ? "false" : "true")"
+                    disabled="@TickDisabled" @onclick="@(() => TickAsync(item, tick))">
+                <IngredientPicture Url="@item.PictureUrl" Aisle="@item.Aisle" />
                 <strong>@item.Name</strong>
-                <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))@(item.IsStockUp ? " · Vorratskauf" : "")</span>
-                @if (item.IsLow)
+                <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))</span>
+                @if (item.IsStockUp)
+                {
+                    <span>Vorratskauf</span>
+                }
+                @if (item.IsLow && item.Tick is null)
                 {
                     <span class="ask">Noch genug da?</span>
                 }
-            </span>
-            <button type="button" class="toggle" aria-pressed="@Pressed(item, "HaveIt")" aria-label="@item.Name: Hab ich"
-                    disabled="@TickDisabled" @onclick="@(() => TickAsync(item, "HaveIt"))">Hab ich</button>
+            </button>
+            <span class="tile-sign" aria-hidden="true"><Icon Name="check" /></span>
         </li>;
 
     private bool TickDisabled => _busy || _savedAt is not null;
-
-    private static string Pressed(ShoppingItemDto item, string tick) => item.Tick == tick ? "true" : "false";
 }

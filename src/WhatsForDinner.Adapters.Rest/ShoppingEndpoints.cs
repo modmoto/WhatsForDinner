@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Application.Shopping;
 using WhatsForDinner.Contracts;
 using WhatsForDinner.Domain.Common;
@@ -13,18 +14,23 @@ internal static class ShoppingEndpoints
     public static void MapShoppingList(this RouteGroupBuilder list)
     {
         list.MapGet("/", async (int year, int number, CurrentHousehold current, GetShoppingList get,
-                HandOverToBasket basket, CancellationToken ct) =>
-            Result(basket, await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
+                HandOverToBasket basket, GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
+            await ResultAsync(basket, pictures, links,
+                await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct), ct));
 
         // the key is in the body, because names of unknown ingredients can hold slashes
         list.MapPut("/ticks", async (int year, int number, ShoppingTickDto body, CurrentHousehold current,
-                TickShoppingItem tick, HandOverToBasket basket, CancellationToken ct) =>
-            Result(basket, await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
-                body.Tick is null ? null : Endpoints.Parse<TickState>(body.Tick, DomainError.TickUnknown), ct)));
+                TickShoppingItem tick, HandOverToBasket basket, GetIngredientPictures pictures, RecipeFileLinks links,
+                CancellationToken ct) =>
+            await ResultAsync(basket, pictures, links,
+                await tick.ExecuteAsync(current.Id, new IsoWeek(year, number), body.Key,
+                    body.Tick is null ? null : Endpoints.Parse<TickState>(body.Tick, DomainError.TickUnknown), ct), ct));
 
         list.MapPut("/basics/{ingredientId}", async (int year, int number, string ingredientId,
-                CurrentHousehold current, AddBasicToList add, HandOverToBasket basket, CancellationToken ct) =>
-            Result(basket, await add.ExecuteAsync(current.Id, new IsoWeek(year, number), ingredientId, ct)));
+                CurrentHousehold current, AddBasicToList add, HandOverToBasket basket, GetIngredientPictures pictures,
+                RecipeFileLinks links, CancellationToken ct) =>
+            await ResultAsync(basket, pictures, links,
+                await add.ExecuteAsync(current.Id, new IsoWeek(year, number), ingredientId, ct), ct));
 
         list.MapPost("/basket-sent", async (int year, int number, CurrentHousehold current, HandOverToBasket basket,
                 CancellationToken ct) =>
@@ -33,17 +39,22 @@ internal static class ShoppingEndpoints
                 : Results.NotFound());
     }
 
-    private static IResult Result(HandOverToBasket basket, ShoppingListView? view) =>
-        view is null ? Results.NotFound() : Results.Ok(ToDto(view, basket.FormFor(view)));
+    private static async Task<IResult> ResultAsync(HandOverToBasket basket, GetIngredientPictures pictures,
+        RecipeFileLinks links, ShoppingListView? view, CancellationToken ct) =>
+        view is null
+            ? Results.NotFound()
+            : Results.Ok(ToDto(view, basket.FormFor(view), await pictures.ByIdAsync(links, ct)));
 
-    private static ShoppingListDto ToDto(ShoppingListView view, BasketForm? basket)
+    private static ShoppingListDto ToDto(ShoppingListView view, BasketForm? basket, Func<string?, string?> picture)
     {
-        ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsProbablyAtHome).Select(ToDto)];
-        ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsProbablyAtHome).Select(ToDto)];
+        ShoppingItemDto WithPicture(ShoppingItem item) => ToDto(item) with { PictureUrl = picture(item.Key) };
+
+        ShoppingItemDto[] items = [.. view.List.Items.Where(i => !i.IsProbablyAtHome).Select(WithPicture)];
+        ShoppingItemDto[] staples = [.. view.List.Items.Where(i => i.IsProbablyAtHome).Select(WithPicture)];
         return new ShoppingListDto(view.Week.Year, view.Week.Week, view.IsOver, items, staples,
             ShoppingText.For(items, staples),
             basket is null ? null : new BasketFormDto(basket.Action.AbsoluteUri, basket.Field, basket.Value),
-            [.. view.Refill.Select(PantryEndpoints.ToDto)]);
+            [.. view.Refill.Select(b => PantryEndpoints.ToDto(b) with { PictureUrl = picture(b.Ingredient.Id) })]);
     }
 
     internal static ShoppingItemDto ToDto(ShoppingItem item) => new(item.Key, item.Name, item.Aisle?.ToString(),

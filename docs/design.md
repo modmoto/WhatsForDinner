@@ -111,7 +111,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - An unknown ingredient, also "A/B" with one unknown part, is listed at the end under the name of the recipe.
 - Water never appears. Staples such as salt, pepper and oil are listed separately (UI: "Hast du wahrscheinlich").
 - What the pantry covers is left out. An empty staple is listed with the amount of its pack.
-- An item can be ticked as "bought" or "have it". It opens again when the week needs more of it than at the time of
+- A tap on an item ticks it off: under "Hast du wahrscheinlich" as "have it", everywhere else as "bought". It opens again when the week needs more of it than at the time of
   ticking; a ticked staple stays ticked until it is marked as empty.
 - The text for copying has one line per open item, the open staples last under a heading.
 - With an item ticked as "bought", every dish of that week counts as chosen: a new menu or other settings of the
@@ -279,7 +279,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 122 | Look: radish pink for actions and the current page, leaf green for "done" and "at home", amber for hints, dark aubergine text on near-white. Colours, radii and shadows are variables at the top of `app.css` | Fresh and healthy without HelloFresh's green or REWE's red; the food pictures stay the strongest colour |
 | 123 | The icon is a radish whose slice is a plate. Own line icons are in `Icon.razor`; fonts are those of the system | Works offline and needs no package |
 | 124 | Recipe lists on the phone show one large picture, then two pairs; a week's dishes and the swap page show large cards | A menu has about 100 dishes: large pictures, but still quick to look through |
-| 125 | In the shopping list a round check on the left means "Gekauft", "Hab ich" stays a button; how sending works is explained below the list | One thumb while shopping |
+| 125 | Replaced by 195: In the shopping list a round check on the left means "Gekauft", "Hab ich" stays a button; how sending works is explained below the list | One thumb while shopping |
 | 126 | From 60rem width the navigation moves to the top and a recipe has two columns | Usable on a Mac |
 | 127 | An on/off setting is a toggle button ("An"/"Aus", several of a kind as chips with a check) instead of a check box, also in a form that has its own save button | Large to tap, same look as the other yes or no |
 | 128 | The main menu only shows to a signed-in premium user or admin | Signed out or without access, there is nothing to navigate to |
@@ -348,6 +348,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 192 | A PDF is shown by the app itself on every system (PDF.js, served by the app), with a back button and the share sheet or a download | iOS opens it in the only window of the installed app, without a way back; the same everywhere (decided by the user) |
 | 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
 | 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
+| 195 | The shopping list looks like the pantry: tiles with the ingredient's picture, grouped by aisle. A tap on a tile ticks it off or opens it again; "Hab ich" is gone. A tick under "Hast du wahrscheinlich" counts as "have it", every other one as "bought" (68, 98, 143 stay) | Requested by the user: only tick off |
 
 ## Plan
 
