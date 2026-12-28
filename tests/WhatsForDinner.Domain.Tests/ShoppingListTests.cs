@@ -20,6 +20,14 @@ public class ShoppingListTests
         Buy("wasser", "Wasser", Aisle.NotBought),
         new Ingredient("milch", "Milch")
             { Kind = IngredientKind.OtherAnimal, Aisle = Aisle.Dairy, GramsPerMilliliter = 1 },
+        new Ingredient("kartoffel", "Kartoffel")
+        {
+            Kind = IngredientKind.Plant, Aisle = Aisle.Produce, Pack = new(2000, Unit.Gram), GramsPerPiece = 100,
+        },
+        new Ingredient("brokkoli", "Brokkoli")
+        {
+            Kind = IngredientKind.Plant, Aisle = Aisle.Produce, Pack = new(1, Unit.Piece), GramsPerPiece = 350,
+        },
     ]);
 
     [Fact]
@@ -41,6 +49,14 @@ public class ShoppingListTests
     public void Adds_up_what_converts_and_keeps_the_rest_side_by_side(
         double first, string firstUnit, double second, string secondUnit, string expected) =>
         Assert.Equal(expected, Amounts(("Öl", first, firstUnit), ("Öl", second, secondUnit)));
+
+    [Theory]
+    [InlineData("Kartoffel", 2, "piece", "200 g")]
+    [InlineData("Kartoffel", 400, "g", "400 g")]
+    [InlineData("Brokkoli", 250, "g", "1 piece")]
+    [InlineData("Brokkoli", 1, "piece", "1 piece")]
+    public void Shows_pieces_and_weight_in_the_unit_of_the_pack(string name, double value, string unit, string expected) =>
+        Assert.Equal(expected, Amounts((name, value, unit)));
 
     [Theory]
     [InlineData(0.5, 0.5, "piece", "1 piece")]

@@ -167,6 +167,9 @@ public sealed class IngredientCatalogue
         if (ingredient.GramsPerMilliliter <= 0)
             yield return $"'{ingredient.Id}': gramsPerMl has to be more than 0";
 
+        if (ingredient.GramsPerPiece <= 0)
+            yield return $"'{ingredient.Id}': gramsPerPiece has to be more than 0";
+
         if (ingredient.SubstituteId is not { } id) yield break;
         if (Find(id) is not { } substitute)
         {

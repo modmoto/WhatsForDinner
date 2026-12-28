@@ -102,9 +102,10 @@ app does not start with a broken one. A change needs a new build and applies to 
 | `aisle` | One of `Aisle` (`src/WhatsForDinner.Domain/Recipes/Ingredient.cs`). `NotBought` never gets on a list |
 | `allergens` | Required, `[]` if none. See below |
 | `staple` | `true` if a pack lasts for several dishes; needs `pack`. Leave it out otherwise |
-| `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Leave it out if not known |
+| `pack` | Content of a usual pack: whole number, space, `g`, `ml` or `piece`. Its unit is the one the pantry counts in and the shopping list shows |
 | `gramsPerMl` | Rough weight of 1 ml (oil 0.92, honey 1.4, ground spices 0.5, dried herbs 0.2), so spoons, g and ml convert in the pantry. Required for a staple |
 | `basic` | `true` if it is worth keeping at home (part of "Grundvorrat"); needs `pack`. Leave it out otherwise |
+| `gramsPerPiece` | Rough weight of one piece, tin or pack. Needed if recipes give the same ingredient in pieces and in g |
 | `substitute` | `id` of what to buy instead of a HelloFresh product. It must suit the same diets. For a spice mix only used if `external/hello_fresh_gewuerze` does not know it |
 | `mixNames` | Names of it in the list of spice mixes, such as `Paprika` for the powder |
 | `rare` | `true` if hardly anybody has it: it is bought unless the pantry knows it. Staples only |

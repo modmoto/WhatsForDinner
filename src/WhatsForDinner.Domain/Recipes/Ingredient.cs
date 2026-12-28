@@ -107,6 +107,9 @@ public sealed class Ingredient
     /// <summary>Roughly, to compare spoons and ml with g. Null: they do not convert.</summary>
     public decimal? GramsPerMilliliter { get; init; }
 
+    /// <summary>Roughly, to compare pieces and packs with g. Null: they do not convert.</summary>
+    public decimal? GramsPerPiece { get; init; }
+
     /// <summary>Id of the ingredient to buy instead, because no shop has this one.</summary>
     public string? SubstituteId { get; init; }
 
@@ -124,11 +127,20 @@ public sealed class Ingredient
     {
         var converted = amount.Converted;
         if (converted.Unit == unit) return converted.Value;
+        if (GramsPerPiece is { } weight)
+        {
+            if (unit == Unit.Gram && IsCounted(converted.Unit)) return converted.Value * weight;
+            if (unit == Unit.Piece && converted.Unit == Unit.Gram) return converted.Value / weight;
+            if (unit == Unit.Piece && converted.Unit == Unit.Pack) return converted.Value;
+        }
+
         if (GramsPerMilliliter is not { } density) return null;
         return converted.Unit == Unit.Milliliter && unit == Unit.Gram ? converted.Value * density
             : converted.Unit == Unit.Gram && unit == Unit.Milliliter ? converted.Value / density
             : null;
     }
+
+    private static bool IsCounted(Unit unit) => unit == Unit.Piece || unit == Unit.Pack;
 
     public bool Suits(Diet diet) => diet switch
     {

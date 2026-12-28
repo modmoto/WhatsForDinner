@@ -28,6 +28,7 @@ internal static class IngredientFile
         public bool Basic { get; init; }
         public string? Pack { get; init; }
         public decimal? GramsPerMl { get; init; }
+        public decimal? GramsPerPiece { get; init; }
         public string? Substitute { get; init; }
         public string[] MixNames { get; init; } = [];
         public bool Rare { get; init; }
@@ -115,6 +116,7 @@ internal static class IngredientFile
         IsBasic = line.Basic,
         Pack = line.Pack is null ? null : ToAmount(line.Pack),
         GramsPerMilliliter = line.GramsPerMl,
+        GramsPerPiece = line.GramsPerPiece,
         SubstituteId = line.Substitute,
     };
 

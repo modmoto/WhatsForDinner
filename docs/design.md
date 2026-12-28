@@ -350,6 +350,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
 | 195 | The shopping list looks like the pantry: tiles with the ingredient's picture, grouped by aisle. A tap on a tile ticks it off or opens it again; "Hab ich" is gone. A tick under "Hast du wahrscheinlich" counts as "have it", every other one as "bought" (68, 98, 143 stay) | Requested by the user: only tick off |
 | 196 | All raw potatoes are one ingredient "Kartoffeln", Amchur is "Mangopulver". The removed ids are not reused; what the pantry and ticks stored under them is ignored | Requested by the user: one entry per thing to buy. The recipe still names the sort |
+| 197 | Also one ingredient each: Grana Padano and Italian hard cheese, Feta and Hirtenkäse, almonds plain and roasted (with the peanut allergen of the roasted ones), Kirschtomaten in tins, Reibekäse and Gratinkäse, Fladenbrot sizes, black and Kalamata olives, Rumpsteak and Striploin, pork fillet and medaillons | Same thing in the trolley (requested by the user) |
+| 198 | **Assumption, user to confirm:** every ingredient has a usual pack, and `gramsPerPiece` where recipes mix pieces and weight. The shopping list and the pantry use the unit of the pack; spoons stay spoons, g and ml are summed only where a density is known (changes 65) | One unit per ingredient. Pack sizes and weights are rough estimates |
 
 ## Plan
 

@@ -34,7 +34,7 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
             .Where(i => i.Aisle != Aisle.NotBought)
             .GroupBy(i => i.Key)
             .Select(same => ItemFor([.. same], pantry.GetValueOrDefault(same.Key), TickOff(ticks, same.Key),
-                catalogue.Find(same.Key) is { IsRare: true } rare ? rare : null))
+                catalogue.Find(same.Key)))
             .OfType<ShoppingItem>()
             .ToDictionary(i => i.Key);
         // what was put onto the list for the pantry stays on it, whether a dish needs it or not
@@ -85,14 +85,14 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
 
     /// <summary>Null: there is enough at home.</summary>
     private static ShoppingItem? ItemFor(IReadOnlyList<ShoppingItem> same, WeekStock? stock, Tick? tick,
-        Ingredient? rare)
+        Ingredient? ingredient)
     {
         List<Amount> amounts = [.. same.SelectMany(i => i.Amounts)];
         var onlySpoons = amounts.All(a => a.Unit != Unit.Milliliter && a.Unit != Unit.Liter);
         List<Amount> sums =
-            [.. amounts.Select(a => a.Converted).GroupBy(a => a.Unit).Select(g => new Amount(g.Sum(a => a.Value), g.Key))];
+            [.. InBuyingUnit(amounts, ingredient).GroupBy(a => a.Unit).Select(g => new Amount(g.Sum(a => a.Value), g.Key))];
         var item = same[0] with { Amounts = ToBuy(sums, onlySpoons), IsUsedToTaste = same.Any(i => i.IsUsedToTaste) };
-        if (item.IsStaple) return StapleFor(item, stock, tick, rare);
+        if (item.IsStaple) return StapleFor(item, stock, tick, ingredient is { IsRare: true } ? ingredient : null);
 
         if (stock is { Rest: > 0 })
         {
@@ -106,6 +106,22 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingItem> Items)
         }
 
         return tick?.Covers(item) == true ? item with { Tick = tick.State } : item;
+    }
+
+    /// <summary>
+    /// In the unit of the pack where it converts: pieces and weight always, ml and g only if both occur, so that spoons
+    /// stay spoons.
+    /// </summary>
+    private static IEnumerable<Amount> InBuyingUnit(IReadOnlyList<Amount> amounts, Ingredient? ingredient)
+    {
+        List<Amount> converted = [.. amounts.Select(a => a.Converted)];
+        if (ingredient?.Pack is not { Unit: var unit }) return converted;
+        var isMixed = converted.Select(a => a.Unit).Distinct().Count() > 1;
+        return converted.Select(a =>
+            (isMixed || unit == Unit.Piece || a.Unit == Unit.Piece || a.Unit == Unit.Pack)
+            && ingredient.In(unit, a) is { } value
+                ? new Amount(value, unit)
+                : a);
     }
 
     private static ShoppingItem? StapleFor(ShoppingItem needed, WeekStock? stock, Tick? tick, Ingredient? rare)
