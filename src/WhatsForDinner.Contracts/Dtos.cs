@@ -252,3 +252,6 @@ public sealed record SpiceDto(
     string? PictureUrl = null);
 
 public sealed record SpiceRackDto(IReadOnlyList<SpiceMixDto> Mixes, IReadOnlyList<SpiceDto> Spices);
+
+/// <summary>Until: the end of the trial, null for a user with the role.</summary>
+public sealed record AccessDto(bool MayUse, DateTimeOffset? Until);

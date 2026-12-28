@@ -1,10 +1,11 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @implements IDisposable
 @inject Session Session
+@inject AppAccess Access
 @inject AuthenticationStateProvider AuthState
 @inject NavigationManager Nav
 
-@* Everything except sign-in, the admin page and the legal pages is for premium users (and admins) only. *@
+@* Everything except sign-in, the admin page and the legal pages is for premium users and admins, and for new users during their trial. *@
 
 @if (!_loaded && !IsLegalPage)
 {
@@ -59,7 +60,7 @@ else
     {
         var user = await Session.UserAsync();
         _signedIn = user is not null;
-        _mayUse = user is not null && Roles.MayUse(user.IsInRole);
+        _mayUse = user is not null && await Access.MayUseAsync(user);
     }
 
     private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>
@@ -70,7 +71,11 @@ else
     });
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
-        _ = InvokeAsync(StateHasChanged);
+        _ = InvokeAsync(async () =>
+        {
+            await RefreshAsync(); // the trial may be over by now
+            StateHasChanged();
+        });
 
     private void OnSignedOut() => _ = InvokeAsync(() =>
     {

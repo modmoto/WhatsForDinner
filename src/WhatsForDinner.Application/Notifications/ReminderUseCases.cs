@@ -31,7 +31,8 @@ public sealed record ReminderResult(int Sent, int Removed, int Failed);
 
 /// <summary>Meant to run once a day.</summary>
 public sealed class SendWeekReminders(
-    IReminderRepository reminders, IHouseholdRepository households, IPushSender sender, IClock clock)
+    IReminderRepository reminders, IHouseholdRepository households, IPushSender sender,
+    ITrialRepository trials, IClock clock)
 {
     public async Task<ReminderResult> ExecuteAsync(CancellationToken ct = default)
     {
@@ -39,6 +40,7 @@ public sealed class SendWeekReminders(
         var (sent, removed, failed) = (0, 0, 0);
         foreach (var subscription in await reminders.SubscriptionsAsync(ct))
         {
+            if (await trials.FindAsync(subscription.UserId, ct) is { } trial && trial.IsLockedOut(clock.Now)) continue;
             var household = await households.FindByMemberAsync(subscription.UserId, ct);
             if (household is null || await reminders.WasSeenAsync(household.Id, reminder.Week, ct)) continue;
 

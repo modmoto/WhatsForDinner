@@ -155,7 +155,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 2 | MongoDB for data and Hangfire jobs | One database to run and back up |
 | 3 | Separate sync process, same container | Slow or failing syncs do not affect the API |
 | 4 | Sign-in with the shared identity provider, role `admin-whats-for-dinner` | One account for all apps, no passwords stored here |
-| 5 | Only role `premium-whats-for-dinner` (or admin) may use the app; everyone else sees a notice whom to contact | Closed beta, access is granted per user at the identity provider |
+| 5 | Role `premium-whats-for-dinner` (or admin) gives access; new users have 7 days without it, then they see a notice whom to contact | Closed beta, access is granted per user at the identity provider; new people can try the app at once (193) |
 | 6 | Recipes come from hellofresh.de: the public weekly menus and the recipe sitemap plus the data embedded in each recipe page, no login | All content is public |
 | 7 | Recipe data and file paths in MongoDB, images and recipe PDFs as files in a volume, behind a port (no GridFS) | Keeps the database and its backup small; storage can be swapped |
 | 8 | The HelloFresh sync downloads all images, no PDF cards (they are generated, 144); the app never links to HelloFresh | Everything is available locally |
@@ -346,6 +346,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 190 | Inter (text) and Nunito (headings) are served by the app itself, as variable fonts (OFL). The PDF embeds fixed weights made from them with fonttools (`varLib.instancer`), because QuestPDF draws no bold from a variable font | Same look on every phone, nothing is loaded from Google |
 | 191 | The pantry has a third view "Gewürzregal": HelloFresh's mixes with their parts (or what is bought instead), then every single spice, each with the number of recipes that take it, the most used first. Mixes that no recipe takes are not shown. Spices stay in "Zu Hause" and "Grundvorrat" as well | Spices are many and are looked for differently |
 | 192 | A PDF is shown by the app itself on every system (PDF.js, served by the app), with a back button and the share sheet or a download | iOS opens it in the only window of the installed app, without a way back; the same everywhere (decided by the user) |
+| 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
 
 ## Plan
 

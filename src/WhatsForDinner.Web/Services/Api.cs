@@ -212,6 +212,8 @@ public sealed class Api(HttpClient http)
         return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
     }
 
+    public async Task<AccessDto> AccessAsync() => (await http.GetFromJsonAsync<AccessDto>("api/access"))!;
+
     public Task<PushKeyDto> PushKeyAsync() => http.GetFromJsonAsync<PushKeyDto>("api/push")!;
 
     public async Task SubscribeAsync(PushSubscriptionDto subscription) =>

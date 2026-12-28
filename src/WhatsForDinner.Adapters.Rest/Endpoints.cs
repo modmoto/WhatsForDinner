@@ -30,6 +30,13 @@ internal static class Endpoints
         api.MapGet("/operator", (OperatorOptions options) =>
             options.ToDto() is { } known ? Results.Ok(known) : Results.NotFound());
 
+        // asked by a user without the role; the first time starts the trial
+        api.MapGet("/access", async (ClaimsPrincipal user, CheckAccess access) =>
+        {
+            var found = await access.CheckAsync(user);
+            return new AccessDto(found.MayUse, found.Until);
+        }).RequireAuthorization(p => p.RequireClaim("sub"));
+
         var premium = api.MapGroup("").RequireAuthorization(Auth.Premium)
             .AddEndpointFilter(CurrentHousehold.EnterAsync);
 

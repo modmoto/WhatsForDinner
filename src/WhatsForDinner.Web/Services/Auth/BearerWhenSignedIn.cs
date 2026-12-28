@@ -27,5 +27,6 @@ public sealed class BearerWhenSignedIn(IServiceProvider services) : DelegatingHa
             || uri.AbsolutePath.Contains("/api/invitations")
             || uri.AbsolutePath.Contains("/api/recipes") || uri.AbsolutePath.Contains("/api/ingredients")
             || uri.AbsolutePath.Contains("/api/weeks") || uri.AbsolutePath.Contains("/api/pantry")
-            || uri.AbsolutePath.Contains("/api/push"));
+            || uri.AbsolutePath.Contains("/api/push")
+            || uri.AbsolutePath.Contains("/api/access"));
 }

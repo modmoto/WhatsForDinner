@@ -13,6 +13,7 @@ builder.Services.AddScoped(sp => new HttpClient(new BearerWhenSignedIn(sp) { Inn
     { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddScoped<Api>();
 builder.Services.AddScoped<Session>();
+builder.Services.AddScoped<AppAccess>();
 builder.Services.AddScoped<Preferences>();
 builder.Services.AddScoped<RecentIngredients>();
 builder.Services.AddScoped<ShoppingCache>();

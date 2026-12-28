@@ -42,6 +42,7 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
             .AddSingleton(new OperatorOptions())
             .AddSingleton<IHouseholdRepository, Households>()
             .AddSingleton<IRecipeRepository, NoRecipes>()
+            .AddSingleton<ITrialRepository, Trials>()
             .AddAppAuth(new AuthOptions(), development: true)
             .AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, RoleFromHeader>("test", null);
         _app = builder.Build();
@@ -108,8 +109,9 @@ public sealed class DietProfileEndpointsTests : IAsyncLifetime
     [Theory]
     [InlineData(Url)]
     [InlineData("api/ingredients")]
-    public async Task Needs_the_premium_role(string url)
+    public async Task Needs_the_premium_role_after_the_trial(string url)
     {
+        ((Trials)_app.Services.GetRequiredService<ITrialRepository>()).StartedAt = DateTimeOffset.UtcNow - Trial.Duration;
         _http.DefaultRequestHeaders.Remove("role");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync(url, Ct)).StatusCode);

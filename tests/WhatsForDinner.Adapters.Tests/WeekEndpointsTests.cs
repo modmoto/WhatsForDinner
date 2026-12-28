@@ -62,6 +62,7 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
             .AddSingleton<IShoppingTickRepository, Ticks>()
             .AddSingleton<IRecipeRecordRepository, Records>()
             .AddSingleton<IPantryRepository, PantryItems>()
+            .AddSingleton<ITrialRepository, Trials>()
             .AddRewe()
             .AddBookletPrinter()
             .AddRecipeFiles(new FilesOptions { Path = _files.FullName })
@@ -83,6 +84,19 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
         _http.Dispose();
         await _app.DisposeAsync();
         _files.Delete(recursive: true);
+    }
+
+    [Fact]
+    public async Task A_user_without_the_role_gets_in_until_the_trial_is_over()
+    {
+        _http.DefaultRequestHeaders.Remove("role");
+
+        (await _http.GetAsync("api/weeks", Ct)).EnsureSuccessStatusCode();
+        Assert.True((await _http.GetFromJsonAsync<AccessDto>("api/access", Ct))!.MayUse);
+        var trials = (Trials)_app.Services.GetRequiredService<ITrialRepository>();
+        trials.StartedAt -= Trial.Duration;
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync("api/weeks", Ct)).StatusCode);
     }
 
     [Fact]
@@ -258,8 +272,9 @@ public sealed class WeekEndpointsTests : IAsyncLifetime
     [InlineData("api/weeks/2026/52/shopping-list")]
     [InlineData("api/weeks/2026/52")]
     [InlineData("api/pantry")]
-    public async Task Needs_the_premium_role(string url)
+    public async Task Needs_the_premium_role_after_the_trial(string url)
     {
+        ((Trials)_app.Services.GetRequiredService<ITrialRepository>()).StartedAt = DateTimeOffset.UtcNow - Trial.Duration;
         _http.DefaultRequestHeaders.Remove("role");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _http.GetAsync(url, Ct)).StatusCode);

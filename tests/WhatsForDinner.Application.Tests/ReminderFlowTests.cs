@@ -13,11 +13,12 @@ public sealed class ReminderFlowTests
     private readonly Sender _sender = new();
     private readonly InMemoryHouseholdRepository _households = new();
     private readonly Clock _clock = new();
+    private readonly InMemoryTrialRepository _trials = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private Task<ReminderResult> SendAsync() =>
-        new SendWeekReminders(_reminders, _households, _sender, _clock).ExecuteAsync(Ct);
+        new SendWeekReminders(_reminders, _households, _sender, _trials, _clock).ExecuteAsync(Ct);
 
     private async Task<Household> SubscribedAsync(string user)
     {
@@ -61,6 +62,18 @@ public sealed class ReminderFlowTests
 
         Assert.Equal(new ReminderResult(0, 1, 0), await SendAsync());
         Assert.Empty(await _reminders.SubscriptionsAsync(Ct));
+    }
+
+    [Fact]
+    public async Task Nobody_is_reminded_after_the_trial_without_approval()
+    {
+        await SubscribedAsync("anna");
+        await SubscribedAsync("ben");
+        await _trials.StartOrFindAsync("anna", _clock.Now - Trial.Duration, Ct);
+        await _trials.StartOrFindAsync("ben", _clock.Now - Trial.Duration, Ct);
+        await _trials.ApproveAsync("ben", Ct);
+
+        Assert.Equal(1, (await SendAsync()).Sent);
     }
 
     private sealed class Clock : IClock

@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @implements IDisposable
 @inject Session Session
+@inject AppAccess Access
 @inject AuthenticationStateProvider AuthState
 
 @* Main menu, only for someone who may use the app. *@
@@ -29,7 +30,7 @@
     private async Task RefreshAsync()
     {
         var user = await Session.UserAsync();
-        _mayUse = user is not null && Roles.MayUse(user.IsInRole);
+        _mayUse = user is not null && await Access.MayUseAsync(user);
     }
 
     private void OnChanged(Task<AuthenticationState> state) => _ = InvokeAsync(async () =>

@@ -2,6 +2,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using WhatsForDinner.Application.Households;
 using WhatsForDinner.Contracts;
 
 namespace WhatsForDinner.Adapters.Rest;
@@ -21,7 +23,7 @@ public static class Auth
     /// <summary>Policy: requires the admin role in the access token (API calls).</summary>
     public const string Admin = "admin";
 
-    /// <summary>Policy: the app is only for premium users (and admins).</summary>
+    /// <summary>Policy: the app is for premium users and admins, and for new users during their trial.</summary>
     public const string Premium = "premium";
 
     /// <summary>
@@ -61,8 +63,9 @@ public static class Auth
             });
         services.AddAuthorizationBuilder()
             .AddPolicy(Admin, p => p.RequireRole(Roles.Admin))
-            .AddPolicy(Premium, p => p.RequireRole(Roles.Premium, Roles.Admin).RequireClaim("sub"))
+            .AddPolicy(Premium, p => p.RequireClaim("sub").AddRequirements(new AccessRequirement()))
             .AddPolicy(Dashboard, p => p.AddAuthenticationSchemes(Dashboard).RequireRole(Roles.Admin));
+        services.AddScoped<IAuthorizationHandler, AccessHandler>();
         return services;
 
         static Task ToAdminPage(RedirectContext<CookieAuthenticationOptions> c)
@@ -72,6 +75,9 @@ public static class Auth
         }
     }
 
+    public static Task<Access> CheckAsync(this CheckAccess access, ClaimsPrincipal user) =>
+        access.ExecuteAsync(user.UserId(), Roles.MayUse(user.IsInRole));
+
     public static string UserId(this ClaimsPrincipal user) => user.FindFirstValue("sub")!;
 
     public static string? DisplayName(this ClaimsPrincipal user) => user.FindFirstValue(NameClaim);
@@ -80,4 +86,16 @@ public static class Auth
     public static ClaimsPrincipal ForDashboard(ClaimsPrincipal admin) =>
         new(new ClaimsIdentity(admin.Claims.Where(c => c.Type is "sub" or NameClaim or RoleClaim), Dashboard,
             NameClaim, RoleClaim));
+}
+
+internal sealed class AccessRequirement : IAuthorizationRequirement;
+
+internal sealed class AccessHandler(CheckAccess access) : AuthorizationHandler<AccessRequirement>
+{
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context, AccessRequirement requirement)
+    {
+        if (context.User.FindFirst("sub") is null) return;
+        if ((await access.CheckAsync(context.User)).MayUse) context.Succeed(requirement);
+    }
 }

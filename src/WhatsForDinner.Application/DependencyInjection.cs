@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.TryAddSingleton<ILinkKey, RandomLinkKey>();
         services.AddSingleton<RecipeFileLinks>();
+        services.AddScoped<CheckAccess>();
         services.AddScoped<EnterHousehold>();
         services.AddScoped<GetHousehold>();
         services.AddScoped<InviteToHousehold>();

@@ -30,6 +30,7 @@ internal sealed class MongoContext
         ArchivePages = db.GetCollection<ArchivePageDoc>("archivePages");
         PushSubscriptions = db.GetCollection<PushSubscriptionDoc>("pushSubscriptions");
         SeenWeeks = db.GetCollection<SeenWeekDoc>("seenWeeks");
+        Trials = db.GetCollection<TrialDoc>("trials");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -56,6 +57,8 @@ internal sealed class MongoContext
     public IMongoCollection<PushSubscriptionDoc> PushSubscriptions { get; }
 
     public IMongoCollection<SeenWeekDoc> SeenWeeks { get; }
+
+    public IMongoCollection<TrialDoc> Trials { get; }
 
     public async Task EnsureIndexesAsync()
     {
