@@ -349,6 +349,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
 | 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
 | 195 | The shopping list looks like the pantry: tiles with the ingredient's picture, grouped by aisle. A tap on a tile ticks it off or opens it again; "Hab ich" is gone. A tick under "Hast du wahrscheinlich" counts as "have it", every other one as "bought" (68, 98, 143 stay) | Requested by the user: only tick off |
+| 196 | All raw potatoes are one ingredient "Kartoffeln", Amchur is "Mangopulver". The removed ids are not reused; what the pantry and ticks stored under them is ignored | Requested by the user: one entry per thing to buy. The recipe still names the sort |
 
 ## Plan
 

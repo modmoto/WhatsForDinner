@@ -70,10 +70,7 @@
 {"id":"pastinake","name":"Pastinake","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"radieschen","name":"Radieschen","kind":"Plant","aisle":"Produce","allergens":[]}
 {"id":"suesskartoffel","name":"Süßkartoffel","kind":"Plant","aisle":"Produce","allergens":[]}
-{"id":"kartoffeln","name":"Kartoffeln","aliases":["Ofenkartoffel","rote Kartoffeln"],"kind":"Plant","aisle":"Produce","allergens":[],"pack":"2000 g","basic":true,"groups":["Kartoffeln"]}
-{"id":"festkochende-kartoffeln","name":"festkochende Kartoffeln","aliases":["vorw. festk. Kartoffeln","festk. Kartoffeln"],"kind":"Plant","aisle":"Produce","allergens":[],"groups":["Kartoffeln"]}
-{"id":"mehligkochende-kartoffeln","name":"mehligkochende Kartoffeln","aliases":["mehligk. Kartoffeln"],"kind":"Plant","aisle":"Produce","allergens":[],"groups":["Kartoffeln"]}
-{"id":"drillingskartoffeln","name":"Drillingskartoffeln","aliases":["Kartoffeln (Drillinge)","Drillinge"],"kind":"Plant","aisle":"Produce","allergens":[],"groups":["Kartoffeln"]}
+{"id":"kartoffeln","name":"Kartoffeln","aliases":["Ofenkartoffel","rote Kartoffeln","festkochende Kartoffeln","vorw. festk. Kartoffeln","festk. Kartoffeln","mehligkochende Kartoffeln","mehligk. Kartoffeln","Drillingskartoffeln","Kartoffeln (Drillinge)","Drillinge"],"kind":"Plant","aisle":"Produce","allergens":[],"pack":"2000 g","basic":true,"groups":["Kartoffeln"]}
 {"id":"hokkaido","name":"Hokkaido-Kürbis","aliases":["Hokkaido-Kürbis, geschält und gewürfelt"],"kind":"Plant","aisle":"Produce","allergens":[],"groups":["Kürbis"]}
 {"id":"butternusskuerbis","name":"Butternusskürbis","kind":"Plant","aisle":"Produce","allergens":[],"groups":["Kürbis"]}
 {"id":"ingwer","name":"Ingwer","kind":"Plant","aisle":"Produce","allergens":[]}
@@ -434,8 +431,7 @@
 {"id":"lorbeer-gemahlen","name":"Lorbeer, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"20 g","gramsPerMl":0.3,"mixNames":["Lorbeerblätter gemahlen"],"rare":true}
 {"id":"bockshornklee","name":"Bockshornklee, gemahlen","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.6,"mixNames":["Bockshornklee","Bockshornkleesaat"],"rare":true}
 {"id":"sumach","name":"Sumach","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"40 g","gramsPerMl":0.5,"rare":true}
-{"id":"mangopulver","name":"Mangopulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"mixNames":["Mango"],"rare":true}
-{"id":"amchur","name":"Amchur","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"rare":true}
+{"id":"mangopulver","name":"Mangopulver","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"50 g","gramsPerMl":0.5,"mixNames":["Mango"],"rare":true,"aliases":["Amchur"]}
 {"id":"zitronenschale-getrocknet","name":"Zitronenschale, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"mixNames":["Zitronenschalen","Zitronenschalengranulat"],"rare":true}
 {"id":"orangenschale-getrocknet","name":"Orangenschale, getrocknet","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"30 g","gramsPerMl":0.4,"mixNames":["Orange"],"rare":true}
 {"id":"rauchsalz","name":"Rauchsalz","kind":"Plant","aisle":"Spices","allergens":[],"staple":true,"pack":"100 g","gramsPerMl":1.2,"rare":true}
