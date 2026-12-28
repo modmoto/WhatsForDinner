@@ -347,6 +347,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 191 | The pantry has a third view "Gewürzregal": HelloFresh's mixes with their parts (or what is bought instead), then every single spice, each with the number of recipes that take it, the most used first. Mixes that no recipe takes are not shown. Spices stay in "Zu Hause" and "Grundvorrat" as well | Spices are many and are looked for differently |
 | 192 | A PDF is shown by the app itself on every system (PDF.js, served by the app), with a back button and the share sheet or a download | iOS opens it in the only window of the installed app, without a way back; the same everywhere (decided by the user) |
 | 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
+| 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
 
 ## Plan
 

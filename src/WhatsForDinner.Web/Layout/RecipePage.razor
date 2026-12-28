@@ -79,9 +79,9 @@
                             }
                         </div>
                         <ul class="list">
-                            @foreach (var ingredient in recipe.Ingredients)
+                            @foreach (var ingredient in recipe.Ingredients.Where(i => i.IsUsed?[_choice] != false))
                             {
-                                <li class="ingredient" @key="ingredient.Name">
+                                <li class="ingredient" @key="ingredient">
                                     @if (ingredient.Mix is { Count: > 0 } mix)
                                     {
                                         var isOpen = _openMix == ingredient.Name;

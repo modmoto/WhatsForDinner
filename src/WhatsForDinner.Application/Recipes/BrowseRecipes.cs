@@ -30,11 +30,11 @@ public sealed class GetFavoriteRecipes(IRecipeRecordRepository records, IRecipeR
 }
 
 /// <summary>
-/// One amount and IsAtHome per serving choice. Amount null: to taste. IsAtHome null: it cannot be ticked off, see
+/// One entry per serving choice. IsUsed false: another ingredient takes its place. Amount null: to taste. IsAtHome null: it cannot be ticked off, see
 /// <see cref="Domain.Pantry.HouseholdPantry.HasEnough"/>.
 /// </summary>
 public sealed record IngredientAmounts(
-    string Name, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome, IReadOnlyList<MixPartAmounts> Mix);
+    string Name, IReadOnlyList<bool> IsUsed, IReadOnlyList<Amount?> Amounts, IReadOnlyList<bool?> IsAtHome, IReadOnlyList<MixPartAmounts> Mix);
 
 /// <summary>A part of a spice mix, IsAtHome per serving choice. Id and IsAtHome null: unknown to the catalogue.</summary>
 public sealed record MixPartAmounts(string? Id, string Name, IReadOnlyList<bool?> IsAtHome);
@@ -62,24 +62,25 @@ public sealed class GetRecipe(IRecipeRepository recipes, LoadPantry load, GetHou
             ? wanted.Value
             : (await households.ExecuteAsync(householdId, ct)).Settings.DefaultServings;
         int[] choices = [.. UsualServings.Append(servings).Distinct().Order()];
-        var scaled = choices.Select(recipe.IngredientsFor).ToArray();
+        var scaled = choices.Select(recipe.Content.Scaled).ToArray();
         var pantry = await load.ExecuteAsync(householdId, ct);
         var allergens = pantry.Catalogue.AllergensOf(recipe.Content);
         return new RecipeView(recipe, allergens, servings, choices,
         [
             .. recipe.Content.Ingredients.Select((ingredient, i) =>
-                new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i].Amount)],
-                    [.. scaled.Select(s => pantry.HasEnough(s[i]))],
+                new IngredientAmounts(ingredient.Name, [.. scaled.Select(s => s[i] is not null)],
+                    [.. scaled.Select(s => s[i]?.Amount)],
+                    [.. scaled.Select(s => s[i] is { } used ? pantry.HasEnough(used) : null)],
                     MixOf(pantry, [.. scaled.Select(s => s[i])]))),
         ]);
     }
 
-    private static IReadOnlyList<MixPartAmounts> MixOf(HouseholdPantry pantry, ScaledIngredient[] perChoice)
+    private static IReadOnlyList<MixPartAmounts> MixOf(HouseholdPantry pantry, ScaledIngredient?[] perChoice)
     {
-        var needs = perChoice.Select(n => pantry.Catalogue.Needed(n) ?? []).ToArray();
+        var needs = perChoice.Select(n => n is null ? [] : pantry.Catalogue.Needed(n) ?? []).ToArray();
         return
         [
-            .. pantry.Catalogue.Mixture(perChoice[0].Name).Select(part => new MixPartAmounts(
+            .. pantry.Catalogue.Mixture(perChoice.OfType<ScaledIngredient>().FirstOrDefault()?.Name ?? "").Select(part => new MixPartAmounts(
                 part.IngredientId, part.Name,
                 [
                     .. needs.Select(of => of.FirstOrDefault(n => n.Ingredient.Id == part.IngredientId) is { } need

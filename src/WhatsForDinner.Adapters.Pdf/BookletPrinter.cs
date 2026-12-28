@@ -214,7 +214,7 @@ internal sealed class BookletPrinter : IBookletPrinter
                     for (var choice = 0; choice < dish.ServingChoices.Count; choice++)
                     {
                         table.Cell().Background(background).Padding(2).AlignCenter()
-                            .Text(AmountOf(ingredient.Amounts[choice])).FontSize(8);
+                            .Text(ingredient.IsUsed[choice] ? AmountOf(ingredient.Amounts[choice]) : "–").FontSize(8);
                     }
                 }
             });

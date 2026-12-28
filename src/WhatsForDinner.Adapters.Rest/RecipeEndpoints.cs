@@ -120,7 +120,8 @@ internal static class RecipeEndpoints
                     // the recipe's own picture, else one of another recipe for the same name
                     c.Ingredients[n].Picture is { } file
                         ? links.UrlFor(RecipeFolders.Ingredients, file)
-                        : byName(i.Name))),
+                        : byName(i.Name),
+                    i.IsUsed)),
             ],
             [.. c.Steps.Select(s => new StepDto(s.Text, Url(links, id, s.Picture)))], ToDto(record),
             view.Recipe.Source is HouseholdSource);

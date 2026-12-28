@@ -9,8 +9,8 @@ public sealed record RecipeSheet(
     IReadOnlyList<SheetIngredient> Ingredients, IReadOnlyList<SheetStep> Steps, IReadOnlyList<string> Utensils,
     IReadOnlyList<Nutrient> Nutrition, IReadOnlyList<Allergen> Allergens);
 
-/// <summary>One amount per serving choice; null: to taste.</summary>
-public sealed record SheetIngredient(string Name, byte[]? Picture, IReadOnlyList<Amount?> Amounts);
+/// <summary>One entry per serving choice. IsUsed false: not part of it. Amount null: to taste.</summary>
+public sealed record SheetIngredient(string Name, byte[]? Picture, IReadOnlyList<bool> IsUsed, IReadOnlyList<Amount?> Amounts);
 
 public sealed record SheetStep(string? Title, string Text, byte[]? Picture);
 
@@ -18,20 +18,20 @@ public sealed record SheetStep(string? Title, string Text, byte[]? Picture);
 public sealed class RecipePdfs(IRecipeFiles files, IBookletPrinter printer, IIngredientRepository ingredients)
 {
     // a new layout needs a new name, so PDFs of the old one are made again
-    public const string FileName = "recipe-v5.pdf";
+    public const string FileName = "recipe-v6.pdf";
 
     private static readonly int[] Servings = [2, 3, 4];
 
     public async Task<byte[]> BuildAsync(Recipe recipe, CancellationToken ct = default)
     {
         var (id, c) = (recipe.Id, recipe.Content);
-        var scaled = Servings.Select(recipe.IngredientsFor).ToArray();
+        var scaled = Servings.Select(c.Scaled).ToArray();
         var allergens = (await ingredients.LoadAsync(ct)).AllergensOf(c);
 
         List<SheetIngredient> list = [];
         for (var i = 0; i < c.Ingredients.Count; i++)
             list.Add(new(c.Ingredients[i].Name, await ReadAsync(id, c.Ingredients[i].Picture, ct),
-                [.. scaled.Select(s => s[i].Amount)]));
+                [.. scaled.Select(s => s[i] is not null)], [.. scaled.Select(s => s[i]?.Amount)]));
 
         List<SheetStep> steps = [];
         foreach (var step in c.Steps) steps.Add(new(step.Title, step.Text, await ReadAsync(id, step.Picture, ct)));

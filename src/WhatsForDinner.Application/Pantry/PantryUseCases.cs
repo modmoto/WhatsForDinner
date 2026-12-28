@@ -97,7 +97,11 @@ public sealed class TickRecipeIngredient(
         }
 
         var changed = await load.ExecuteAsync(householdId, ct);
-        var scaled = choices.Select(recipe.IngredientsFor).ToArray();
-        return [.. needed.Select((_, i) => (IReadOnlyList<bool?>)[.. scaled.Select(s => changed.HasEnough(s[i]))])];
+        var scaled = choices.Select(recipe.Content.Scaled).ToArray();
+        return
+        [
+            .. recipe.Content.Ingredients.Select((_, i) => (IReadOnlyList<bool?>)
+                [.. scaled.Select(s => s[i] is { } used ? changed.HasEnough(used) : null)]),
+        ];
     }
 }

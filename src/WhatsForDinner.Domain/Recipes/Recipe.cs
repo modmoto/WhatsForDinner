@@ -32,5 +32,5 @@ public sealed class Recipe
     public Recipe AsReplaced() => Restore(Id, ((HelloFreshSource)Source) with { IsReplaced = true }, Content);
 
     public IReadOnlyList<ScaledIngredient> IngredientsFor(int servings) =>
-        [.. Content.Ingredients.Select(i => new ScaledIngredient(i.Name, i.For(servings)))];
+        [.. Content.Scaled(servings).OfType<ScaledIngredient>()];
 }

@@ -16,8 +16,8 @@ public sealed class BookletPrinterTests
     private static RecipeSheet Sheet(int steps = 1, string text = "Kochen.") => new(
         "Eigenes", "Größe", 30, 600, null, [2, 3, 4],
         [
-            new SheetIngredient("Möhre", null, [new Amount(1.5m, Unit.Piece), null, new Amount(3, Unit.Piece)]),
-            new SheetIngredient("Salz", null, [null, null, null]),
+            new SheetIngredient("Möhre", null, [true, true, true], [new Amount(1.5m, Unit.Piece), null, new Amount(3, Unit.Piece)]),
+            new SheetIngredient("Salz", null, [true, true, true], [null, null, null]),
         ],
         [.. Enumerable.Repeat(new SheetStep("Los", text, null), steps)],
         ["Reibe"], [new Nutrient("Fett", 19.5m, "g")], [Allergen.Milk]);

@@ -18,9 +18,9 @@ public sealed record MainIngredient(string Key, IngredientKind? Kind)
     public static MainIngredient? Of(RecipeContent recipe, IngredientCatalogue catalogue)
     {
         List<(MainIngredient Main, decimal Grams)> weighed = [];
-        foreach (var ingredient in recipe.Ingredients)
+        foreach (var ingredient in recipe.Scaled(Servings).OfType<ScaledIngredient>())
         {
-            var amount = ingredient.For(Servings);
+            var amount = ingredient.Amount;
             var grams = amount?.Unit == Unit.Gram ? amount.Value : 0;
             var match = catalogue.Match(ingredient.Name);
             if (!match.IsComplete) weighed.Add((new(ingredient.Name, null), grams));

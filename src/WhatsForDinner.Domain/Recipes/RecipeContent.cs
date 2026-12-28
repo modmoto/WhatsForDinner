@@ -73,4 +73,22 @@ public sealed class RecipeContent
             Categories = Categories,
         };
     }
+
+    /// <summary>
+    /// One entry per ingredient; null: not used for these servings, as another one takes its place. HelloFresh
+    /// swaps packs that way, such as one cream for 2 servings and another for 3 and 4.
+    /// </summary>
+    public IReadOnlyList<ScaledIngredient?> Scaled(int servings)
+    {
+        var given = Ingredients.SelectMany(i => i.Amounts.Keys).Distinct().Order().ToList();
+        var closest = given.LastOrDefault(s => s <= servings, given.FirstOrDefault());
+        return [.. Ingredients.Select(i => IsSwappedOut(i, closest) ? null : new ScaledIngredient(i.Name, i.For(servings)))];
+    }
+
+    // without a replacement, a missing amount is a gap in the source and is calculated
+    private bool IsSwappedOut(RecipeIngredient ingredient, int servings) =>
+        ingredient.Amounts.Count > 0
+        && !ingredient.Amounts.ContainsKey(servings)
+        && Ingredients.Any(other => other.Amounts.ContainsKey(servings)
+            && !other.Amounts.Keys.Any(ingredient.Amounts.ContainsKey));
 }

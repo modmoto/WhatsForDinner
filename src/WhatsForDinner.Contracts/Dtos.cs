@@ -167,7 +167,8 @@ public sealed record AllergensDto(
 /// </summary>
 public sealed record IngredientDto(
     string Name, IReadOnlyList<AmountDto?> Amounts, IReadOnlyList<bool?> IsAtHome,
-    IReadOnlyList<MixPartDto>? Mix = null, string? PictureUrl = null);
+    IReadOnlyList<MixPartDto>? Mix = null, string? PictureUrl = null,
+    IReadOnlyList<bool>? IsUsed = null);
 
 /// <summary>A part of a spice mix, IsAtHome per serving choice. Id null: unknown, so it cannot be ticked off.</summary>
 public sealed record MixPartDto(

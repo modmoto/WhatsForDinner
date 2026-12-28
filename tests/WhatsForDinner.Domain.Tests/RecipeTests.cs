@@ -25,6 +25,43 @@ public class RecipeTests
     }
 
     [Theory]
+    [InlineData(1, "Comet cream 13%")]
+    [InlineData(2, "Comet cream 13%")]
+    [InlineData(3, "Comet cream")]
+    [InlineData(5, "Comet cream")]
+    public void Lists_only_the_ingredient_that_takes_the_place_of_another(int servings, string expected)
+    {
+        var recipe = Recipe.Create(new HelloFreshSource("abc"), new RecipeContent("Moon soup")
+        {
+            Ingredients =
+            [
+                Ingredient("Comet cream 13%", Unit.Gram, (2, 100)),
+                Ingredient("Comet cream", Unit.Gram, (3, 150), (4, 200)),
+            ],
+        });
+
+        Assert.Equal(expected, Assert.Single(recipe.IngredientsFor(servings)).Name);
+    }
+
+    [Fact]
+    public void Calculates_a_missing_amount_that_nothing_replaces()
+    {
+        var recipe = Recipe.Create(new HelloFreshSource("abc"), new RecipeContent("Moon soup")
+        {
+            Ingredients =
+            [
+                Ingredient("Moon noodles", Unit.Gram, (2, 200)),
+                Ingredient("Moon rice", Unit.Gram, (2, 100), (4, 200)),
+            ],
+        });
+
+        Assert.Equal(
+            [new ScaledIngredient("Moon noodles", new Amount(400, Unit.Gram)),
+                new ScaledIngredient("Moon rice", new Amount(200, Unit.Gram))],
+            recipe.IngredientsFor(4));
+    }
+
+    [Theory]
     [InlineData(2, 10)]
     [InlineData(3, 20)]
     [InlineData(4, 20)]
