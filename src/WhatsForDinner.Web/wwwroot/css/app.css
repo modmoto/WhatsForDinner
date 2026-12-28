@@ -95,7 +95,7 @@ button.avatar { width: var(--tap); padding: 0; border-radius: 50%; background: v
 .bottom-nav a.active { color: var(--radish); }
 .bottom-nav a.active .icon { fill: var(--radish-soft); }
 
-/* a PDF in the installed app on iOS (js/pdf-view.js) */
+/* the PDF view (js/pdf-view.js) */
 .pdf-open { overflow: hidden; }
 .pdf-view { position: fixed; z-index: 50; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--track); }
 .pdf-bar {
@@ -104,7 +104,7 @@ button.avatar { width: var(--tap); padding: 0; border-radius: 50%; background: v
     background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .pdf-view p { padding: 2rem var(--pad); color: var(--muted); text-align: center; }
-.pdf-view canvas { display: block; width: calc(100% - 1rem); height: auto; margin: .5rem auto; background: #fff; box-shadow: var(--shadow); }
+.pdf-view canvas { display: block; width: min(100% - 1rem, 64rem); height: auto; margin: .5rem auto; background: #fff; box-shadow: var(--shadow); }
 
 /* Buttons */
 button, a.button, label.button {

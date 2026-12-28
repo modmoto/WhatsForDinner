@@ -1,8 +1,6 @@
-// The installed app on iOS opens a PDF in its only window, without a way back. There it is shown on a layer of
-// our own instead (PDF.js), with "Zurück" and the share sheet for printing and saving.
+// PDFs are shown on a layer of our own (PDF.js), the same everywhere: the installed app on iOS would open one in its
+// only window, without a way back. "Teilen" offers printing and saving, "Speichern" where files cannot be shared.
 (() => {
-    if (!navigator.standalone) return;
-
     const fileName = response => {
         const header = response.headers.get('Content-Disposition') ?? '';
         const encoded = header.match(/filename\*=UTF-8''([^;]+)/i);
@@ -23,17 +21,23 @@
 
         const abort = new AbortController();
         let loading;
+        const onKey = e => { if (e.key === 'Escape') history.back(); };
         const close = () => {
+            document.removeEventListener('keydown', onKey);
             abort.abort();
             loading?.destroy();
             layer.remove();
             document.documentElement.classList.remove('pdf-open');
             window.removeEventListener('popstate', close);
         };
-        back.addEventListener('click', close);
+        // an entry of its own, so that "back" of the browser or phone closes only the PDF
+        history.pushState(history.state, '');
+        back.addEventListener('click', () => history.back());
+        document.addEventListener('keydown', onKey);
         window.addEventListener('popstate', close);
         document.documentElement.classList.add('pdf-open');
         document.body.append(layer);
+        back.focus();
 
         try {
             const response = await fetch(url, { signal: abort.signal });
@@ -45,7 +49,11 @@
                 share.hidden = false;
                 // AbortError: the user closed the share sheet
                 share.addEventListener('click', () => navigator.share({ files: [file] })
-                    .catch(e => { if (e.name !== 'AbortError') status.textContent = 'Teilen ging nicht.'; }));
+                    .catch(e => { if (e.name !== 'AbortError') share.textContent = 'Teilen ging nicht'; }));
+            } else {
+                const address = URL.createObjectURL(file);
+                abort.signal.addEventListener('abort', () => URL.revokeObjectURL(address));
+                bar.append(element('a', { className: 'button', textContent: 'Speichern', href: address, download: file.name }));
             }
 
             const pdfjs = await import('../lib/pdfjs/pdf.min.js');
@@ -75,7 +83,8 @@
 
     document.addEventListener('click', event => {
         const link = event.target.closest('a[data-pdf]');
-        if (!link) return;
+        // with a modifier key the browser opens it in a tab or saves it, as asked
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         show(link.href);
     }, true);
