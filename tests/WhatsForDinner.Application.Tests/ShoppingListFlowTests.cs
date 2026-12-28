@@ -27,7 +27,7 @@ public class ShoppingListFlowTests
         _plans, _menus, _recipes, new InMemoryIngredientRepository(), new InMemoryRecipeRecordRepository(),
         new GetHousehold(_households), Load, _clock);
 
-    private LoadPantry Load => new(_pantry, _plans, _recipes, new InMemoryIngredientRepository(), _clock);
+    private LoadPantry Load => new(_pantry, _plans, _recipes, new InMemoryIngredientRepository(), _households, _clock);
 
     private GetWeekPlan Plan => new(Open, _plans, _recipes, _menus, _clock);
 

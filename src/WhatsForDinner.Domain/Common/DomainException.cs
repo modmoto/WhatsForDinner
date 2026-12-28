@@ -42,6 +42,8 @@ public enum DomainError
     PhotoTooLarge,
     PhotoTypeNotAllowed,
     PushSubscriptionInvalid,
+
+    MergeNotPossible,
 }
 
 public sealed class DomainException(DomainError error) : Exception(error.ToString())

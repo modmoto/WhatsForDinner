@@ -10,6 +10,7 @@ internal sealed class InMemoryIngredientRepository : IIngredientRepository
         new IngredientCatalogue(
         [
             new Ingredient("mint", "Mint") { Kind = IngredientKind.Plant, Aisle = Aisle.Produce },
+            new Ingredient("spearmint", "Spearmint") { Kind = IngredientKind.Plant, Aisle = Aisle.Produce },
             new Ingredient("rice", "Rice")
             {
                 Kind = IngredientKind.Plant, Aisle = Aisle.PastaAndGrains, IsBasic = true,

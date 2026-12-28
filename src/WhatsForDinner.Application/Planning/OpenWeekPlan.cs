@@ -50,14 +50,18 @@ public sealed class OpenWeekPlan(IWeekPlanRepository plans, IWeekMenuRepository 
                 .Distinct(),
         ];
         var places = ids.Index().ToDictionary(i => i.Item, i => i.Index);
-        var request = new ProposalRequest(week, await households.ExecuteAsync(householdId, ct),
+        var household = await households.ExecuteAsync(householdId, ct);
+        var atHome = (await pantry.ExecuteAsync(householdId, ct)).Stocks.Where(s => s.RestBefore(week) > 0)
+            .Select(s => s.Ingredient.Id).ToHashSet();
+        // recipes still name what is merged away
+        atHome.UnionWith(household.Merges.Where(m => atHome.Contains(m.Value)).Select(m => m.Key).ToList());
+        var request = new ProposalRequest(week, household,
             await ingredients.LoadAsync(ct), recent.Find(m => m.Week == week),
             [.. (await recipes.ListAsync(ids, ct)).OrderBy(r => places[r.Id])])
         {
             History = feedback.ToDictionary(r => r.RecipeId,
                 r => new RecipeHistory { Rating = r.Rating, IsFavorite = r.IsFavorite, IsBlocked = r.IsBlocked }),
-            AtHome = (await pantry.ExecuteAsync(householdId, ct)).Stocks.Where(s => s.RestBefore(week) > 0)
-                .Select(s => s.Ingredient.Id).ToHashSet(),
+            AtHome = atHome,
         };
 
         if (plan is null)

@@ -1,0 +1,46 @@
+@* The ingredients the household treats as one; nothing is shown without any. *@
+@inject Api Api
+
+@if (_merges.Count > 0)
+{
+    <section class="panel">
+        <h2>Zusammengelegte Zutaten</h2>
+        <ul class="list">
+            @foreach (var merge in _merges)
+            {
+                <li @key="merge.SourceId">
+                    <span>@merge.SourceName → @merge.TargetName</span>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="() => SplitAsync(merge)">
+                        Trennen
+                    </button>
+                </li>
+            }
+        </ul>
+    </section>
+}
+@if (_failed)
+{
+    <p class="error" role="alert">Die zusammengelegten Zutaten konnten nicht geladen werden. Prüfe deine Verbindung.</p>
+}
+
+@code {
+    private IReadOnlyList<MergeDto> _merges = [];
+    private bool _busy;
+    private bool _failed;
+
+    protected override Task OnInitializedAsync() => RunAsync(() => Task.CompletedTask);
+
+    private Task SplitAsync(MergeDto merge) => RunAsync(() => Api.SplitAsync(merge.SourceId));
+
+    private async Task RunAsync(Func<Task> change)
+    {
+        (_busy, _failed) = (true, false);
+        try
+        {
+            await change();
+            _merges = await Api.MergesAsync();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+}

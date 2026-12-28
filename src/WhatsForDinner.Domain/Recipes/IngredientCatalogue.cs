@@ -22,6 +22,14 @@ public sealed class IngredientCatalogue
 {
     private readonly Dictionary<string, Ingredient> _byId = [];
     private readonly Dictionary<string, Ingredient> _byName = [];
+    private readonly IReadOnlyDictionary<string, string> _merged = new Dictionary<string, string>();
+
+    private IngredientCatalogue(IngredientCatalogue of, IReadOnlyDictionary<string, string> merges)
+    {
+        (_byId, _byName) = (of._byId, of._byName);
+        _merged = merges.Where(m => _byId.ContainsKey(m.Key) && _byId.ContainsKey(m.Value)).ToDictionary();
+        All = [.. of.All.Where(i => !_merged.ContainsKey(i.Id))];
+    }
 
     /// <exception cref="InvalidCatalogueException">Names every problem, not only the first.</exception>
     public IngredientCatalogue(IEnumerable<Ingredient> ingredients)
@@ -49,11 +57,17 @@ public sealed class IngredientCatalogue
 
     public IReadOnlyList<Ingredient> All { get; }
 
-    public Ingredient? Find(string id) => _byId.GetValueOrDefault(id);
+    /// <summary>Null also for what is merged into another one.</summary>
+    public Ingredient? Find(string id) => _merged.ContainsKey(id) ? null : _byId.GetValueOrDefault(id);
+
+    /// <summary>As a household sees it that treats some ingredients as others.</summary>
+    public IngredientCatalogue Merging(IReadOnlyDictionary<string, string> merges) => new(this, merges);
+
+    private Ingredient Resolved(string id) => _byId[_merged.GetValueOrDefault(id, id)];
 
     /// <summary>What the shop sells for it: its substitute, or the ingredient itself.</summary>
     public Ingredient ToBuy(Ingredient ingredient) =>
-        ingredient.SubstituteId is { } id ? _byId[id] : ingredient;
+        Resolved(ingredient.SubstituteId ?? ingredient.Id);
 
     /// <summary>What to buy for a name of a recipe, each once. Null: the catalogue does not know all of it.</summary>
     public IReadOnlyList<Ingredient>? ToBuy(string name) =>
@@ -61,7 +75,7 @@ public sealed class IngredientCatalogue
 
     /// <summary>The parts of a mix made at home, else what the shop sells for it.</summary>
     public IReadOnlyList<Ingredient> BoughtFor(Ingredient ingredient) => ingredient.IsMixed
-        ? [.. ingredient.Mix.Select(p => p.IngredientId).OfType<string>().Select(id => _byId[id])]
+        ? [.. ingredient.Mix.Select(p => p.IngredientId).OfType<string>().Select(Resolved)]
         : [ToBuy(ingredient)];
 
     /// <summary>
@@ -82,7 +96,9 @@ public sealed class IngredientCatalogue
     public IReadOnlyList<MixPart> Mixture(string name) =>
     [
         .. Match(name).Ingredients.Where(i => i.IsMixed).SelectMany(i => i.Mix)
-            .Select(p => p.IngredientId is { } id ? p with { Name = _byId[id].Name } : p),
+            .Select(p => p.IngredientId is { } id
+                ? p with { IngredientId = Resolved(id).Id, Name = Resolved(id).Name }
+                : p),
     ];
 
     /// <summary>What <see cref="IngredientFilter"/> looks for in a recipe: its ingredients and their groups.</summary>
@@ -132,14 +148,14 @@ public sealed class IngredientCatalogue
     /// <summary>The whole name comes first, so a product with a slash in its name can be one ingredient.</summary>
     public IngredientMatch Match(string name)
     {
-        if (_byName.TryGetValue(KeyOf(name), out var whole)) return new([whole], []);
+        if (_byName.TryGetValue(KeyOf(name), out var whole)) return new([Resolved(whole.Id)], []);
 
         List<Ingredient> found = [];
         List<string> unknown = [];
         foreach (var part in name.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
             if (!_byName.TryGetValue(KeyOf(part), out var ingredient)) unknown.Add(part);
-            else if (!found.Contains(ingredient)) found.Add(ingredient);
+            else if (!found.Contains(Resolved(ingredient.Id))) found.Add(Resolved(ingredient.Id));
         }
 
         return found.Count + unknown.Count == 0 ? new([], [name]) : new(found, unknown);

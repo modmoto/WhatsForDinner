@@ -163,6 +163,19 @@ public sealed class Api(HttpClient http)
         return await response.Content.ReadFromJsonAsync<IngredientsAtHomeDto>();
     }
 
+    public async Task<IReadOnlyList<MergeDto>> MergesAsync() =>
+        (await http.GetFromJsonAsync<MergeDto[]>("api/household/merges"))!;
+
+    public async Task<MergeWarningDto> MergeWarningAsync(string sourceId, string targetId) =>
+        (await http.GetFromJsonAsync<MergeWarningDto>($"api/household/merges/{sourceId}/warning?target={targetId}"))!;
+
+    public async Task MergeAsync(string sourceId, string targetId) =>
+        (await http.PutAsJsonAsync($"api/household/merges/{sourceId}", new MergeIntoDto(targetId)))
+        .EnsureSuccessStatusCode();
+
+    public async Task SplitAsync(string sourceId) =>
+        (await http.DeleteAsync($"api/household/merges/{sourceId}")).EnsureSuccessStatusCode();
+
     public async Task<PantryDto> PantryAsync() => (await http.GetFromJsonAsync<PantryDto>("api/pantry"))!;
 
     public Task<Saved<PantryDto>> CountInPantryAsync(string ingredientId, AmountDto amount) =>

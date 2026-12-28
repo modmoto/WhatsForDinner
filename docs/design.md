@@ -352,6 +352,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 196 | All raw potatoes are one ingredient "Kartoffeln", Amchur is "Mangopulver". The removed ids are not reused; what the pantry and ticks stored under them is ignored | Requested by the user: one entry per thing to buy. The recipe still names the sort |
 | 197 | Also one ingredient each: Grana Padano and Italian hard cheese, Feta and Hirtenkäse, almonds plain and roasted (with the peanut allergen of the roasted ones), Kirschtomaten in tins, Reibekäse and Gratinkäse, Fladenbrot sizes, black and Kalamata olives, Rumpsteak and Striploin, pork fillet and medaillons | Same thing in the trolley (requested by the user) |
 | 198 | **Assumption, user to confirm:** every ingredient has a usual pack, and `gramsPerPiece` where recipes mix pieces and weight. The shopping list and the pantry use the unit of the pack; spoons stay spoons, g and ml are summed only where a density is known (changes 65) | One unit per ingredient. Pack sizes and weights are rough estimates |
+| 199 | A household can merge one ingredient into another (pantry: tap a tile, "Zusammenlegen mit …") and split them again in the profile. Shopping list and pantry then know only the target; recipes keep their names; diet filtering keeps the catalogue's ingredients. What is at home of the source is added to the target and stays there after splitting. A warning names allergens or a diet the target adds | Requested by the user; a personal choice, so not in the shared catalogue |
 
 ## Plan
 

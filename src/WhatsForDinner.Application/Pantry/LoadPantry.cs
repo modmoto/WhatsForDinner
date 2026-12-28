@@ -7,11 +7,12 @@ namespace WhatsForDinner.Application.Pantry;
 
 /// <summary>Weeks nobody has opened yet have no plan, so they need nothing.</summary>
 public sealed class LoadPantry(IPantryRepository pantry, IWeekPlanRepository plans, IRecipeRepository recipes,
-    IIngredientRepository ingredients, IClock clock)
+    IIngredientRepository ingredients, IHouseholdRepository households, IClock clock)
 {
     public async Task<HouseholdPantry> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
-        var catalogue = await ingredients.LoadAsync(ct);
+        var merges = (await households.FindAsync(householdId, ct))?.Merges ?? new Dictionary<string, string>();
+        var catalogue = (await ingredients.LoadAsync(ct)).Merging(merges);
         var open = WeekPlan.OpenWeeks(clock.Now);
         // an ingredient can have left the catalogue
         var items = (await pantry.ListAsync(householdId, ct)).Where(i => catalogue.Find(i.IngredientId) is not null).ToList();

@@ -19,6 +19,7 @@ public static class ErrorTexts
             DomainError.RecipeNameMissing => "Bitte gib dem Rezept einen Namen.",
             DomainError.StepTextMissing => "Bitte beschreibe jeden Schritt.",
             DomainError.IngredientNameMissing => "Bitte gib jeder Zutat einen Namen.",
+            DomainError.MergeNotPossible => "Diese beiden Zutaten lassen sich nicht zusammenlegen.",
             DomainError.AmountNotPositive => "Eine Menge muss größer als 0 sein.",
             DomainError.UnitMissing => "Bitte gib zu jeder Menge eine Einheit an.",
             DomainError.DietUnknown => "Diese Ernährungsform gibt es nicht.",

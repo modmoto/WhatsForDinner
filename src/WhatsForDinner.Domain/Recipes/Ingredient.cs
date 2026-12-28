@@ -142,6 +142,16 @@ public sealed class Ingredient
 
     private static bool IsCounted(Unit unit) => unit == Unit.Piece || unit == Unit.Pack;
 
+    /// <summary>Whether it can be merged: only what a shop sells itself.</summary>
+    public bool IsSold => Aisle != Aisle.NotBought && SubstituteId is null && !IsMixed;
+
+    /// <summary>What buying this instead of another one adds; a merge warns about it.</summary>
+    public IReadOnlyList<Allergen> AllergensBeyond(Ingredient other) => [.. Allergens.Except(other.Allergens)];
+
+    /// <summary>The strictest diet the other one suits and this does not. Null: none is lost.</summary>
+    public Diet? DietLostAgainst(Ingredient other) => new[] { Diet.Vegan, Diet.Vegetarian }
+        .Where(d => other.Suits(d) && !Suits(d)).Select(d => (Diet?)d).FirstOrDefault();
+
     public bool Suits(Diet diet) => diet switch
     {
         Diet.Vegan => Kind is IngredientKind.Plant,

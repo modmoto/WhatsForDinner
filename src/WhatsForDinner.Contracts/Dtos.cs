@@ -53,7 +53,15 @@ public sealed record BasicsDto(IReadOnlyList<BasicDto> Items, string Text, Baske
 
 public sealed record KeepBasicDto(bool IsWanted);
 
-public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items);
+public sealed record PantryDto(IReadOnlyList<PantryItemDto> Items, IReadOnlyList<string>? Merged = null);
+
+/// <summary>The household treats the source as the target.</summary>
+public sealed record MergeDto(string SourceId, string SourceName, string TargetId, string TargetName);
+
+/// <summary>What buying the target instead adds. LostDiet: "Vegan", "Vegetarian" or null.</summary>
+public sealed record MergeWarningDto(IReadOnlyList<string> Allergens, string? LostDiet);
+
+public sealed record MergeIntoDto(string TargetId);
 
 /// <summary>
 /// Rest: null if nothing is left. IsEstimate: calculated from the dishes since the household counted it. State: Enough,

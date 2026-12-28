@@ -21,7 +21,7 @@ public class SearchRecipesTests
     private SearchRecipes Search =>
         new(_shelf, _recipes, new InMemoryIngredientRepository(), new GetHousehold(_households),
             new LoadPantry(new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), _recipes,
-                new InMemoryIngredientRepository(), _clock), _records);
+                new InMemoryIngredientRepository(), _households, _clock), _records);
 
     private async Task<Household> HouseholdAsync() => await new EnterHousehold(_households).ExecuteAsync("anna", ct: Ct);
 

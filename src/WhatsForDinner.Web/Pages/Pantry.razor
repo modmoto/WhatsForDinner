@@ -85,6 +85,8 @@ else
             {
                 <p class="muted">Für geplante Gerichte: ca. @AmountTexts.Of(planned)</p>
             }
+            <MergeForm @key="open" IngredientId="@open" Name="@(shown?.Name ?? choice?.Name ?? "")" Busy="_busy"
+                       Choices="_ingredients.Where(i => i.IsBought && !_merged.Contains(i.Id))" OnMerged="MergedAsync" />
             @if (shown is not null)
             {
                 <button type="button" class="quiet" disabled="@_busy"
@@ -105,6 +107,7 @@ else
     private IReadOnlyList<PantryItemDto>? _items;
     private IReadOnlyList<IngredientChoiceDto> _ingredients = [];
     private string _search = "";
+    private IReadOnlyList<string> _merged = [];
     private bool _busy;
     private bool _failed;
     private string? _error;
@@ -113,7 +116,7 @@ else
     private string? _open;
 
     private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
-        : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && _items!.All(p => p.IngredientId != i.Id)),
+        : IngredientSearch.Find(_ingredients.Where(i => i.IsBought && !_merged.Contains(i.Id) && _items!.All(p => p.IngredientId != i.Id)),
             _search.Trim());
 
     // also when coming back from the other views, which change the pantry
@@ -125,9 +128,17 @@ else
         try
         {
             _ingredients = await Api.IngredientsAsync();
-            _items = (await Api.PantryAsync()).Items;
+            Show(await Api.PantryAsync());
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+    }
+
+    private void Show(PantryDto pantry) => (_items, _merged) = (pantry.Items, pantry.Merged ?? []);
+
+    private Task MergedAsync()
+    {
+        _open = null;
+        return LoadAsync();
     }
 
     /// <summary>A full pack at once; without a usual pack the sheet asks.</summary>
@@ -153,7 +164,7 @@ else
             var saved = await save();
             if (saved.Value is { } pantry)
             {
-                _items = pantry.Items;
+                Show(pantry);
                 if (close) _open = null;
             }
             else _error = ErrorTexts.For(saved.Error);

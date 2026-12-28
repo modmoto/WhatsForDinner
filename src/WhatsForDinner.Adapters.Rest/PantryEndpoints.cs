@@ -14,7 +14,7 @@ internal static class PantryEndpoints
     public static void MapPantry(this RouteGroupBuilder pantry)
     {
         pantry.MapGet("/", (CurrentHousehold current, GetPantry get, GetIngredientPictures pictures,
-            RecipeFileLinks links, CancellationToken ct) => ToDtoAsync(get, pictures, links, current, ct));
+            RecipeFileLinks links, GetMerges merges, CancellationToken ct) => ToDtoAsync(get, merges, pictures, links, current, ct));
 
         pantry.MapGet("/basics", (CurrentHousehold current, GetBasics get, HandOverToBasket shop, IClock clock,
             GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
@@ -50,41 +50,42 @@ internal static class PantryEndpoints
         });
 
         pantry.MapPut("/{ingredientId}", async (string ingredientId, AmountDto body, CurrentHousehold current,
-            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
+            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, GetMerges merges, CancellationToken ct) =>
         {
             await change.CountAsync(current.Id, ingredientId, new Amount(body.Value, Unit.Of(body.Unit)), ct);
-            return await ToDtoAsync(get, pictures, links, current, ct);
+            return await ToDtoAsync(get, merges, pictures, links, current, ct);
         });
 
         pantry.MapPut("/{ingredientId}/confirmed", async (string ingredientId, CurrentHousehold current,
-            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
+            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, GetMerges merges, CancellationToken ct) =>
         {
             await change.ConfirmAsync(current.Id, ingredientId, ct);
-            return await ToDtoAsync(get, pictures, links, current, ct);
+            return await ToDtoAsync(get, merges, pictures, links, current, ct);
         });
 
         pantry.MapPut("/{ingredientId}/empty", async (string ingredientId, CurrentHousehold current,
-            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
+            ChangePantry change, GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, GetMerges merges, CancellationToken ct) =>
         {
             await change.MarkEmptyAsync(current.Id, ingredientId, ct);
-            return await ToDtoAsync(get, pictures, links, current, ct);
+            return await ToDtoAsync(get, merges, pictures, links, current, ct);
         });
 
         pantry.MapDelete("/{ingredientId}", async (string ingredientId, CurrentHousehold current, ChangePantry change,
-            GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, CancellationToken ct) =>
+            GetPantry get, GetIngredientPictures pictures, RecipeFileLinks links, GetMerges merges, CancellationToken ct) =>
         {
             await change.RemoveAsync(current.Id, ingredientId, ct);
-            return await ToDtoAsync(get, pictures, links, current, ct);
+            return await ToDtoAsync(get, merges, pictures, links, current, ct);
         });
     }
 
-    private static async Task<PantryDto> ToDtoAsync(GetPantry get, GetIngredientPictures pictures,
+    private static async Task<PantryDto> ToDtoAsync(GetPantry get, GetMerges merges, GetIngredientPictures pictures,
         RecipeFileLinks links, CurrentHousehold current, CancellationToken ct)
     {
         var picture = await pictures.ByIdAsync(links, ct);
         return new([.. (await get.ExecuteAsync(current.Id, ct)).OrderBy(e => e.Ingredient.Aisle).Select(e =>
             new PantryItemDto(e.Ingredient.Id, e.Ingredient.Name, ToDto(e.Rest), e.IsEstimate, e.State.ToString(),
-                ToDto(e.Planned), e.Ingredient.Aisle.ToString(), picture(e.Ingredient.Id)))]);
+                ToDto(e.Planned), e.Ingredient.Aisle.ToString(), picture(e.Ingredient.Id)))],
+            [.. (await merges.ExecuteAsync(current.Id, ct)).Select(m => m.Source.Id)]);
     }
 
     private static async Task<BasicsDto> ToBasicsAsync(

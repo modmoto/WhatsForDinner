@@ -28,7 +28,7 @@ public class WeekPlanFlowTests
 
     private OpenWeekPlan Open => new(
         _plans, _menus, _recipes, new InMemoryIngredientRepository(), _records, Household,
-        new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock), _clock);
+        new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _households, _clock), _clock);
 
     private GetRecipeRecords Records => new(_records, _plans, _clock);
 
@@ -246,7 +246,7 @@ public class WeekPlanFlowTests
         await _menus.SaveAsync(menu with { Entries = [menu.Entries[0] with { IsNew = true }, menu.Entries[1]] }, Ct);
 
         var badge = await new GetRecipeBadges(Records, _menus,
-            new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _clock),
+            new LoadPantry(new InMemoryPantryRepository(), _plans, _recipes, new InMemoryIngredientRepository(), _households, _clock),
             Household, _clock).ExecuteAsync(id, Ct);
 
         Assert.Equal((RecipeBadge.New, (RecipeBadge?)null), (badge(await RecipeAsync(first)).Badge, badge(await RecipeAsync(second)).Badge));

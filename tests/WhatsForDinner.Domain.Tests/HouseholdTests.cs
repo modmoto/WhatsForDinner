@@ -106,4 +106,17 @@ public class HouseholdTests
 
         Assert.Equal(badge, record.Badge(isNewInMenu));
     }
+
+    [Fact]
+    public void A_merge_into_what_is_merged_follows_it_and_never_makes_a_circle()
+    {
+        var household = Household.Create("anna");
+        household.Merge("shallot", "red-onion");
+
+        Assert.Equal("onion", household.Merge("red-onion", "onion"));
+        Assert.Equal("onion", household.Merges["shallot"]);
+        Assert.Equal("onion", household.Merge("leek", "shallot"));
+        Assert.Equal(DomainError.MergeNotPossible,
+            Assert.Throws<DomainException>(() => household.Merge("onion", "shallot")).Error);
+    }
 }

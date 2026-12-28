@@ -19,6 +19,7 @@ public sealed class Household
     private readonly List<Member> _members;
     private readonly List<Invitation> _invitations;
     private readonly HashSet<string> _unwantedBasics;
+    private readonly Dictionary<string, string> _merges = [];
 
     private Household(Guid id, IEnumerable<Member> members, HouseholdSettings settings, DietProfile dietProfile,
         IEnumerable<Invitation> invitations, IEnumerable<string> unwantedBasics) =>
@@ -44,8 +45,12 @@ public sealed class Household
     /// <summary>For the persistence adapter.</summary>
     public static Household Restore(Guid id, IEnumerable<Member> members, HouseholdSettings settings,
         DietProfile dietProfile, IEnumerable<Invitation>? invitations = null,
-        IEnumerable<string>? unwantedBasics = null) =>
-        new(id, members, settings, dietProfile, invitations ?? [], unwantedBasics ?? []);
+        IEnumerable<string>? unwantedBasics = null, IReadOnlyDictionary<string, string>? merges = null)
+    {
+        var household = new Household(id, members, settings, dietProfile, invitations ?? [], unwantedBasics ?? []);
+        foreach (var (source, target) in merges ?? new Dictionary<string, string>()) household._merges[source] = target;
+        return household;
+    }
 
     public void Change(HouseholdSettings settings) => Settings = settings;
 
@@ -59,6 +64,22 @@ public sealed class Household
         if (isWanted) _unwantedBasics.Remove(ingredientId);
         else _unwantedBasics.Add(ingredientId);
     }
+
+    /// <summary>Ingredients the household treats as another one: id of the one to id of the other.</summary>
+    public IReadOnlyDictionary<string, string> Merges => _merges;
+
+    /// <summary>Returns the id it ends up in, because the target may itself be merged into another.</summary>
+    public string Merge(string sourceId, string targetId)
+    {
+        var target = _merges.GetValueOrDefault(targetId, targetId);
+        if (target == sourceId) throw new DomainException(DomainError.MergeNotPossible);
+        _merges[sourceId] = target;
+        foreach (var earlier in _merges.Where(m => m.Value == sourceId).Select(m => m.Key).ToList())
+            _merges[earlier] = target;
+        return target;
+    }
+
+    public void Split(string sourceId) => _merges.Remove(sourceId);
 
     public bool IsMember(string userId) => _members.Exists(m => m.UserId == userId);
 

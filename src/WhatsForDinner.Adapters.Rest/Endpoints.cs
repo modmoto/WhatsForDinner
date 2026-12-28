@@ -1,3 +1,4 @@
+using WhatsForDinner.Application.Pantry;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using WhatsForDinner.Application.Households;
@@ -92,6 +93,36 @@ internal static class Endpoints
             ToDto((await change.ExecuteAsync(current.Id, ToDomain(body), ct)).DietProfile));
 
         MapMembers(household);
+        MapMerges(household);
+    }
+
+    /// <summary>Ingredients the household treats as one.</summary>
+    private static void MapMerges(RouteGroupBuilder household)
+    {
+        household.MapGet("/merges", async (CurrentHousehold current, GetMerges get, CancellationToken ct) =>
+            (await get.ExecuteAsync(current.Id, ct))
+            .Select(m => new MergeDto(m.Source.Id, m.Source.Name, m.Target.Id, m.Target.Name)));
+
+        household.MapGet("/merges/{sourceId}/warning", async (string sourceId, string target, PreviewMerge preview,
+            CancellationToken ct) =>
+        {
+            var warning = await preview.ExecuteAsync(sourceId, target, ct);
+            return new MergeWarningDto([.. warning.Allergens.Select(a => a.ToString())], warning.LostDiet?.ToString());
+        });
+
+        household.MapPut("/merges/{sourceId}", async (string sourceId, MergeIntoDto body, CurrentHousehold current,
+            MergeIngredients merge, CancellationToken ct) =>
+        {
+            await merge.ExecuteAsync(current.Id, sourceId, body.TargetId, ct);
+            return Results.NoContent();
+        });
+
+        household.MapDelete("/merges/{sourceId}", async (string sourceId, CurrentHousehold current,
+            SplitIngredient split, CancellationToken ct) =>
+        {
+            await split.ExecuteAsync(current.Id, sourceId, ct);
+            return Results.NoContent();
+        });
     }
 
     private static void MapMembers(RouteGroupBuilder household)

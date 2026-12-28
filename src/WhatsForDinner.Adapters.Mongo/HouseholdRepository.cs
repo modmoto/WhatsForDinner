@@ -24,6 +24,14 @@ internal sealed class HouseholdDoc
     public DietProfileDoc? DietProfile { get; set; }
 
     public List<string> UnwantedBasics { get; set; } = [];
+
+    public List<MergeDoc> Merges { get; set; } = [];
+}
+
+internal sealed class MergeDoc
+{
+    public string Source { get; set; } = "";
+    public string Target { get; set; } = "";
 }
 
 internal sealed class MemberNameDoc
@@ -104,6 +112,7 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
         ProposalCount = household.Settings.ProposalCount,
         Mix = [.. household.Settings.Mix],
         UnwantedBasics = [.. household.UnwantedBasics.Order()],
+        Merges = [.. household.Merges.Select(x => new MergeDoc { Source = x.Key, Target = x.Value })],
         DietProfile = new DietProfileDoc
         {
             Diet = household.DietProfile.Diet,
@@ -120,5 +129,6 @@ internal sealed class HouseholdRepository(MongoContext context) : IHouseholdRepo
             new(d.DishesPerWeek, d.DefaultServings, d.ProposalCount, DishWishes.Known(d.Mix)),
             d.DietProfile is { } p ? new(p.Diet, p.Allergies, p.AvoidTraces, p.NeverEat) : DietProfile.Empty,
             d.Invitations.Select(i => new Invitation(i.CodeHash, new DateTimeOffset(i.ExpiresAt, TimeSpan.Zero))),
-            d.UnwantedBasics);
+            d.UnwantedBasics,
+            d.Merges.ToDictionary(x => x.Source, x => x.Target));
 }

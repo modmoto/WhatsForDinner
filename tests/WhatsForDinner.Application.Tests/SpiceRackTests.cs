@@ -23,7 +23,7 @@ public class SpiceRackTests
             }), null, []), Ct);
         var id = (await new EnterHousehold(households).ExecuteAsync("anna", ct: Ct)).Id;
         var load = new LoadPantry(
-            new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), recipes, new Catalogue(), clock);
+            new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), recipes, new Catalogue(), new InMemoryHouseholdRepository(), clock);
 
         var rack = await new GetSpiceRack(load, new RecipeShelf(clock), recipes, households).ExecuteAsync(id, Ct);
 

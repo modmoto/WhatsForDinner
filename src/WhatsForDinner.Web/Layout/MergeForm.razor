@@ -1,0 +1,87 @@
+@* Merges one ingredient into another one, for this household only. *@
+@inject Api Api
+
+@if (!_open)
+{
+    <button type="button" class="quiet" disabled="@Busy" @onclick="() => _open = true">Zusammenlegen mit …</button>
+}
+else if (_target is null)
+{
+    <input type="search" placeholder="Womit zusammenlegen?" aria-label="Zielzutat suchen"
+           @bind="_search" @bind:event="oninput" />
+    <ul class="list">
+        @foreach (var ingredient in Matches)
+        {
+            <li @key="ingredient.Id">
+                <span>@ingredient.Name</span>
+                <button type="button" class="secondary" disabled="@_busy" @onclick="() => ChooseAsync(ingredient)">
+                    Wählen
+                </button>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>„@Name“ zählt künftig als „@_target.Name“. Im Profil kannst du beide wieder trennen.</p>
+    if (_warning is { Allergens.Count: > 0 })
+    {
+        <p class="error" role="alert">
+            Achtung: „@_target.Name“ enthält zusätzlich
+            @string.Join(", ", _warning.Allergens.Select(RecipeTexts.Allergen)).
+        </p>
+    }
+    if (_warning?.LostDiet is { } diet)
+    {
+        <p class="error" role="alert">Achtung: „@_target.Name“ ist nicht @(diet == "Vegan" ? "vegan" : "vegetarisch").</p>
+    }
+    <div class="row actions">
+        <button type="button" disabled="@_busy" @onclick="MergeAsync">Zusammenlegen</button>
+        <button type="button" class="secondary" disabled="@_busy" @onclick="() => _target = null">Abbrechen</button>
+    </div>
+}
+@if (_failed)
+{
+    <p class="error" role="alert">Das Zusammenlegen ging nicht. Prüfe deine Verbindung.</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public string IngredientId { get; set; } = null!;
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+
+    /// <summary>What can be chosen.</summary>
+    [Parameter, EditorRequired] public IEnumerable<IngredientChoiceDto> Choices { get; set; } = null!;
+
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnMerged { get; set; }
+
+    private bool _open;
+    private bool _busy;
+    private bool _failed;
+    private string _search = "";
+    private IngredientChoiceDto? _target;
+    private MergeWarningDto? _warning;
+
+    private IReadOnlyList<IngredientChoiceDto> Matches => _search.Trim().Length == 0 ? []
+        : IngredientSearch.Find(Choices.Where(i => i.Id != IngredientId), _search.Trim());
+
+    private Task ChooseAsync(IngredientChoiceDto ingredient) => RunAsync(async () =>
+    {
+        _warning = await Api.MergeWarningAsync(IngredientId, ingredient.Id);
+        _target = ingredient;
+    });
+
+    private Task MergeAsync() => RunAsync(async () =>
+    {
+        await Api.MergeAsync(IngredientId, _target!.Id);
+        await OnMerged.InvokeAsync();
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        (_busy, _failed) = (true, false);
+        try { await action(); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
+        finally { _busy = false; }
+    }
+}

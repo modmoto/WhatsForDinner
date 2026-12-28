@@ -28,7 +28,7 @@ public class PantryFlowTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private LoadPantry Load => new(_pantry, _plans, _recipes, Ingredients, _clock);
+    private LoadPantry Load => new(_pantry, _plans, _recipes, Ingredients, _households, _clock);
 
     private OpenWeekPlan Open => new(_plans, _menus, _recipes, Ingredients, new InMemoryRecipeRecordRepository(),
         new GetHousehold(_households), Load, _clock);
@@ -262,6 +262,28 @@ public class PantryFlowTests
         view = await Tick.ExecuteAsync(id, This, "rice", TickState.Bought, Ct);
         Assert.Equal(TickState.Bought, view!.List.Items.Single(i => i.Key == "rice").Tick);
         Assert.Equal(500, (await Load.ExecuteAsync(id, Ct)).Find("rice")!.RestBefore(This));
+    }
+
+    [Fact]
+    public async Task What_is_merged_counts_as_the_other_ingredient_until_it_is_split_off()
+    {
+        var id = await EnterAsync();
+        await HasAsync(id, "mint", 10, "g");
+        await HasAsync(id, "spearmint", 5, "g");
+        var merge = new MergeIngredients(Load, _pantry, _households, Ingredients, _clock);
+
+        await merge.ExecuteAsync(id, "spearmint", "mint", Ct);
+
+        var entry = Assert.Single(await new GetPantry(Load).ExecuteAsync(id, Ct));
+        Assert.Equal(("mint", new Amount(15, Unit.Gram)), (entry.Ingredient.Id, entry.Rest!));
+        Assert.Null((await Load.ExecuteAsync(id, Ct)).Catalogue.Find("spearmint"));
+        Assert.Equal("mint",
+            Assert.Single((await Load.ExecuteAsync(id, Ct)).Catalogue.Match("Spearmint").Ingredients).Id);
+        Assert.Equal(DomainError.MergeNotPossible, (await Assert.ThrowsAsync<DomainException>(
+            () => merge.ExecuteAsync(id, "mint", "mint", Ct))).Error);
+
+        await new SplitIngredient(_households).ExecuteAsync(id, "spearmint", Ct);
+        Assert.NotNull((await Load.ExecuteAsync(id, Ct)).Catalogue.Find("spearmint"));
     }
 
     private static RecipeIngredient Rice(int grams) =>

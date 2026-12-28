@@ -14,7 +14,7 @@ public class BrowseRecipesTests
     private readonly InMemoryHouseholdRepository _households = new();
 
     private LoadPantry Load => new(new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), _recipes,
-        new InMemoryIngredientRepository(), new Clock());
+        new InMemoryIngredientRepository(), _households, new Clock());
 
     [Fact]
     public async Task Scales_the_ingredients_for_each_serving_choice_starting_at_the_households_default()

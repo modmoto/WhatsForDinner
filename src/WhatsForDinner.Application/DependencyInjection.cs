@@ -49,6 +49,10 @@ public static class DependencyInjection
         services.AddScoped<RecipePdfs>();
         services.AddScoped<LoadPantry>();
         services.AddScoped<GetPantry>();
+        services.AddScoped<GetMerges>();
+        services.AddScoped<PreviewMerge>();
+        services.AddScoped<MergeIngredients>();
+        services.AddScoped<SplitIngredient>();
         services.AddScoped<ChangePantry>();
         services.AddScoped<GetBasics>();
         services.AddScoped<GetSpiceRack>();
