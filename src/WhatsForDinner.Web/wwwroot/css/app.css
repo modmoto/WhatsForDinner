@@ -95,6 +95,17 @@ button.avatar { width: var(--tap); padding: 0; border-radius: 50%; background: v
 .bottom-nav a.active { color: var(--radish); }
 .bottom-nav a.active .icon { fill: var(--radish-soft); }
 
+/* a PDF in the installed app on iOS (js/pdf-view.js) */
+.pdf-open { overflow: hidden; }
+.pdf-view { position: fixed; z-index: 50; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--track); }
+.pdf-bar {
+    position: sticky; top: 0; left: 0; display: flex; justify-content: space-between;
+    padding: calc(.375rem + env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .375rem max(.5rem, env(safe-area-inset-left));
+    background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.pdf-view p { padding: 2rem var(--pad); color: var(--muted); text-align: center; }
+.pdf-view canvas { display: block; width: calc(100% - 1rem); height: auto; margin: .5rem auto; background: #fff; box-shadow: var(--shadow); }
+
 /* Buttons */
 button, a.button, label.button {
     display: inline-flex; align-items: center; justify-content: center; gap: .4rem;

@@ -65,7 +65,7 @@
             <p class="muted">Deckblatt und alle Rezepte in einer Datei, zum Drucken.</p>
             @foreach (var booklet in _booklets)
             {
-                <a class="button secondary" href="@booklet.Url" target="_blank" rel="noopener">@Label(booklet)</a>
+                <a class="button secondary" href="@booklet.Url" data-pdf target="_blank" rel="noopener">@Label(booklet)</a>
             }
             @if (_weeks.Count == 1)
             {
