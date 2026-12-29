@@ -25,7 +25,7 @@ public sealed class AldiPriceSource(HttpMessageHandler handler, string store) : 
     private static HttpClient Client(HttpMessageHandler handler)
     {
         var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("WhatsForDinner/1.0");
+        // http.DefaultRequestHeaders.UserAgent.ParseAdd("WhatsForDinner/1.0");
         return http;
     }
 
