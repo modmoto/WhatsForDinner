@@ -16,7 +16,7 @@ picks, the app turns the picks into a shopping list.
 - One PDF to print for this week, the next or both: a cover with the dishes, then every recipe.
 
 **Reminders**
-- Push message to a device that switched them on (offered on the week page, later in the profile): from Thursday, every evening, until someone of the household
+- Push message to a device that switched them on (offered on the week page, later in the profile): from Monday, every evening, until someone of the household
   has looked at the next week.
 
 **Recipes**
@@ -101,7 +101,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
 - When a week is over, its dishes count as cooked unless marked as skipped.
 
 **Reminders**
-- Due at 17:00 Europe/Berlin. The week is the next one from Thursday, the running one from Monday to Wednesday.
+- Due at 17:00 Europe/Berlin. The week is always the next one, so a new one starts on Monday.
 - "Looked at" = the week page or its proposals in the recipes were shown for that week.
 
 **Shopping list**
@@ -302,7 +302,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 145 | It is opened by a signed link like the recipe files (33), shown in the browser with a file name | The installed app cannot send a token with a download |
 | 140 | Apple Notes is removed: button, shortcut guide, stored sent lines. The list is copied or shared by hand. Replaces 17, 71 to 75 and 138 | The user finds the shortcut way too clumsy |
 | 147 | The menu sync reads only the next two weeks, not the current one. A recipe page that does not exist yet (404) is no failure and does not count to the limit of 39 | More is not needed; menus name dishes before their pages are published |
-| 148 | **Assumption, user to confirm:** "the next week starts" means the day it can be planned (Thursday, 24); the reminder comes daily at 17:00 until it is looked at | In time to pick dishes before the weekend shopping |
+| 148 | Replaced by 196: "the next week starts" means the day it can be planned (Thursday, 24); the reminder comes daily at 17:00 until it is looked at | In time to pick dishes before the weekend shopping |
 | 149 | A week counts as looked at for the whole household, per device no difference | One person picking the dishes is enough |
 | 150 | Reminders are Web Push with our own VAPID keys, sent by the sync process; the message carries codes, the service worker holds the German texts | No third service; texts stay in the UI (10) |
 | 151 | Only addresses of the push services of Apple, Google, Mozilla and Microsoft are accepted | The server posts to what the client sends |
@@ -348,7 +348,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 192 | A PDF is shown by the app itself on every system (PDF.js, served by the app), with a back button and the share sheet or a download | iOS opens it in the only window of the installed app, without a way back; the same everywhere (decided by the user) |
 | 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
 | 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
-| 195 | The next week can always be planned; it becomes this week on Monday. The reminder still starts on Thursday | Decided by the user |
+| 195 | The next week can always be planned; it becomes this week on Monday. | Decided by the user |
+| 196 | The reminder is about the next week only, daily from Monday until someone looks at it | Decided by the user |
 | 195 | The shopping list looks like the pantry: tiles with the ingredient's picture, grouped by aisle. A tap on a tile ticks it off or opens it again; "Hab ich" is gone. A tick under "Hast du wahrscheinlich" counts as "have it", every other one as "bought" (68, 98, 143 stay) | Requested by the user: only tick off |
 | 196 | All raw potatoes are one ingredient "Kartoffeln", Amchur is "Mangopulver". The removed ids are not reused; what the pantry and ticks stored under them is ignored | Requested by the user: one entry per thing to buy. The recipe still names the sort |
 | 197 | Also one ingredient each: Grana Padano and Italian hard cheese, Feta and Hirtenkäse, almonds plain and roasted (with the peanut allergen of the roasted ones), Kirschtomaten in tins, Reibekäse and Gratinkäse, Fladenbrot sizes, black and Kalamata olives, Rumpsteak and Striploin, pork fillet and medaillons | Same thing in the trolley (requested by the user) |

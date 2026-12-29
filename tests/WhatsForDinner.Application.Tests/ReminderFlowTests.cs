@@ -78,8 +78,8 @@ public sealed class ReminderFlowTests
 
     private sealed class Clock : IClock
     {
-        // a Thursday
-        public DateTimeOffset Now { get; set; } = new(2026, 12, 24, 16, 0, 0, TimeSpan.Zero);
+        // a Monday
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 21, 16, 0, 0, TimeSpan.Zero);
     }
 
     private sealed class Sender : IPushSender

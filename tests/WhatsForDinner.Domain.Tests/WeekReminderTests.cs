@@ -6,14 +6,14 @@ namespace WhatsForDinner.Domain.Tests;
 
 public sealed class WeekReminderTests
 {
-    // 2026-12-24 is a Thursday in week 52
+    // 2026-12-28 is a Monday in week 53
     [Theory]
-    [InlineData("2026-12-24T16:00:00Z", ReminderKind.NewWeek, 2026, 53)]
     [InlineData("2026-12-27T16:00:00Z", ReminderKind.Pending, 2026, 53)]
-    [InlineData("2026-12-28T16:00:00Z", ReminderKind.Pending, 2026, 53)]
-    [InlineData("2026-12-30T16:00:00Z", ReminderKind.Pending, 2026, 53)]
-    [InlineData("2026-12-31T16:00:00Z", ReminderKind.NewWeek, 2027, 1)]
-    public void The_next_week_from_thursday_the_running_one_until_wednesday(
+    [InlineData("2026-12-28T16:00:00Z", ReminderKind.NewWeek, 2027, 1)]
+    [InlineData("2026-12-31T16:00:00Z", ReminderKind.Pending, 2027, 1)]
+    [InlineData("2027-01-03T16:00:00Z", ReminderKind.Pending, 2027, 1)]
+    [InlineData("2027-01-04T16:00:00Z", ReminderKind.NewWeek, 2027, 2)]
+    public void The_next_week_from_monday_on(
         string now, ReminderKind kind, int year, int week) =>
         Assert.Equal(new Reminder(kind, new IsoWeek(year, week)), WeekReminder.Due(DateTimeOffset.Parse(now)));
 
