@@ -25,7 +25,7 @@ public static class SyncServices
             .AddReminders()
             .AddWebPush(builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions())
             .AddHelloFresh()
-            .AddEdekaPrices(builder.Configuration["Prices:EdekaShop"])
+            .AddEdekaPrices()
             .AddIngredients()
             .AddBookletPrinter()
             .AddMongo(mongo)
