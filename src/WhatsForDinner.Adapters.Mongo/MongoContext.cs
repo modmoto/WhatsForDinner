@@ -31,6 +31,8 @@ internal sealed class MongoContext
         PushSubscriptions = db.GetCollection<PushSubscriptionDoc>("pushSubscriptions");
         SeenWeeks = db.GetCollection<SeenWeekDoc>("seenWeeks");
         Trials = db.GetCollection<TrialDoc>("trials");
+        Offers = db.GetCollection<OfferDoc>("offers");
+        PriceRuns = db.GetCollection<PriceRunDoc>("priceRuns");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -60,6 +62,10 @@ internal sealed class MongoContext
 
     public IMongoCollection<TrialDoc> Trials { get; }
 
+    public IMongoCollection<OfferDoc> Offers { get; }
+
+    public IMongoCollection<PriceRunDoc> PriceRuns { get; }
+
     public async Task EnsureIndexesAsync()
     {
         // unique: a recipe of the source is stored once; own recipes have no such id
@@ -83,6 +89,8 @@ internal sealed class MongoContext
             Builders<PantryItemDoc>.IndexKeys.Ascending(d => d.HouseholdId)));
         await WeekPlans.Indexes.CreateOneAsync(new CreateIndexModel<WeekPlanDoc>(
             Builders<WeekPlanDoc>.IndexKeys.Ascending(d => d.HouseholdId).Descending(d => d.Year).Descending(d => d.Week)));
+        await Offers.Indexes.CreateOneAsync(
+            new CreateIndexModel<OfferDoc>(Builders<OfferDoc>.IndexKeys.Ascending(d => d.Key)));
         await ShoppingTicks.Indexes.CreateOneAsync(new CreateIndexModel<ShoppingTickDoc>(
             Builders<ShoppingTickDoc>.IndexKeys.Ascending(d => d.HouseholdId).Ascending(d => d.Year).Ascending(d => d.Week)));
     }

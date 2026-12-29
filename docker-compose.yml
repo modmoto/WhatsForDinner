@@ -75,6 +75,8 @@ services:
       - WebPush__PublicKey=${WEBPUSH_PUBLIC_KEY:-}
       - WebPush__PrivateKey=${WEBPUSH_PRIVATE_KEY:-}
       - WebPush__Subject=${WEBPUSH_SUBJECT:-https://whatsfordinner.modmoto.dev}
+      # where prices are compared; they tell where the household lives, so not in the repo. Unset = shop left out
+      - Prices__EdekaShop=${PRICES_EDEKA_SHOP:-}
     # shares the network of the VPN container, so it has no networks of its own
     network_mode: "service:whats-for-dinner-vpn"
     depends_on:

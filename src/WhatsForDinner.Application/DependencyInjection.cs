@@ -5,6 +5,7 @@ using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Pantry;
 using WhatsForDinner.Application.Planning;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Prices;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Application.Shopping;
 
@@ -65,6 +66,8 @@ public static class DependencyInjection
         services.AddScoped<SkipDish>();
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();
+        services.AddScoped<GetPriceComparison>();
+        services.AddScoped<RequestPriceComparison>();
         services.AddScoped<TickShoppingItem>();
         services.AddScoped<AddBasicToList>();
         services.AddScoped<SubscribeToReminders>();
@@ -100,6 +103,8 @@ public static class DependencyInjection
         services.AddScoped<RecipeImport>();
         services.AddScoped<SyncWeekMenus>();
         services.AddScoped<SyncArchive>();
+        services.TryAddSingleton(new PriceSyncOptions(TimeSpan.FromSeconds(2)));
+        services.AddScoped<SyncPrices>();
         return services;
     }
 }

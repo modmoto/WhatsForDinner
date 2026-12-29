@@ -18,6 +18,8 @@ stages:
     condition: ${{ parameters.condition }}
     variables:
       # empty until the group sets them; otherwise the text "$(…)" would reach the app
+      - name: PRICES_EDEKA_SHOP
+        value: ''
       - name: OPERATOR_NAME
         value: ''
       - name: OPERATOR_STREET
@@ -71,6 +73,7 @@ stages:
                       export NORDVPN_PASSWORD='$(NORDVPN_PASSWORD)'
                       export WEBPUSH_PUBLIC_KEY='$(WEBPUSH_PUBLIC_KEY)'
                       export WEBPUSH_PRIVATE_KEY='$(WEBPUSH_PRIVATE_KEY)'
+                      export PRICES_EDEKA_SHOP='$(PRICES_EDEKA_SHOP)'
                       export OPERATOR_NAME='$(OPERATOR_NAME)'
                       export OPERATOR_STREET='$(OPERATOR_STREET)'
                       export OPERATOR_CITY='$(OPERATOR_CITY)'

@@ -1,6 +1,7 @@
 @page "/shopping"
 @inject Api Api
 @inject ShoppingCache Cache
+@implements IDisposable
 
 <PageTitle>Whats For Dinner – Einkauf</PageTitle>
 
@@ -68,6 +69,10 @@
             </div>
             <p class="muted" role="status" data-action-status></p>
         </section>
+        @if (_savedAt is null && list.Text.Length > 0)
+        {
+            <PriceOverview Prices="_prices" Busy="_busy" OnCompare="CompareAsync" />
+        }
         if (list.Text.Length == 0)
         {
             <EmptyState Icon="check">Alles abgehakt.</EmptyState>
@@ -148,7 +153,59 @@ else if (!_failed)
     private bool _failed;
     private string? _error;
 
+    private PriceComparisonDto? _prices;
+    private ILookup<string, QuoteDto>? _quotes;
+    private CancellationTokenSource? _polling;
+
     protected override Task OnParametersSetAsync() => LoadAsync();
+
+    public void Dispose() => _polling?.Cancel();
+
+    private void Show(PriceComparisonDto? prices)
+    {
+        _prices = prices;
+        _quotes = prices?.Items.SelectMany(i => i.Quotes.Take(1), (i, q) => (i.Key, Quote: q))
+            .ToLookup(x => x.Key, x => x.Quote);
+    }
+
+    /// <summary>Prices are an extra: without them the list works as before.</summary>
+    private async Task LoadPricesAsync(WeekDto week)
+    {
+        try
+        {
+            var prices = await Api.PricesAsync(week);
+            if (week == _week) Show(prices);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { }
+    }
+
+    private async Task CompareAsync()
+    {
+        if (_week is not { } week) return;
+        _error = null;
+        try
+        {
+            Show(await Api.ComparePricesAsync(week));
+            await PollAsync(week);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            _error = "Die Preise konnten nicht angefragt werden. Prüfe deine Verbindung.";
+        }
+    }
+
+    private async Task PollAsync(WeekDto week)
+    {
+        _polling?.Cancel();
+        var polling = _polling = new CancellationTokenSource();
+        while (_prices?.IsRunning == true && week == _week && !polling.IsCancellationRequested)
+        {
+            try { await Task.Delay(TimeSpan.FromSeconds(3), polling.Token); }
+            catch (OperationCanceledException) { return; }
+            await LoadPricesAsync(week);
+            StateHasChanged();
+        }
+    }
 
     private async Task LoadAsync()
     {
@@ -163,6 +220,8 @@ else if (!_failed)
             if (list is not null) await Cache.SaveAsync(list);
             // the other week may have been chosen meanwhile
             if (week == _week) (_list, _savedAt) = (list, null);
+            await LoadPricesAsync(week);
+            _ = PollAsync(week);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
@@ -176,6 +235,7 @@ else if (!_failed)
             ?? (_weeksKnown ? _weeks.FirstOrDefault() : _saved.FirstOrDefault()?.Week);
         if (week == _week && _list is not null) return;
         _week = week;
+        Show(prices: null);
         var saved = _saved.FirstOrDefault(l => l.Week == week);
         (_list, _savedAt) = (saved?.List, saved?.At);
     }
@@ -205,6 +265,7 @@ else if (!_failed)
             {
                 await Cache.SaveAsync(saved.Value);
                 if (week == _week) _list = saved.Value;
+                await LoadPricesAsync(week);
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
@@ -233,6 +294,10 @@ else if (!_failed)
                 <IngredientPicture Url="@item.PictureUrl" Aisle="@item.Aisle" />
                 <strong>@item.Name</strong>
                 <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))</span>
+                @if (item.Tick is null && _quotes?[item.Key].FirstOrDefault() is { } quote)
+                {
+                    <span class="price"><ShopBadge Shop="@quote.Shop" /> @PriceTexts.Euro(quote.Cost)</span>
+                }
                 @if (item.IsStockUp)
                 {
                     <span>Vorratskauf</span>

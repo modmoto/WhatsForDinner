@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Prices;
 using WhatsForDinner.Application.Recipes;
+using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo.Jobs;
 
@@ -52,6 +54,14 @@ public sealed class ArchiveSyncJob(SyncArchive sync)
     }
 }
 
+public sealed class PriceSyncJob(SyncPrices sync)
+{
+    // no retry: the shops would be asked again, the household can
+    [AutomaticRetry(Attempts = 0)]
+    public Task RunAsync(Guid householdId, int year, int week, string[] keys, CancellationToken ct) =>
+        sync.ExecuteAsync(householdId, new IsoWeek(year, week), keys, ct);
+}
+
 public sealed class WeekReminderJob(SendWeekReminders send, ILogger<WeekReminderJob> logger)
 {
     public const string Id = "send-week-reminders";
@@ -77,4 +87,10 @@ internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
 
     public void RequestArchiveSync(Guid run) =>
         jobs.Enqueue<ArchiveSyncJob>(j => j.RunAsync(run, CancellationToken.None));
+
+    public void RequestPriceSync(Guid householdId, IsoWeek week, IReadOnlyList<string> keys)
+    {
+        var (year, number, all) = (week.Year, week.Week, keys.ToArray());
+        jobs.Enqueue<PriceSyncJob>(j => j.RunAsync(householdId, year, number, all, CancellationToken.None));
+    }
 }

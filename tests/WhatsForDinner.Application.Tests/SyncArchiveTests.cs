@@ -1,3 +1,4 @@
+using WhatsForDinner.Domain.Recipes;
 using Microsoft.Extensions.Logging.Abstractions;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Recipes;
@@ -184,6 +185,8 @@ public class SyncArchiveTests
         public Queue<Guid> Runs { get; } = new();
 
         public void RequestWeekMenuSync() => throw new NotSupportedException();
+
+        public void RequestPriceSync(Guid householdId, IsoWeek week, IReadOnlyList<string> keys) { }
 
         public void RequestArchiveSync(Guid run) => Runs.Enqueue(run);
     }

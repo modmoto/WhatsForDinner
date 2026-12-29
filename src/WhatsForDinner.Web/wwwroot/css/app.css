@@ -473,3 +473,15 @@ button.have-toggle { min-height: 0; padding: 0; border-radius: var(--r-s); backg
 .mix-card summary .ingredient-picture { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.5rem; }
 .mix-card summary > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .mix-card small { color: var(--muted); }
+
+/* Prices */
+.shop { display: inline-block; padding: 0 .375rem; border-radius: .375rem; color: #fff; font-size: .6875rem; font-weight: 800; line-height: 1.125rem; }
+span.shop.is-rewe, span.shop.is-aldi { color: #fff; }
+.shop.is-rewe { background: #cc071e; }
+.shop.is-aldi { background: #00205b; }
+.shop.is-edeka { background: #ffe500; }
+span.shop.is-edeka { color: #004b93; }
+.tile .price { display: flex; align-items: center; justify-content: center; gap: .25rem; font-weight: 700; }
+.list small { width: 100%; }
+.quote { display: flex; align-items: baseline; gap: .5rem; }
+.quote > span:nth-child(2) { flex: 1; min-width: 0; }

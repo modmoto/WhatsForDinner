@@ -1,4 +1,5 @@
 using WhatsForDinner.Application.Ports;
+using WhatsForDinner.Application.Prices;
 using WhatsForDinner.Application.Recipes;
 using WhatsForDinner.Application.Shopping;
 using WhatsForDinner.Contracts;
@@ -32,12 +33,38 @@ internal static class ShoppingEndpoints
             await ResultAsync(basket, pictures, links,
                 await add.ExecuteAsync(current.Id, new IsoWeek(year, number), ingredientId, ct), ct));
 
+        list.MapGet("/prices", async (int year, int number, CurrentHousehold current, GetPriceComparison get,
+                CancellationToken ct) =>
+            PricesResult(await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
+
+        list.MapPost("/prices", async (int year, int number, CurrentHousehold current, RequestPriceComparison request,
+                CancellationToken ct) =>
+            PricesResult(await request.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
+
         list.MapPost("/basket-sent", async (int year, int number, CurrentHousehold current, HandOverToBasket basket,
                 CancellationToken ct) =>
             await basket.MarkSentAsync(current.Id, new IsoWeek(year, number), ct)
                 ? Results.NoContent()
                 : Results.NotFound());
     }
+
+    private static IResult PricesResult(PriceView? view) =>
+        view is null
+            ? Results.NotFound()
+            : Results.Ok(new PriceComparisonDto(view.Run?.RequestedAt, view.IsRunning,
+                [.. (view.Run?.FailedShops ?? []).Select(s => s.ToString())],
+                [
+                    .. view.Comparison.Items.Select(i => new ItemPriceDto(i.Key, i.Name,
+                    [
+                        .. i.Quotes.Select(q => new QuoteDto(q.Shop.ToString(), q.Product.Name, q.Product.Price, q.Packs,
+                            q.Cost)),
+                    ])),
+                ],
+                [
+                    .. view.Comparison.Shops.Select(s =>
+                        new ShopTotalDto(s.Shop.ToString(), s.Sum, s.Priced, s.Missing)),
+                ],
+                view.Comparison.CheapestMix));
 
     private static async Task<IResult> ResultAsync(HandOverToBasket basket, GetIngredientPictures pictures,
         RecipeFileLinks links, ShoppingListView? view, CancellationToken ct) =>

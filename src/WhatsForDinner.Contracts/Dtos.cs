@@ -264,3 +264,17 @@ public sealed record SpiceRackDto(IReadOnlyList<SpiceMixDto> Mixes, IReadOnlyLis
 
 /// <summary>Until: the end of the trial, null for a user with the role.</summary>
 public sealed record AccessDto(bool MayUse, DateTimeOffset? Until);
+
+/// <summary>Shop: Rewe, Aldi or Edeka. Cost: of Packs packs of the product.</summary>
+public sealed record QuoteDto(string Shop, string Product, decimal Price, int Packs, decimal Cost);
+
+/// <summary>Key: of the item of the shopping list. Quotes: the cheapest first.</summary>
+public sealed record ItemPriceDto(string Key, string Name, IReadOnlyList<QuoteDto> Quotes);
+
+/// <summary>Everything in one shop. Missing: items it has no price for, so they are not in Sum.</summary>
+public sealed record ShopTotalDto(string Shop, decimal Sum, int Priced, IReadOnlyList<string> Missing);
+
+/// <summary>RequestedAt null: never asked for this week. FailedShops: did not answer at the last run.</summary>
+public sealed record PriceComparisonDto(
+    DateTimeOffset? RequestedAt, bool IsRunning, IReadOnlyList<string> FailedShops, IReadOnlyList<ItemPriceDto> Items,
+    IReadOnlyList<ShopTotalDto> Shops, decimal CheapestMix);

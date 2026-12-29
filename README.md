@@ -61,6 +61,7 @@ there are none. Create a pair with `npx web-push generate-vapid-keys`.
 | `WebPush:PublicKey` | empty; app and sync |
 | `WebPush:PrivateKey` (secret) | empty; sync only |
 | `WebPush:Subject` | `https://whatsfordinner.modmoto.dev` |
+| `Prices:EdekaShop` | empty; sync only. Address of the Edeka merchant's online shop for the price comparison |
 
 ## Recipe files
 
@@ -184,6 +185,7 @@ docker build -t whats-for-dinner .
 | `FILES_PATH` | `/data/files` (path in the container, volume `files-whats-for-dinner-prod`) | same, volume `…-dev` |
 | `NORDVPN_USER`, `NORDVPN_PASSWORD` (secret) | NordVPN's service credentials (Nord Account, "Set up NordVPN manually") | same |
 | `VPN_COUNTRY` | `Germany` | same |
+| `PRICES_EDEKA_SHOP` (optional) | the Edeka merchant's online shop for the price comparison, variable group | same |
 | `WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY` (secret) | VAPID key pair (see "Reminders") | own pair |
 | `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_CITY`, `OPERATOR_EMAIL`, `OPERATOR_PHONE` (optional) | who runs the app, shown publicly on `/imprint` and `/privacy`; locally `Operator:…` in user secrets | same |
 

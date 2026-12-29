@@ -320,6 +320,22 @@ public sealed class Api(HttpClient http)
         return new Saved<ShoppingListDto>(await response.Content.ReadFromJsonAsync<ShoppingListDto>(), null);
     }
 
+    /// <summary>Null: a week that is over and was never planned.</summary>
+    public async Task<PriceComparisonDto?> PricesAsync(WeekDto week)
+    {
+        using var response = await http.GetAsync($"{Url(week)}/shopping-list/prices");
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<PriceComparisonDto>();
+    }
+
+    public async Task<PriceComparisonDto> ComparePricesAsync(WeekDto week)
+    {
+        using var response = await http.PostAsync($"{Url(week)}/shopping-list/prices", null);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<PriceComparisonDto>())!;
+    }
+
     public async Task BasketSentAsync(WeekDto week) =>
         (await http.PostAsync($"{Url(week)}/shopping-list/basket-sent", null)).EnsureSuccessStatusCode();
 

@@ -1,0 +1,7 @@
+@* The shop's name in its colour. *@
+
+<span class="shop is-@Shop.ToLowerInvariant()">@PriceTexts.Shop(Shop)</span>
+
+@code {
+    [Parameter, EditorRequired] public string Shop { get; set; } = "";
+}

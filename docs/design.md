@@ -143,7 +143,8 @@ household id.
 | `IReminderRepository` | `Adapters.Mongo` | Subscribed devices, weeks looked at |
 | `IPushSender` | `Adapters.WebPush` | Web Push with the VAPID keys |
 | `IBasketHandover` | `Adapters.Rewe` | Words the list for REWE and builds the form that the browser sends |
-| `IPriceSource` (later) | one adapter per shop | Prices |
+| `IPriceSource` | `Adapters.Edeka` | Product search with prices |
+| `IPriceRepository` | `Adapters.Mongo` | Found products and the last comparison of a week |
 
 Copying, sharing and posting the form to REWE happen in `Web`; the content comes from the API.
 
@@ -357,6 +358,10 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 199 | A household can merge one ingredient into another (pantry: tap a tile, "Zusammenlegen mit …") and split them again in the profile. Shopping list and pantry then know only the target; recipes keep their names; diet filtering keeps the catalogue's ingredients. What is at home of the source is added to the target and stays there after splitting. A warning names allergens or a diet the target adds | Requested by the user; a personal choice, so not in the shared catalogue |
 | 200 | A household adds its own basics: each aisle in "Grundvorrat" ends with a dashed "+" tile that searches all sold ingredients with a pack. "Brauchen wir nicht" removes an added one again. The catalogue gains Hafermilch, Sojamilch and Mandelmilch | Households keep different things at home |
 | 201 | "Zu Hause" and "Grundvorrat" open the same sheet, with "Zusammenlegen mit …". It has no "Brauchen wir nicht" and no "Aus dem Vorrat entfernen", and the Grundvorrat has no folded list of dismissed ones; those come back through "+". The Gewürzregal has no such button either | One sheet, fewer buttons |
+| 202 | "Preisvergleich anstellen" on the shopping page has the sync process search the shops for the open items, 2 s between requests; a price is kept for 24 hours | Only what is needed is asked for, and the API never calls a shop |
+| 203 | A product counts if its name ends with the ingredient and the shop files it in a fitting aisle; of those the one that costs least for the needed amount. Loose goods get their portion from the price per kg | No price is better than a wrong one: the search offers lemonade for a lemon |
+| 204 | The shop's address is a setting of the variable groups (`PRICES_EDEKA_SHOP`), not in the repo | The repo is public and the address tells where the household lives |
+| 205 | No Aldi prices from the server. The app says who it is; it does not pose as a browser or another program | Aldi Süd answers the app's own name with 403 (2026-12-29) |
 
 ## Plan
 
@@ -465,6 +470,16 @@ Can move to any place after M3, the UI holds no logic.
 
 ## Open points
 
+Price comparison (202-205):
+
+- Edeka only. Not tried signed in or on the server; `PRICES_EDEKA_SHOP` is missing in both variable groups.
+- Not checked whether the shop answers through the VPN container.
+- REWE: prices come only after choosing a market, and `robots.txt` disallows the search. Not built.
+- Aldi Süd: refused (205). What is left is the user's own browser, for example with an extension.
+- Choosing the market in the app.
+- Matching is by name and aisle; some ingredients find nothing ("Hartkäse") or a product that does not fit. The user
+  cannot correct a product yet.
+
 Pantry tiles (187-189):
 
 - Not tried signed in, only as a static page at 375px.
@@ -513,7 +528,6 @@ Technical:
 - The PDF booklet was not printed or tried on an iPhone.
 - An app left open does not reload the list when it comes to the front again; sending from it can repeat lines the other
   phone sent meanwhile.
-- How to get REWE and Aldi prices: in the user's browser, for example with an extension.
 - The archive sync (7.1) has only read a few recipes. Check the server's free disk space, then start it on the admin
   page; duration and size are estimates.
 - Many recipes carry no collections; browsing by category misses them, search finds them. Deriving categories from
@@ -689,6 +703,10 @@ REWE would cost. One port, one adapter per shop, own table ingredient -> shop pr
 - Edeka: a local merchant delivers here and has an online shop with prices, readable with a plain request; `robots.txt`
   asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the same is not checked.
   Name and address are not written here because the repo is public.
+
+- 2026-12-29, from a Mac at home: Aldi Süd's product API (`api.aldi-sued.de/v3/product-search`, store as
+  `servicePoint`) answers 200 to curl's default name and 403 to "WhatsForDinner/1.0"; its web pages and sitemap answer
+  403 to that name too. REWE's `shop/api/products` answers 200 without prices. The Edeka shop answers normally.
 
 ### Other online shops (web search 2026-12-23, not tested)
 

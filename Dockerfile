@@ -4,6 +4,7 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+COPY ["src/WhatsForDinner.Adapters.Edeka/WhatsForDinner.Adapters.Edeka.csproj", "src/WhatsForDinner.Adapters.Edeka/"]
 COPY ["src/WhatsForDinner.Adapters.Files/WhatsForDinner.Adapters.Files.csproj", "src/WhatsForDinner.Adapters.Files/"]
 COPY ["src/WhatsForDinner.Adapters.HelloFresh/WhatsForDinner.Adapters.HelloFresh.csproj", "src/WhatsForDinner.Adapters.HelloFresh/"]
 COPY ["src/WhatsForDinner.Adapters.Ingredients/WhatsForDinner.Adapters.Ingredients.csproj", "src/WhatsForDinner.Adapters.Ingredients/"]

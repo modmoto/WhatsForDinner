@@ -1,0 +1,68 @@
+@* The button that asks the shops, and what the list costs at each. *@
+
+<section class="panel" aria-label="Preisvergleich">
+    <div class="row actions">
+        <button type="button" disabled="@(Busy || Prices?.IsRunning == true)" @onclick="OnCompare">
+            @(Prices?.IsRunning == true ? "Preise werden geholt …" : "Preisvergleich anstellen")
+        </button>
+    </div>
+    @if (Prices is { RequestedAt: { } at } prices)
+    {
+        foreach (var shop in prices.FailedShops)
+        {
+            <p class="hint">@PriceTexts.Shop(shop) hat nicht geantwortet.</p>
+        }
+
+        if (prices.Shops.Count > 0)
+        {
+            <ul class="list">
+                @foreach (var total in prices.Shops.OrderByDescending(s => s.Priced).ThenBy(s => s.Sum))
+                {
+                    <li>
+                        <span>Nur bei <ShopBadge Shop="@total.Shop" /></span>
+                        <strong>@PriceTexts.Euro(total.Sum)</strong>
+                        @if (total.Missing.Count > 0)
+                        {
+                            <small class="muted">Ohne @total.Missing.Count: @string.Join(", ", total.Missing)</small>
+                        }
+                    </li>
+                }
+                <li>
+                    <span>Jeweils am günstigsten</span>
+                    <strong>@PriceTexts.Euro(prices.CheapestMix)</strong>
+                </li>
+            </ul>
+            <details>
+                <summary>Welche Produkte?</summary>
+                <ul class="list">
+                    @foreach (var item in prices.Items.Where(i => i.Quotes.Count > 0))
+                    {
+                        <li>
+                            <strong>@item.Name</strong>
+                            @foreach (var quote in item.Quotes)
+                            {
+                                <small class="quote">
+                                    <ShopBadge Shop="@quote.Shop" />
+                                    <span>@(quote.Packs > 1 ? $"{quote.Packs} × " : "")@quote.Product</span>
+                                    <span>@PriceTexts.Euro(quote.Cost)</span>
+                                </small>
+                            }
+                        </li>
+                    }
+                </ul>
+            </details>
+            <p class="muted">Stand @at.ToLocalTime().ToString("dd.MM. HH:mm"). Prüfe die Produkte, der Name kann
+                täuschen.</p>
+        }
+        else if (!prices.IsRunning)
+        {
+            <p class="muted">Keine Preise gefunden.</p>
+        }
+    }
+</section>
+
+@code {
+    [Parameter] public PriceComparisonDto? Prices { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnCompare { get; set; }
+}

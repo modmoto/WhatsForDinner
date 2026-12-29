@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IArchiveRepository, ArchiveRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<ITrialRepository, TrialRepository>();
+        services.AddScoped<IPriceRepository, PriceRepository>();
         return services;
     }
 
