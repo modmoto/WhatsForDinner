@@ -1,6 +1,6 @@
 // Shows the reminders of the server. It sends codes only, the texts are here.
 const reminderTexts = {
-    NewWeek: week => ['Die nächste Woche ist offen', `Such die Rezepte für KW ${week} aus.`],
+    NewWeek: week => ['Plane die nächste Woche', `Such die Rezepte für KW ${week} aus.`],
     Pending: week => [`Rezepte für KW ${week} fehlen noch`, 'Noch hat niemand reingeschaut. Such die Gerichte aus.'],
 };
 

@@ -86,7 +86,7 @@ A staple (UI: Vorratsartikel) is an ingredient bought in a pack that lasts for s
    reload.
 
 **Week**
-- This week and, from Thursday, the next one can be planned; weeks and days count in Europe/Berlin.
+- This week and the next one can be planned; weeks and days count in Europe/Berlin.
 - Created when it is opened for the first time; no deadline, the plan can always be changed until the week is over.
 - Until the household chooses, the dishes are the app's suggestions; the week page warns about that. Any recipe the
   diet profile allows can be planned from the recipes, for each open week. A suggestion can also be kept as it is.
@@ -174,7 +174,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 21 | Invited people need the premium role, the admin grants it once | Closed beta |
 | 22 | 2 servings by default, changeable per dish (per dish: replaced by 146) | Household size |
 | 23 | Dishes of a week that is over count as cooked unless marked as skipped | The pantry needs no tap after every meal |
-| 24 | The app opens the next week from Thursday | In time for the weekend shopping |
+| 24 | Replaced by 195: the app opens the next week from Thursday | In time for the weekend shopping |
 | 25 | "May contain traces" does not filter, switchable | Would hide too much |
 | 26 | The UI addresses the user with "du", dates and numbers are formatted as `de-DE` | Private household app |
 | 27 | A household is created at the first request of a user who may use the app | Users without access leave no data |
@@ -348,6 +348,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 192 | A PDF is shown by the app itself on every system (PDF.js, served by the app), with a back button and the share sheet or a download | iOS opens it in the only window of the installed app, without a way back; the same everywhere (decided by the user) |
 | 193 | The trial starts with the first use of the app (not with the account) and shows no hint. The admin learns of new accounts from the mail copy of the identity provider and grants or deletes them there; no push | Decided by the user |
 | 194 | An ingredient without an amount for a number of servings is left out there if another one has an amount for it and none for the same servings as the first. Without such a replacement its amount is calculated | HelloFresh swaps packs by servings (cream 13 % for 2, cream for 3 and 4) and gives 0 for the other; a 0 without replacement is a gap, such as noodles for 3 |
+| 195 | The next week can always be planned; it becomes this week on Monday. The reminder still starts on Thursday | Decided by the user |
 | 195 | The shopping list looks like the pantry: tiles with the ingredient's picture, grouped by aisle. A tap on a tile ticks it off or opens it again; "Hab ich" is gone. A tick under "Hast du wahrscheinlich" counts as "have it", every other one as "bought" (68, 98, 143 stay) | Requested by the user: only tick off |
 | 196 | All raw potatoes are one ingredient "Kartoffeln", Amchur is "Mangopulver". The removed ids are not reused; what the pantry and ticks stored under them is ignored | Requested by the user: one entry per thing to buy. The recipe still names the sort |
 | 197 | Also one ingredient each: Grana Padano and Italian hard cheese, Feta and Hirtenkäse, almonds plain and roasted (with the peanut allergen of the roasted ones), Kirschtomaten in tins, Reibekäse and Gratinkäse, Fladenbrot sizes, black and Kalamata olives, Rumpsteak and Striploin, pork fillet and medaillons | Same thing in the trolley (requested by the user) |

@@ -16,8 +16,6 @@ public sealed record PlannedDish(Guid RecipeId, int Servings)
 /// <summary>What a household cooks in a week, and what it can choose from.</summary>
 public sealed class WeekPlan
 {
-    private const DayOfWeek NextWeekOpens = DayOfWeek.Thursday;
-
     private WeekPlan(Guid householdId, IsoWeek week) => (HouseholdId, Week) = (householdId, week);
 
     public Guid HouseholdId { get; }
@@ -40,13 +38,11 @@ public sealed class WeekPlan
     /// <summary>Fingerprint of what the proposals were computed from.</summary>
     public string Basis { get; private set; } = "";
 
-    /// <summary>The weeks that can be planned: this one and, from Thursday, the next.</summary>
+    /// <summary>The weeks that can be planned: this one and the next.</summary>
     public static IReadOnlyList<IsoWeek> OpenWeeks(DateTimeOffset now)
     {
         var week = IsoWeek.Of(now);
-        // Sunday is the last day of an ISO week, but the first of DayOfWeek
-        var day = IsoWeek.LocalTime(now).DayOfWeek;
-        return day >= NextWeekOpens || day == DayOfWeek.Sunday ? [week, week.Next()] : [week];
+        return [week, week.Next()];
     }
 
     /// <summary>A new plan with the dishes already picked, so a week nobody touches is complete.</summary>

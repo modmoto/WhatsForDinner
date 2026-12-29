@@ -511,12 +511,11 @@ public class WeekPlanTests
     private static DomainError Error(Action action) => Assert.Throws<DomainException>(action).Error;
 
     [Theory]
-    [InlineData("2026-12-23T22:59:00Z", new[] { 52 })] // Wednesday 23:59 in Berlin
-    [InlineData("2026-12-23T23:00:00Z", new[] { 52, 53 })]
+    [InlineData("2026-12-20T23:00:00Z", new[] { 52, 53 })] // Monday 00:00 in Berlin
     [InlineData("2026-12-27T22:59:00Z", new[] { 52, 53 })] // Sunday 23:59
-    [InlineData("2026-12-27T23:00:00Z", new[] { 53 })]
-    public void The_next_week_opens_on_thursday_in_Berlin(string now, int[] weeks) => Assert.Equal(
-        weeks.Select(w => new IsoWeek(2026, w)),
+    [InlineData("2026-12-27T23:00:00Z", new[] { 53, 1 })]
+    public void The_next_week_is_always_open(string now, int[] weeks) => Assert.Equal(
+        weeks.Select(w => new IsoWeek(w == 1 ? 2027 : 2026, w)),
         WeekPlan.OpenWeeks(DateTimeOffset.Parse(now, CultureInfo.InvariantCulture)));
 
     [Fact]

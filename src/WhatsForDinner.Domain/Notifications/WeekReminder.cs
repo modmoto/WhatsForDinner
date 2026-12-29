@@ -16,7 +16,7 @@ public sealed record Reminder(ReminderKind Kind, IsoWeek Week);
 /// <summary>What a household is reminded of each day until it has looked at the week.</summary>
 public static class WeekReminder
 {
-    /// <summary>From Thursday the next week, which is open then; until Wednesday the running one.</summary>
+    /// <summary>From Thursday the next week; until Wednesday the running one.</summary>
     public static Reminder Due(DateTimeOffset now) => new(
         IsoWeek.LocalTime(now).DayOfWeek == DayOfWeek.Thursday ? ReminderKind.NewWeek : ReminderKind.Pending,
         IsoWeek.Of(now.AddDays(4)));
