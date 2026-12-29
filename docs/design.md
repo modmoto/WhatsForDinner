@@ -361,9 +361,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 202 | "Preisvergleich anstellen" on the shopping page has the sync process search the shops for the open items, 2 s between requests; a price is kept for 24 hours | Only what is needed is asked for, and the API never calls a shop |
 | 203 | A product counts if its name ends with the ingredient and the shop files it in a fitting aisle; of those the one that costs least for the needed amount. Loose goods get their portion from the price per kg | No price is better than a wrong one: the search offers lemonade for a lemon |
 | 204 | The Edeka shop's address is fixed in `Adapters.Edeka` | The user's wish for now; that the public repo shows the area is accepted |
-| 205 | Aldi's refusal is not bypassed: the app poses neither as a browser nor as `curl` and does not drop its `User-Agent` for Aldi. The same holds for the server, a Mac at home and calls to try things out | Aldi Süd answers the app's own name with 403 (2026-12-29); access is for Aldi to allow |
-| 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka. Aldi is the exception (207) | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
-| 207 | Aldi is wired into the sync and sends `WhatsForDinner/1.0`, unlike HelloFresh and Edeka (206). While Aldi answers 403 the app shows that Aldi did not answer | It shall work as soon as Aldi allows it; the user asks them |
+| 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka. Aldi sends `WhatsForDinner/1.0` | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
 
 ## Plan
 
@@ -477,7 +475,7 @@ Price comparison (202-205):
 - Edeka only. Not tried signed in or on the server.
 - Not checked whether the shop answers through the VPN container.
 - REWE: prices come only after choosing a market, and `robots.txt` disallows the search. Not built.
-- Aldi Süd: answers 403 (205, 207). The user asks Aldi for permission. The mapping was made from one saved answer
+- Aldi Süd: answers 403. The user asks Aldi for permission. The mapping was made from one saved answer
   (milk); the categories of other aisles are guessed.
 - Choosing the market in the app; until then it is fixed in the code (204).
 - Matching is by name and aisle; some ingredients find nothing ("Hartkäse") or a product that does not fit. The user
