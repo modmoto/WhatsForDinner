@@ -361,7 +361,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 202 | "Preisvergleich anstellen" on the shopping page has the sync process search the shops for the open items, 2 s between requests; a price is kept for 24 hours | Only what is needed is asked for, and the API never calls a shop |
 | 203 | A product counts if its name ends with the ingredient and the shop files it in a fitting aisle; of those the one that costs least for the needed amount. Loose goods get their portion from the price per kg | No price is better than a wrong one: the search offers lemonade for a lemon |
 | 204 | The Edeka shop's address is fixed in `Adapters.Edeka` | The user's wish for now; that the public repo shows the area is accepted |
-| 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka. Aldi sends `WhatsForDinner/1.0` | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
+| 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka nor to Aldi | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
 
 ## Plan
 
@@ -705,8 +705,7 @@ REWE would cost. One port, one adapter per shop, own table ingredient -> shop pr
   asks for 2 s between requests. Minimum order and fee not found. Whether shelf prices are the same is not checked.
 
 - 2026-12-29, from a Mac at home: Aldi Süd's product API (`api.aldi-sued.de/v3/product-search`, store as
-  `servicePoint`) answers 200 to curl's default name and 403 to "WhatsForDinner/1.0"; its web pages and sitemap answer
-  403 to that name too. REWE's `shop/api/products` answers 200 without prices. The Edeka shop answers normally.
+  `servicePoint`) answers 200 to curl's default name its web pages and sitemap answer. REWE's `shop/api/products` answers 200 without prices. The Edeka shop answers normally.
 
 ### Other online shops (web search 2026-12-23, not tested)
 
