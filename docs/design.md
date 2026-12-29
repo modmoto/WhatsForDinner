@@ -356,6 +356,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 198 | **Assumption, user to confirm:** every ingredient has a usual pack, and `gramsPerPiece` where recipes mix pieces and weight. The shopping list and the pantry use the unit of the pack; spoons stay spoons, g and ml are summed only where a density is known (changes 65) | One unit per ingredient. Pack sizes and weights are rough estimates |
 | 199 | A household can merge one ingredient into another (pantry: tap a tile, "Zusammenlegen mit …") and split them again in the profile. Shopping list and pantry then know only the target; recipes keep their names; diet filtering keeps the catalogue's ingredients. What is at home of the source is added to the target and stays there after splitting. A warning names allergens or a diet the target adds | Requested by the user; a personal choice, so not in the shared catalogue |
 | 200 | A household adds its own basics: each aisle in "Grundvorrat" ends with a dashed "+" tile that searches all sold ingredients with a pack. "Brauchen wir nicht" removes an added one again. The catalogue gains Hafermilch, Sojamilch and Mandelmilch | Households keep different things at home |
+| 201 | "Zu Hause" and "Grundvorrat" open the same sheet, with "Zusammenlegen mit …". It has no "Brauchen wir nicht" and no "Aus dem Vorrat entfernen", and the Grundvorrat has no folded list of dismissed ones; those come back through "+". The Gewürzregal keeps its button | One sheet, fewer buttons |
 
 ## Plan
 

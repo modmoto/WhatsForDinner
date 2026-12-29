@@ -1,0 +1,31 @@
+@* The sheet of an ingredient, the same at home and in the basics. *@
+
+<StockSheet Name="@Name" PictureUrl="@PictureUrl" Aisle="@Aisle" Rest="Rest" Pack="Pack" Busy="Busy" Error="@Error"
+            OnSet="OnSet" OnEmpty="OnEmpty" OnClose="OnClose">
+    @if (Planned is not null)
+    {
+        <p class="muted">Für geplante Gerichte: ca. @AmountTexts.Of(Planned)</p>
+    }
+    <MergeForm @key="IngredientId" IngredientId="@IngredientId" Name="@Name" Busy="Busy"
+               Choices="Choices.Where(i => i.IsBought)" OnMerged="OnMerged" />
+</StockSheet>
+
+@code {
+    [Parameter, EditorRequired] public string IngredientId { get; set; } = null!;
+    [Parameter, EditorRequired] public string Name { get; set; } = null!;
+    [Parameter] public string? PictureUrl { get; set; }
+    [Parameter] public string? Aisle { get; set; }
+    [Parameter] public AmountDto? Rest { get; set; }
+    [Parameter] public AmountDto? Pack { get; set; }
+    [Parameter] public AmountDto? Planned { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>What it can be merged into, without what is merged already.</summary>
+    [Parameter, EditorRequired] public IEnumerable<IngredientChoiceDto> Choices { get; set; } = null!;
+
+    [Parameter] public EventCallback<AmountDto> OnSet { get; set; }
+    [Parameter] public EventCallback OnEmpty { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnMerged { get; set; }
+}

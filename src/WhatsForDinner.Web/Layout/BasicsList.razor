@@ -16,7 +16,6 @@
 else
 {
     var wanted = _basics.Items.Where(i => i.IsWanted).ToList();
-    var unwanted = _basics.Items.Where(i => !i.IsWanted).ToList();
 
     @if (_failed)
     {
@@ -84,32 +83,14 @@ else
         </section>
     }
 
-    @if (unwanted.Count > 0)
-    {
-        <details>
-            <summary>Brauchen wir nicht (@unwanted.Count)</summary>
-            <ul class="tiles">
-                @foreach (var item in unwanted)
-                {
-                    <IngredientTile @key="item.Id" Name="@item.Name" PictureUrl="@item.PictureUrl" Aisle="@item.Aisle"
-                                    State="empty" Disabled="_busy" OnOpen="@(() => _open = item.Id)" />
-                }
-            </ul>
-        </details>
-    }
-
     @if (_open is { } open && _basics.Items.FirstOrDefault(i => i.Id == open) is { } shown)
     {
-        <StockSheet Name="@shown.Name" PictureUrl="@shown.PictureUrl" Aisle="@shown.Aisle" Rest="RestOf(open)" Pack="shown.Pack"
-                    Busy="_busy"
-                    OnSet="@(amount => ChangeAsync(() => CountAsync(open, amount)))"
-                    OnEmpty="@(() => ChangeAsync(() => EmptyAsync(open), close: true))"
-                    OnClose="@(() => _open = null)">
-            <button type="button" class="quiet" disabled="@_busy"
-                    @onclick="@(() => ChangeAsync(() => Api.KeepBasicAsync(open, !shown.IsWanted), close: true))">
-                <Icon Name="@(shown.IsWanted ? "block" : "plus")" />@(shown.IsWanted ? "Brauchen wir nicht" : "Doch vorrätig halten")
-            </button>
-        </StockSheet>
+        <IngredientSheet IngredientId="@open" Name="@shown.Name" PictureUrl="@shown.PictureUrl" Aisle="@shown.Aisle"
+                         Rest="RestOf(open)" Pack="shown.Pack" Planned="PlannedOf(open)" Busy="_busy" Choices="_choices"
+                         OnMerged="MergedAsync"
+                         OnSet="@(amount => ChangeAsync(() => CountAsync(open, amount)))"
+                         OnEmpty="@(() => ChangeAsync(() => EmptyAsync(open), close: true))"
+                         OnClose="@(() => _open = null)" />
     }
 }
 
@@ -186,6 +167,14 @@ else
     }
 
     private AmountDto? RestOf(string id) => _pantry.FirstOrDefault(i => i.IngredientId == id)?.Rest;
+
+    private AmountDto? PlannedOf(string id) => _pantry.FirstOrDefault(i => i.IngredientId == id)?.Planned;
+
+    private Task MergedAsync()
+    {
+        _open = null;
+        return LoadAsync();
+    }
 
     private string TextOf(BasicDto item) =>
         StateOf(item) != "empty" && RestOf(item.Id) is { } rest ? AmountTexts.Of(rest) : "";

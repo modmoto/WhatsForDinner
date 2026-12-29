@@ -187,9 +187,6 @@ public sealed class Api(HttpClient http)
     public Task<Saved<PantryDto>> MarkEmptyInPantryAsync(string ingredientId) =>
         ChangedPantryAsync(http.PutAsync($"api/pantry/{ingredientId}/empty", null));
 
-    public Task<Saved<PantryDto>> RemoveFromPantryAsync(string ingredientId) =>
-        ChangedPantryAsync(http.DeleteAsync($"api/pantry/{ingredientId}"));
-
     private static async Task<Saved<PantryDto>> ChangedPantryAsync(Task<HttpResponseMessage> request)
     {
         using var response = await request;

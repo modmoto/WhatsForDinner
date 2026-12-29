@@ -3,7 +3,9 @@
 
 @if (!_open)
 {
-    <button type="button" class="quiet" disabled="@Busy" @onclick="() => _open = true">Zusammenlegen mit …</button>
+    <button type="button" class="quiet" disabled="@Busy" @onclick="() => _open = true">
+        <Icon Name="merge" />Zusammenlegen mit …
+    </button>
 }
 else if (_target is null)
 {

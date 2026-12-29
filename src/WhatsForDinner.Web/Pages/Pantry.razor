@@ -76,25 +76,13 @@ else
     @if (_open is { } open && (_items.FirstOrDefault(i => i.IngredientId == open) is var shown) )
     {
         var choice = ChoiceOf(open);
-        <StockSheet Name="@(shown?.Name ?? choice?.Name ?? "")" PictureUrl="@(shown?.PictureUrl ?? choice?.PictureUrl)"
-                    Aisle="@shown?.Aisle" Rest="shown?.Rest" Pack="choice?.Pack" Busy="_busy" Error="@_error"
-                    OnSet="@(amount => SaveAsync(() => Api.CountInPantryAsync(open, amount)))"
-                    OnEmpty="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(open), close: true))"
-                    OnClose="@(() => _open = null)">
-            @if (shown?.Planned is { } planned)
-            {
-                <p class="muted">Für geplante Gerichte: ca. @AmountTexts.Of(planned)</p>
-            }
-            <MergeForm @key="open" IngredientId="@open" Name="@(shown?.Name ?? choice?.Name ?? "")" Busy="_busy"
-                       Choices="_ingredients.Where(i => i.IsBought && !_merged.Contains(i.Id))" OnMerged="MergedAsync" />
-            @if (shown is not null)
-            {
-                <button type="button" class="quiet" disabled="@_busy"
-                        @onclick="@(() => SaveAsync(() => Api.RemoveFromPantryAsync(open), close: true))">
-                    <Icon Name="trash" />Aus dem Vorrat entfernen
-                </button>
-            }
-        </StockSheet>
+        <IngredientSheet IngredientId="@open" Name="@(shown?.Name ?? choice?.Name ?? "")"
+                         PictureUrl="@(shown?.PictureUrl ?? choice?.PictureUrl)" Aisle="@shown?.Aisle" Rest="shown?.Rest"
+                         Pack="choice?.Pack" Planned="shown?.Planned" Busy="_busy" Error="@_error"
+                         Choices="_ingredients.Where(i => !_merged.Contains(i.Id))" OnMerged="MergedAsync"
+                         OnSet="@(amount => SaveAsync(() => Api.CountInPantryAsync(open, amount)))"
+                         OnEmpty="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(open), close: true))"
+                         OnClose="@(() => _open = null)" />
     }
 }
 
