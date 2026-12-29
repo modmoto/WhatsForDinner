@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using WhatsForDinner.Domain.Common;
+using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Domain.Households;
 
@@ -19,6 +20,7 @@ public sealed class Household
     private readonly List<Member> _members;
     private readonly List<Invitation> _invitations;
     private readonly HashSet<string> _unwantedBasics;
+    private readonly HashSet<string> _extraBasics = [];
     private readonly Dictionary<string, string> _merges = [];
 
     private Household(Guid id, IEnumerable<Member> members, HouseholdSettings settings, DietProfile dietProfile,
@@ -45,9 +47,11 @@ public sealed class Household
     /// <summary>For the persistence adapter.</summary>
     public static Household Restore(Guid id, IEnumerable<Member> members, HouseholdSettings settings,
         DietProfile dietProfile, IEnumerable<Invitation>? invitations = null,
-        IEnumerable<string>? unwantedBasics = null, IReadOnlyDictionary<string, string>? merges = null)
+        IEnumerable<string>? unwantedBasics = null, IReadOnlyDictionary<string, string>? merges = null,
+        IEnumerable<string>? extraBasics = null)
     {
         var household = new Household(id, members, settings, dietProfile, invitations ?? [], unwantedBasics ?? []);
+        household._extraBasics.UnionWith(extraBasics ?? []);
         foreach (var (source, target) in merges ?? new Dictionary<string, string>()) household._merges[source] = target;
         return household;
     }
@@ -59,10 +63,20 @@ public sealed class Household
     /// <summary>Ids of the basic ingredients the household does not want to keep at home.</summary>
     public IReadOnlySet<string> UnwantedBasics => _unwantedBasics;
 
-    public void KeepBasic(string ingredientId, bool isWanted)
+    /// <summary>Ids of the ingredients the household keeps at home on top of the usual basics.</summary>
+    public IReadOnlySet<string> ExtraBasics => _extraBasics;
+
+    /// <summary>The ingredient as the catalogue has it, not as this household sees it.</summary>
+    public void KeepBasic(Ingredient ingredient, bool isWanted)
     {
-        if (isWanted) _unwantedBasics.Remove(ingredientId);
-        else _unwantedBasics.Add(ingredientId);
+        if (ingredient.IsBasic)
+        {
+            if (isWanted) _unwantedBasics.Remove(ingredient.Id);
+            else _unwantedBasics.Add(ingredient.Id);
+        }
+        else if (!ingredient.CanBeBasic) throw new DomainException(DomainError.IngredientUnknown);
+        else if (isWanted) _extraBasics.Add(ingredient.Id);
+        else _extraBasics.Remove(ingredient.Id);
     }
 
     /// <summary>Ingredients the household treats as another one: id of the one to id of the other.</summary>

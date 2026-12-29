@@ -431,6 +431,8 @@ button.tile-open { display: flex; flex: 1; flex-direction: column; align-items: 
 .tile-open strong { font-size: .8125rem; font-weight: 600; }
 .tile-open span:not(.ingredient-picture) { color: var(--muted); font-size: .75rem; font-weight: 400; }
 .tile.is-empty button.tile-open { background: var(--track); box-shadow: none; }
+.tile.add { border-radius: var(--r-m); background: none; box-shadow: none; }
+.tile.add button.tile-open { justify-content: center; min-height: 6rem; border: 2px dashed #b9b4bd; background: none; box-shadow: none; color: var(--muted); }
 .tile.is-empty .ingredient-picture { filter: grayscale(1); opacity: .45; }
 .tile-sign { position: absolute; top: .25rem; right: .25rem; display: flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--leaf); color: #fff; }
 .tile-sign .icon { width: 1rem; height: 1rem; stroke-width: 3; }

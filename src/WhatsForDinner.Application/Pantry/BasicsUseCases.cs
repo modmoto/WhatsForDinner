@@ -24,13 +24,15 @@ public sealed class GetBasics(LoadPantry load, IHouseholdRepository households)
 }
 
 public sealed class ChangeBasics(
-    LoadPantry load, IPantryRepository items, IHouseholdRepository households, IClock clock)
+    LoadPantry load, IPantryRepository items, IHouseholdRepository households, IIngredientRepository ingredients,
+    IClock clock)
 {
     public async Task KeepAsync(Guid householdId, string ingredientId, bool isWanted, CancellationToken ct = default)
     {
-        await FindAsync(await load.ExecuteAsync(householdId, ct), ingredientId);
         var household = (await households.FindAsync(householdId, ct))!;
-        household.KeepBasic(ingredientId, isWanted);
+        var ingredient = (await ingredients.LoadAsync(ct)).Merging(household.Merges).Find(ingredientId)
+                         ?? throw new DomainException(DomainError.IngredientUnknown);
+        household.KeepBasic(ingredient, isWanted);
         await households.SaveAsync(household, ct);
     }
 

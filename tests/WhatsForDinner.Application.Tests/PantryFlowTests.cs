@@ -286,10 +286,25 @@ public class PantryFlowTests
         Assert.NotNull((await Load.ExecuteAsync(id, Ct)).Catalogue.Find("spearmint"));
     }
 
+    [Fact]
+    public async Task A_household_adds_its_own_basics_and_takes_them_away_again()
+    {
+        var id = await EnterAsync();
+
+        await Assert.ThrowsAsync<DomainException>(() => Basics.KeepAsync(id, "mint", true, Ct));
+        await Basics.KeepAsync(id, "oil", true, Ct);
+
+        Assert.Equal(["rice", "oil"], (await BasicsAsync(id)).Select(b => b.Ingredient.Id));
+
+        await Basics.KeepAsync(id, "oil", false, Ct);
+
+        Assert.Equal("rice", Assert.Single(await BasicsAsync(id)).Ingredient.Id);
+    }
+
     private static RecipeIngredient Rice(int grams) =>
         new("Rice", new Dictionary<int, Amount> { [2] = new(grams, Unit.Gram) });
 
-    private ChangeBasics Basics => new(Load, _pantry, _households, _clock);
+    private ChangeBasics Basics => new(Load, _pantry, _households, Ingredients, _clock);
 
     private Task<IReadOnlyList<Basic>> BasicsAsync(Guid id) => new GetBasics(Load, _households).ExecuteAsync(id, Ct);
 

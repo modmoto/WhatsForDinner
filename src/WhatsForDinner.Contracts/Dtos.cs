@@ -39,7 +39,7 @@ public sealed record JoinInvitationDto(string Code);
 /// </summary>
 public sealed record IngredientChoiceDto(
     string Id, string Name, IReadOnlyList<string> Aliases, AmountDto? Pack = null, bool IsBought = true,
-    string? PictureUrl = null);
+    string? PictureUrl = null, string? Aisle = null, bool CanBeBasic = false);
 
 /// <summary>State: Missing, Low or AtHome. IsWanted false: the household does not keep it at home.</summary>
 public sealed record BasicDto(string Id, string Name, string Aisle, AmountDto Pack, string State, bool IsWanted,

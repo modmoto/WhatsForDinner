@@ -99,7 +99,9 @@ public sealed class Ingredient
     public bool IsStaple { get; init; }
 
     /// <summary>Keeps long and many dishes use it, so it is worth having at home.</summary>
-    public bool IsBasic { get; init; }
+    public bool IsBasic { get => _isBasic; init => _isBasic = value; }
+
+    private bool _isBasic;
 
     /// <summary>Content of a usual pack. Null: not known.</summary>
     public Amount? Pack { get; init; }
@@ -141,6 +143,15 @@ public sealed class Ingredient
     }
 
     private static bool IsCounted(Unit unit) => unit == Unit.Piece || unit == Unit.Pack;
+
+    public bool CanBeBasic => IsSold && Pack is not null;
+
+    public Ingredient AsBasic()
+    {
+        var copy = (Ingredient)MemberwiseClone();
+        copy._isBasic = true;
+        return copy;
+    }
 
     /// <summary>Whether it can be merged: only what a shop sells itself.</summary>
     public bool IsSold => Aisle != Aisle.NotBought && SubstituteId is null && !IsMixed;

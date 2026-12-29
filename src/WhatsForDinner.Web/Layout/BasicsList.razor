@@ -36,7 +36,33 @@ else
                                     OnQuick="@(() => ChangeAsync(() => Api.HaveBasicAsync(item.Id)))"
                                     OnRemove="@(() => ChangeAsync(() => EmptyAsync(item.Id)))" />
                 }
+                <li class="tile add">
+                    <button type="button" class="tile-open" disabled="@_busy" aria-expanded="@(_addingTo == aisle.Key ? "true" : "false")"
+                            aria-label="@RecipeTexts.Aisle(aisle.Key): Zum Grundvorrat hinzufügen" @onclick="@(() => ToggleAdd(aisle.Key))">
+                        <Icon Name="plus" />
+                    </button>
+                </li>
             </ul>
+            @if (_addingTo == aisle.Key)
+            {
+                <input type="search" placeholder="Was gehört dazu?" aria-label="Zutat für den Grundvorrat suchen"
+                       @ref="_searchBox" @bind="_search" @bind:event="oninput" />
+                var matches = Matches(aisle.Key);
+                @if (matches.Count > 0)
+                {
+                    <ul class="tiles">
+                        @foreach (var choice in matches)
+                        {
+                            <IngredientTile @key="choice.Id" Name="@choice.Name" PictureUrl="@choice.PictureUrl" Aisle="@choice.Aisle"
+                                            State="empty" Disabled="_busy" OnOpen="@(() => AddAsync(choice.Id))" />
+                        }
+                    </ul>
+                }
+                else if (_search.Trim().Length > 0)
+                {
+                    <p class="muted">Keine Zutat gefunden.</p>
+                }
+            }
         </section>
     }
 
@@ -93,8 +119,39 @@ else
     private bool _busy;
     private bool _failed;
     private string? _open;
+    private IReadOnlyList<IngredientChoiceDto> _choices = [];
+    private string? _addingTo;
+    private string _search = "";
+    private ElementReference _searchBox;
+    private bool _focus;
 
     protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focus) return;
+        _focus = false;
+        await _searchBox.FocusAsync();
+    }
+
+    private void ToggleAdd(string aisle)
+    {
+        _addingTo = _addingTo == aisle ? null : aisle;
+        (_search, _focus) = ("", _addingTo is not null);
+    }
+
+    /// <summary>Every aisle is searched, the tapped one first.</summary>
+    private IReadOnlyList<IngredientChoiceDto> Matches(string aisle) => _search.Trim().Length == 0 ? []
+        : IngredientSearch.Find(_choices
+                .Where(c => c.CanBeBasic && !_basics!.Items.Any(b => b.Id == c.Id && b.IsWanted))
+                .OrderByDescending(c => c.Aisle == aisle),
+            _search.Trim());
+
+    private async Task AddAsync(string id)
+    {
+        await ChangeAsync(() => Api.KeepBasicAsync(id, true));
+        if (!_failed) _addingTo = null;
+    }
 
     private Task LoadAsync() => ChangeAsync(Api.BasicsAsync);
 
@@ -105,7 +162,10 @@ else
         try
         {
             var basics = await change();
-            _pantry = (await Api.PantryAsync()).Items;
+            var pantry = await Api.PantryAsync();
+            if (_choices.Count == 0) _choices = await Api.IngredientsAsync();
+            _choices = [.. _choices.Where(c => pantry.Merged?.Contains(c.Id) != true)];
+            _pantry = pantry.Items;
             _basics = basics;
             if (close) _open = null;
         }

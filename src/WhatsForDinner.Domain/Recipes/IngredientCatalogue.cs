@@ -31,6 +31,16 @@ public sealed class IngredientCatalogue
         All = [.. of.All.Where(i => !_merged.ContainsKey(i.Id))];
     }
 
+    private IngredientCatalogue(IngredientCatalogue of, IReadOnlySet<string> basics)
+    {
+        var added = of._byId.Values.Where(i => !i.IsBasic && basics.Contains(i.Id)).ToDictionary(i => i.Id, i => i.AsBasic());
+        Ingredient Seen(Ingredient i) => added.GetValueOrDefault(i.Id, i);
+        _byId = of._byId.ToDictionary(e => e.Key, e => Seen(e.Value));
+        _byName = of._byName.ToDictionary(e => e.Key, e => Seen(e.Value));
+        _merged = of._merged;
+        All = [.. of.All.Select(Seen)];
+    }
+
     /// <exception cref="InvalidCatalogueException">Names every problem, not only the first.</exception>
     public IngredientCatalogue(IEnumerable<Ingredient> ingredients)
     {
@@ -62,6 +72,9 @@ public sealed class IngredientCatalogue
 
     /// <summary>As a household sees it that treats some ingredients as others.</summary>
     public IngredientCatalogue Merging(IReadOnlyDictionary<string, string> merges) => new(this, merges);
+
+    /// <summary>As a household sees it that keeps more at home than the usual basics.</summary>
+    public IngredientCatalogue WithBasics(IReadOnlySet<string> ids) => new(this, ids);
 
     private Ingredient Resolved(string id) => _byId[_merged.GetValueOrDefault(id, id)];
 

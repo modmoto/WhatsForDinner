@@ -11,8 +11,10 @@ public sealed class LoadPantry(IPantryRepository pantry, IWeekPlanRepository pla
 {
     public async Task<HouseholdPantry> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
-        var merges = (await households.FindAsync(householdId, ct))?.Merges ?? new Dictionary<string, string>();
-        var catalogue = (await ingredients.LoadAsync(ct)).Merging(merges);
+        var household = await households.FindAsync(householdId, ct);
+        var catalogue = (await ingredients.LoadAsync(ct))
+            .Merging(household?.Merges ?? new Dictionary<string, string>())
+            .WithBasics(household?.ExtraBasics ?? new HashSet<string>());
         var open = WeekPlan.OpenWeeks(clock.Now);
         // an ingredient can have left the catalogue
         var items = (await pantry.ListAsync(householdId, ct)).Where(i => catalogue.Find(i.IngredientId) is not null).ToList();

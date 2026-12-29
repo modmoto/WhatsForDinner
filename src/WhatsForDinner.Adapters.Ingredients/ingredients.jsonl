@@ -23,6 +23,9 @@
 {"id":"cajun-gewuerz","name":"Cajun-Gewürz","kind":"Plant","aisle":"Spices","allergens":["Celery","Mustard"],"staple":true,"pack":"50 g","gramsPerMl":0.5}
 {"id":"hello-cajun","name":"Gewürzmischung „Hello Cajun“","kind":"Plant","aisle":"Spices","allergens":[],"substitute":"cajun-gewuerz"}
 {"id":"milch","name":"Milch","aliases":["Vollmilch","fettarme Milch","H-Milch"],"kind":"OtherAnimal","aisle":"Dairy","allergens":["Milk"],"pack":"1000 ml","gramsPerMl":1.03,"basic":true}
+{"id":"hafermilch","name":"Hafermilch","aliases":["Haferdrink"],"kind":"Plant","aisle":"Dairy","allergens":["Gluten"],"pack":"1000 ml","gramsPerMl":1.03}
+{"id":"sojamilch","name":"Sojamilch","aliases":["Sojadrink"],"kind":"Plant","aisle":"Dairy","allergens":["Soy"],"pack":"1000 ml","gramsPerMl":1.03}
+{"id":"mandelmilch","name":"Mandelmilch","aliases":["Mandeldrink"],"kind":"Plant","aisle":"Dairy","allergens":["Nuts"],"pack":"1000 ml","gramsPerMl":1.03}
 {"id":"margarine","name":"Margarine","kind":"OtherAnimal","aisle":"Dairy","allergens":["Soy","Milk"],"staple":true,"pack":"500 g","gramsPerMl":0.95}
 {"id":"margarine-pflanzlich","name":"Pflanzliche Margarine","kind":"Plant","aisle":"Dairy","allergens":["Soy"],"staple":true,"pack":"500 g","gramsPerMl":0.95}
 {"id":"mehl","name":"Mehl","aliases":["Weizenmehl","Dinkelmehl"],"kind":"Plant","aisle":"Baking","allergens":["Gluten"],"staple":true,"pack":"1000 g","gramsPerMl":0.6,"basic":true}
