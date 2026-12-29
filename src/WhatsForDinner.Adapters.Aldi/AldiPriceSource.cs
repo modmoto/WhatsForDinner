@@ -8,7 +8,7 @@ namespace WhatsForDinner.Adapters.Aldi;
 /// <summary>The product search of aldi-sued.de with the prices of one store.</summary>
 public sealed class AldiPriceSource(HttpMessageHandler handler, string store) : IPriceSource
 {
-    private readonly HttpClient _http = new(handler) { Timeout = TimeSpan.FromSeconds(30) };
+    private readonly HttpClient _http = Client(handler);
 
     public Shop Shop => Shop.Aldi;
 
@@ -19,6 +19,14 @@ public sealed class AldiPriceSource(HttpMessageHandler handler, string store) : 
         using var response = await _http.GetAsync(url, ct);
         response.EnsureSuccessStatusCode();
         return Parse(await response.Content.ReadAsStringAsync(ct));
+    }
+
+    // says who asks; Aldi answers this name with 403 until it allows it
+    private static HttpClient Client(HttpMessageHandler handler)
+    {
+        var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("WhatsForDinner/1.0");
+        return http;
     }
 
     private static IReadOnlyList<ShopProduct> Parse(string json)

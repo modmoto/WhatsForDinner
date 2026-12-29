@@ -11,9 +11,11 @@ public class AldiPriceSourceTests
     {
         public Uri? Asked { get; private set; }
 
+        public string? As { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
-            Asked = request.RequestUri;
+            (Asked, As) = (request.RequestUri, request.Headers.UserAgent.ToString());
             return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
         }
     }
@@ -33,6 +35,7 @@ public class AldiPriceSourceTests
         var product = Assert.Single(found);
         Assert.Equal(("Testmilch 1 l", 0.95m, Aisle.Dairy), (product.Name, product.Price, product.Aisle));
         Assert.Equal(new Amount(1000, Unit.Milliliter), product.Pack);
+        Assert.Equal("WhatsForDinner/1.0", aldi.As);
         Assert.Contains("servicePoint=TEST&q=frische%20Milch", aldi.Asked!.AbsoluteUri);
     }
 

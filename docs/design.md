@@ -143,7 +143,7 @@ household id.
 | `IReminderRepository` | `Adapters.Mongo` | Subscribed devices, weeks looked at |
 | `IPushSender` | `Adapters.WebPush` | Web Push with the VAPID keys |
 | `IBasketHandover` | `Adapters.Rewe` | Words the list for REWE and builds the form that the browser sends |
-| `IPriceSource` | `Adapters.Edeka` | Product search with prices |
+| `IPriceSource` | `Adapters.Edeka`, `Adapters.Aldi` | Product search with prices |
 | `IPriceRepository` | `Adapters.Mongo` | Found products and the last comparison of a week |
 
 Copying, sharing and posting the form to REWE happen in `Web`; the content comes from the API.
@@ -363,7 +363,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 204 | The Edeka shop's address is fixed in `Adapters.Edeka` | The user's wish for now; that the public repo shows the area is accepted |
 | 205 | No Aldi prices from the server. The app does not change how it introduces itself to get past the refusal | Aldi Süd answers the app's own name with 403 (2026-12-29) |
 | 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka. Aldi stays left out (205) | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
-| 207 | `Adapters.Aldi` exists, tested against a fake HTTP handler, and is not wired into the sync. It is switched on with `AddAldiPrices()` once Aldi allows the access | The user asks Aldi first |
+| 207 | Aldi is wired into the sync and sends `WhatsForDinner/1.0`, unlike HelloFresh and Edeka (206). While Aldi answers 403 the app shows that Aldi did not answer | It shall work as soon as Aldi allows it; the user asks them |
 
 ## Plan
 
@@ -477,8 +477,8 @@ Price comparison (202-205):
 - Edeka only. Not tried signed in or on the server.
 - Not checked whether the shop answers through the VPN container.
 - REWE: prices come only after choosing a market, and `robots.txt` disallows the search. Not built.
-- Aldi Süd: refused (205). The user asks Aldi for permission; ask how the app shall identify itself. The adapter is
-  ready (207), its categories are partly guessed and it never ran against the site in this form.
+- Aldi Süd: answers 403 (205, 207). The user asks Aldi for permission. The mapping was made from one saved answer
+  (milk); the categories of other aisles are guessed.
 - Choosing the market in the app; until then it is fixed in the code (204).
 - Matching is by name and aisle; some ingredients find nothing ("Hartkäse") or a product that does not fit. The user
   cannot correct a product yet.

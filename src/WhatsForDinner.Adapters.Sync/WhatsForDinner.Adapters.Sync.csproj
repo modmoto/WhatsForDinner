@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\WhatsForDinner.Application\WhatsForDinner.Application.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.HelloFresh\WhatsForDinner.Adapters.HelloFresh.csproj" />
+    <ProjectReference Include="..\WhatsForDinner.Adapters.Aldi\WhatsForDinner.Adapters.Aldi.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Edeka\WhatsForDinner.Adapters.Edeka.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Files\WhatsForDinner.Adapters.Files.csproj" />
     <ProjectReference Include="..\WhatsForDinner.Adapters.Ingredients\WhatsForDinner.Adapters.Ingredients.csproj" />
