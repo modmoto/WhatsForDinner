@@ -67,7 +67,6 @@ public static class DependencyInjection
         services.AddScoped<ChangeMixOfWeek>();
         services.AddScoped<GetShoppingList>();
         services.AddScoped<GetPriceComparison>();
-        services.AddScoped<RequestPriceComparison>();
         services.AddScoped<TickShoppingItem>();
         services.AddScoped<AddBasicToList>();
         services.AddScoped<SubscribeToReminders>();

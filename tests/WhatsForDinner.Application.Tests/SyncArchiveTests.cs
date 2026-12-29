@@ -186,8 +186,6 @@ public class SyncArchiveTests
 
         public void RequestWeekMenuSync() => throw new NotSupportedException();
 
-        public void RequestPriceSync(Guid householdId, IsoWeek week, IReadOnlyList<string> keys) { }
-
         public void RequestArchiveSync(Guid run) => Runs.Enqueue(run);
     }
 }

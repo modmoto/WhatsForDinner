@@ -286,8 +286,6 @@ public class SyncWeekMenusTests
     {
         public int Requests { get; private set; }
 
-        public void RequestPriceSync(Guid householdId, IsoWeek week, IReadOnlyList<string> keys) { }
-
         public void RequestArchiveSync(Guid run) => throw new NotSupportedException();
 
         public void RequestWeekMenuSync() => Requests++;

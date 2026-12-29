@@ -32,7 +32,6 @@ internal sealed class MongoContext
         SeenWeeks = db.GetCollection<SeenWeekDoc>("seenWeeks");
         Trials = db.GetCollection<TrialDoc>("trials");
         Offers = db.GetCollection<OfferDoc>("offers");
-        PriceRuns = db.GetCollection<PriceRunDoc>("priceRuns");
     }
 
     public IMongoCollection<RecipeDoc> Recipes { get; }
@@ -63,8 +62,6 @@ internal sealed class MongoContext
     public IMongoCollection<TrialDoc> Trials { get; }
 
     public IMongoCollection<OfferDoc> Offers { get; }
-
-    public IMongoCollection<PriceRunDoc> PriceRuns { get; }
 
     public async Task EnsureIndexesAsync()
     {

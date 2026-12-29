@@ -358,7 +358,7 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 199 | A household can merge one ingredient into another (pantry: tap a tile, "Zusammenlegen mit …") and split them again in the profile. Shopping list and pantry then know only the target; recipes keep their names; diet filtering keeps the catalogue's ingredients. What is at home of the source is added to the target and stays there after splitting. A warning names allergens or a diet the target adds | Requested by the user; a personal choice, so not in the shared catalogue |
 | 200 | A household adds its own basics: each aisle in "Grundvorrat" ends with a dashed "+" tile that searches all sold ingredients with a pack. "Brauchen wir nicht" removes an added one again. The catalogue gains Hafermilch, Sojamilch and Mandelmilch | Households keep different things at home |
 | 201 | "Zu Hause" and "Grundvorrat" open the same sheet, with "Zusammenlegen mit …". It has no "Brauchen wir nicht" and no "Aus dem Vorrat entfernen", and the Grundvorrat has no folded list of dismissed ones; those come back through "+". The Gewürzregal has no such button either | One sheet, fewer buttons |
-| 202 | "Preisvergleich anstellen" on the shopping page has the sync process search the shops for the open items, 2 s between requests; a price is kept for 24 hours | Only what is needed is asked for, and the API never calls a shop |
+| 202 | A daily job (03:00 UTC, and at a start) stores each shop's price for every ingredient of the catalogue, 2 s between requests, in a queue of its own. "Preisvergleich" on the shopping page only shows or hides them; prices older than 7 days are left out | Prices are there at once and no page waits for a shop |
 | 203 | A product counts if its name ends with the ingredient and the shop files it in a fitting aisle; of those the one that costs least for the needed amount. Loose goods get their portion from the price per kg | No price is better than a wrong one: the search offers lemonade for a lemon |
 | 204 | The Edeka shop's address is fixed in `Adapters.Edeka` | The user's wish for now; that the public repo shows the area is accepted |
 | 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka nor to Aldi | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
@@ -472,7 +472,7 @@ Can move to any place after M3, the UI holds no logic.
 
 Price comparison (202-204):
 
-- Edeka only. Not tried signed in or on the server.
+- Edeka only; the Aldi adapter is not wired into the daily job. Unknown ingredients have no price.
 - Not checked whether the shop answers through the VPN container.
 - REWE: prices come only after choosing a market, and `robots.txt` disallows the search. Not built.
 - Aldi Süd: answers 403. The user asks Aldi for permission. The mapping was made from one saved answer

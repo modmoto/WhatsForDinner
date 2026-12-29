@@ -18,6 +18,9 @@ var jobs = app.Services.GetRequiredService<IRecurringJobManager>();
 jobs.RemoveIfExists("sync-greetings"); // of the removed example, still in existing databases
 jobs.AddOrUpdate<WeekMenuSyncJob>(WeekMenuSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(4));
 
+// daily, before the household gets up
+jobs.AddOrUpdate<PriceSyncJob>(PriceSyncJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(3));
+
 // each day in the evening, when the household can think about dinner
 if (app.Services.GetRequiredService<WebPushOptions>().IsConfigured)
     jobs.AddOrUpdate<WeekReminderJob>(WeekReminderJob.Id, j => j.RunAsync(CancellationToken.None), Cron.Daily(17),
@@ -30,6 +33,8 @@ if (!app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<RequestWeekMenuSync>().ExecuteIfDueAsync();
+    // prices that are still fresh are not asked for again
+    jobs.Trigger(PriceSyncJob.Id);
 }
 
 // an archive sync that was running goes on; it is never started here

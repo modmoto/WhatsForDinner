@@ -329,13 +329,6 @@ public sealed class Api(HttpClient http)
         return await response.Content.ReadFromJsonAsync<PriceComparisonDto>();
     }
 
-    public async Task<PriceComparisonDto> ComparePricesAsync(WeekDto week)
-    {
-        using var response = await http.PostAsync($"{Url(week)}/shopping-list/prices", null);
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<PriceComparisonDto>())!;
-    }
-
     public async Task BasketSentAsync(WeekDto week) =>
         (await http.PostAsync($"{Url(week)}/shopping-list/basket-sent", null)).EnsureSuccessStatusCode();
 

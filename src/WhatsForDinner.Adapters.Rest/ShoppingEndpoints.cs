@@ -37,10 +37,6 @@ internal static class ShoppingEndpoints
                 CancellationToken ct) =>
             PricesResult(await get.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
 
-        list.MapPost("/prices", async (int year, int number, CurrentHousehold current, RequestPriceComparison request,
-                CancellationToken ct) =>
-            PricesResult(await request.ExecuteAsync(current.Id, new IsoWeek(year, number), ct)));
-
         list.MapPost("/basket-sent", async (int year, int number, CurrentHousehold current, HandOverToBasket basket,
                 CancellationToken ct) =>
             await basket.MarkSentAsync(current.Id, new IsoWeek(year, number), ct)
@@ -51,8 +47,7 @@ internal static class ShoppingEndpoints
     private static IResult PricesResult(PriceView? view) =>
         view is null
             ? Results.NotFound()
-            : Results.Ok(new PriceComparisonDto(view.Run?.RequestedAt, view.IsRunning,
-                [.. (view.Run?.FailedShops ?? []).Select(s => s.ToString())],
+            : Results.Ok(new PriceComparisonDto(view.UpdatedAt,
                 [
                     .. view.Comparison.Items.Select(i => new ItemPriceDto(i.Key, i.Name,
                     [

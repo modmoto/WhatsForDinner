@@ -274,7 +274,7 @@ public sealed record ItemPriceDto(string Key, string Name, IReadOnlyList<QuoteDt
 /// <summary>Everything in one shop. Missing: items it has no price for, so they are not in Sum.</summary>
 public sealed record ShopTotalDto(string Shop, decimal Sum, int Priced, IReadOnlyList<string> Missing);
 
-/// <summary>RequestedAt null: never asked for this week. FailedShops: did not answer at the last run.</summary>
+/// <summary>UpdatedAt: of the oldest price used; null: there is none.</summary>
 public sealed record PriceComparisonDto(
-    DateTimeOffset? RequestedAt, bool IsRunning, IReadOnlyList<string> FailedShops, IReadOnlyList<ItemPriceDto> Items,
+    DateTimeOffset? UpdatedAt, IReadOnlyList<ItemPriceDto> Items,
     IReadOnlyList<ShopTotalDto> Shops, decimal CheapestMix);

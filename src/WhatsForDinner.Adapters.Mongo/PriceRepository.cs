@@ -36,16 +36,6 @@ internal sealed class ProductDoc
     public string? PackUnit { get; set; }
 }
 
-internal sealed class PriceRunDoc
-{
-    public string Id { get; set; } = "";
-    public DateTime RequestedAt { get; set; }
-    public DateTime? FinishedAt { get; set; }
-
-    [BsonRepresentation(BsonType.String)]
-    public List<Shop> FailedShops { get; set; } = [];
-}
-
 internal sealed class PriceRepository(MongoContext context) : IPriceRepository
 {
     public async Task<IReadOnlyList<StoredOffer>> OffersAsync(
@@ -76,26 +66,4 @@ internal sealed class PriceRepository(MongoContext context) : IPriceRepository
         };
         return context.Offers.ReplaceOneAsync(d => d.Id == doc.Id, doc, new ReplaceOptions { IsUpsert = true }, ct);
     }
-
-    public async Task<PriceRun?> RunAsync(Guid householdId, IsoWeek week, CancellationToken ct = default)
-    {
-        var id = IdOf(householdId, week);
-        var doc = await context.PriceRuns.Find(d => d.Id == id).FirstOrDefaultAsync(ct);
-        return doc is null ? null : new PriceRun(householdId, week, new DateTimeOffset(doc.RequestedAt, TimeSpan.Zero),
-            doc.FinishedAt is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null, doc.FailedShops);
-    }
-
-    public Task SaveRunAsync(PriceRun run, CancellationToken ct = default)
-    {
-        var doc = new PriceRunDoc
-        {
-            Id = IdOf(run.HouseholdId, run.Week),
-            RequestedAt = run.RequestedAt.UtcDateTime,
-            FinishedAt = run.FinishedAt?.UtcDateTime,
-            FailedShops = [.. run.FailedShops],
-        };
-        return context.PriceRuns.ReplaceOneAsync(d => d.Id == doc.Id, doc, new ReplaceOptions { IsUpsert = true }, ct);
-    }
-
-    private static string IdOf(Guid householdId, IsoWeek week) => $"{householdId:N}/{week}";
 }

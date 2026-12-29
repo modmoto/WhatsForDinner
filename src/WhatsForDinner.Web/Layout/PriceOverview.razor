@@ -1,19 +1,14 @@
-@* The button that asks the shops, and what the list costs at each. *@
+@* The button that shows the stored prices, and what the list costs at each shop. *@
 
 <section class="panel" aria-label="Preisvergleich">
     <div class="row actions">
-        <button type="button" disabled="@(Busy || Prices?.IsRunning == true)" @onclick="OnCompare">
-            @(Prices?.IsRunning == true ? "Preise werden geholt …" : "Preisvergleich anstellen")
+        <button type="button" aria-expanded="@(Shown ? "true" : "false")" @onclick="OnToggle">
+            @(Shown ? "Preisvergleich ausblenden" : "Preisvergleich")
         </button>
     </div>
-    @if (Prices is { RequestedAt: { } at } prices)
+    @if (Shown)
     {
-        foreach (var shop in prices.FailedShops)
-        {
-            <p class="hint">@PriceTexts.Shop(shop) hat nicht geantwortet.</p>
-        }
-
-        if (prices.Shops.Count > 0)
+        if (Prices is { UpdatedAt: { } at } prices)
         {
             <ul class="list">
                 @foreach (var total in prices.Shops.OrderByDescending(s => s.Priced).ThenBy(s => s.Sum))
@@ -54,15 +49,15 @@
             <p class="muted">Stand @at.ToLocalTime().ToString("dd.MM. HH:mm"). Prüfe die Produkte, der Name kann
                 täuschen.</p>
         }
-        else if (!prices.IsRunning)
+        else
         {
-            <p class="muted">Keine Preise gefunden.</p>
+            <p class="muted">Noch keine Preise. Sie werden einmal am Tag geholt.</p>
         }
     }
 </section>
 
 @code {
     [Parameter] public PriceComparisonDto? Prices { get; set; }
-    [Parameter] public bool Busy { get; set; }
-    [Parameter] public EventCallback OnCompare { get; set; }
+    [Parameter] public bool Shown { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
 }

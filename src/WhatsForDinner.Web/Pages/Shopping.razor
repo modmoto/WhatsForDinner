@@ -1,7 +1,6 @@
 @page "/shopping"
 @inject Api Api
 @inject ShoppingCache Cache
-@implements IDisposable
 
 <PageTitle>Whats For Dinner – Einkauf</PageTitle>
 
@@ -71,7 +70,7 @@
         </section>
         @if (_savedAt is null && list.Text.Length > 0)
         {
-            <PriceOverview Prices="_prices" Busy="_busy" OnCompare="CompareAsync" />
+            <PriceOverview Prices="_prices" Shown="_showPrices" OnToggle="() => _showPrices = !_showPrices" />
         }
         if (list.Text.Length == 0)
         {
@@ -155,11 +154,9 @@ else if (!_failed)
 
     private PriceComparisonDto? _prices;
     private ILookup<string, QuoteDto>? _quotes;
-    private CancellationTokenSource? _polling;
+    private bool _showPrices;
 
     protected override Task OnParametersSetAsync() => LoadAsync();
-
-    public void Dispose() => _polling?.Cancel();
 
     private void Show(PriceComparisonDto? prices)
     {
@@ -179,34 +176,6 @@ else if (!_failed)
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { }
     }
 
-    private async Task CompareAsync()
-    {
-        if (_week is not { } week) return;
-        _error = null;
-        try
-        {
-            Show(await Api.ComparePricesAsync(week));
-            await PollAsync(week);
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
-        {
-            _error = "Die Preise konnten nicht angefragt werden. Prüfe deine Verbindung.";
-        }
-    }
-
-    private async Task PollAsync(WeekDto week)
-    {
-        _polling?.Cancel();
-        var polling = _polling = new CancellationTokenSource();
-        while (_prices?.IsRunning == true && week == _week && !polling.IsCancellationRequested)
-        {
-            try { await Task.Delay(TimeSpan.FromSeconds(3), polling.Token); }
-            catch (OperationCanceledException) { return; }
-            await LoadPricesAsync(week);
-            StateHasChanged();
-        }
-    }
-
     private async Task LoadAsync()
     {
         (_failed, _error) = (false, null);
@@ -221,7 +190,6 @@ else if (!_failed)
             // the other week may have been chosen meanwhile
             if (week == _week) (_list, _savedAt) = (list, null);
             await LoadPricesAsync(week);
-            _ = PollAsync(week);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { _failed = true; }
     }
@@ -294,7 +262,7 @@ else if (!_failed)
                 <IngredientPicture Url="@item.PictureUrl" Aisle="@item.Aisle" />
                 <strong>@item.Name</strong>
                 <span>@(item.Amounts.Count == 0 ? RecipeTexts.ToTaste : AmountTexts.Of(item.Amounts))</span>
-                @if (item.Tick is null && _quotes?[item.Key].FirstOrDefault() is { } quote)
+                @if (_showPrices && item.Tick is null && _quotes?[item.Key].FirstOrDefault() is { } quote)
                 {
                     <span class="price"><ShopBadge Shop="@quote.Shop" /> @PriceTexts.Euro(quote.Cost)</span>
                 }

@@ -8,7 +8,6 @@ using WhatsForDinner.Application.Notifications;
 using WhatsForDinner.Application.Ports;
 using WhatsForDinner.Application.Prices;
 using WhatsForDinner.Application.Recipes;
-using WhatsForDinner.Domain.Recipes;
 
 namespace WhatsForDinner.Adapters.Mongo.Jobs;
 
@@ -54,12 +53,18 @@ public sealed class ArchiveSyncJob(SyncArchive sync)
     }
 }
 
+/// <summary>In a queue of its own: it takes long and must not hold up the others, nor wait for them.</summary>
 public sealed class PriceSyncJob(SyncPrices sync)
 {
-    // no retry: the shops would be asked again, the household can
+    public const string Id = "sync-prices";
+    public const string QueueName = "prices";
+
+    [Queue(QueueName)]
     [AutomaticRetry(Attempts = 0)]
-    public Task RunAsync(Guid householdId, int year, int week, string[] keys, CancellationToken ct) =>
-        sync.ExecuteAsync(householdId, new IsoWeek(year, week), keys, ct);
+    public async Task RunAsync(CancellationToken ct)
+    {
+        if (await sync.ExecuteAsync(ct) is { } problem) throw new SyncFailedException(problem);
+    }
 }
 
 public sealed class WeekReminderJob(SendWeekReminders send, ILogger<WeekReminderJob> logger)
@@ -87,10 +92,4 @@ internal sealed class HangfireSyncQueue(IBackgroundJobClient jobs) : ISyncQueue
 
     public void RequestArchiveSync(Guid run) =>
         jobs.Enqueue<ArchiveSyncJob>(j => j.RunAsync(run, CancellationToken.None));
-
-    public void RequestPriceSync(Guid householdId, IsoWeek week, IReadOnlyList<string> keys)
-    {
-        var (year, number, all) = (week.Year, week.Week, keys.ToArray());
-        jobs.Enqueue<PriceSyncJob>(j => j.RunAsync(householdId, year, number, all, CancellationToken.None));
-    }
 }
