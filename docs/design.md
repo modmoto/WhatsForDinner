@@ -470,7 +470,7 @@ Can move to any place after M3, the UI holds no logic.
 
 ## Open points
 
-Price comparison (202-205):
+Price comparison (202-204):
 
 - Edeka only. Not tried signed in or on the server.
 - Not checked whether the shop answers through the VPN container.
