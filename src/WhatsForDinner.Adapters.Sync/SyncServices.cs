@@ -1,5 +1,6 @@
 using Hangfire;
 using Hangfire.Console;
+using WhatsForDinner.Adapters.Aldi;
 using WhatsForDinner.Adapters.Edeka;
 using WhatsForDinner.Adapters.Files;
 using WhatsForDinner.Adapters.HelloFresh;
@@ -26,6 +27,7 @@ public static class SyncServices
             .AddWebPush(builder.Configuration.GetSection("WebPush").Get<WebPushOptions>() ?? new WebPushOptions())
             .AddHelloFresh()
             .AddEdekaPrices()
+            .AddAldiPrices()
             .AddIngredients()
             .AddBookletPrinter()
             .AddMongo(mongo)
