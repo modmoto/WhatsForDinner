@@ -33,7 +33,6 @@ public sealed class HelloFreshRecipeSource : IRecipeSource
     public HelloFreshRecipeSource(HttpMessageHandler handler, TimeSpan interval)
     {
         _http = new HttpClient(handler);
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("WhatsForDinner/1.0");
         _interval = interval;
     }
 

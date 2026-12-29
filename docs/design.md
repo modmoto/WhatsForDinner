@@ -361,7 +361,8 @@ Copying, sharing and posting the form to REWE happen in `Web`; the content comes
 | 202 | "Preisvergleich anstellen" on the shopping page has the sync process search the shops for the open items, 2 s between requests; a price is kept for 24 hours | Only what is needed is asked for, and the API never calls a shop |
 | 203 | A product counts if its name ends with the ingredient and the shop files it in a fitting aisle; of those the one that costs least for the needed amount. Loose goods get their portion from the price per kg | No price is better than a wrong one: the search offers lemonade for a lemon |
 | 204 | The Edeka shop's address is fixed in `Adapters.Edeka` | The user's wish for now; that the public repo shows the area is accepted |
-| 205 | No Aldi prices from the server. The app says who it is; it does not pose as a browser or another program | Aldi Süd answers the app's own name with 403 (2026-12-29) |
+| 205 | No Aldi prices from the server. The app does not change how it introduces itself to get past the refusal | Aldi Süd answers the app's own name with 403 (2026-12-29) |
+| 206 | The sync sends no `User-Agent`, neither to HelloFresh nor to Edeka. Aldi stays left out (205) | The user's wish; both answer without it (2026-12-30, from a Mac at home) |
 
 ## Plan
 

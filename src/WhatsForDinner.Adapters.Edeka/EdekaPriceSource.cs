@@ -17,7 +17,6 @@ public sealed partial class EdekaPriceSource : IPriceSource
     {
         _site = site;
         _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("WhatsForDinner/1.0");
     }
 
     public Shop Shop => Shop.Edeka;
