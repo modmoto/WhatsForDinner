@@ -255,9 +255,9 @@ public sealed record SpicePartDto(string? Id, string Name, bool IsAtHome, string
 public sealed record SpiceMixDto(
     string Id, string Name, int Uses, bool IsSubstitute, IReadOnlyList<SpicePartDto> Parts, string? PictureUrl = null);
 
-/// <summary>State as in the pantry, null: never said. IsWantedBasic null: no basic.</summary>
+/// <summary>State as in the pantry, null: never said.</summary>
 public sealed record SpiceDto(
-    string Id, string Name, int Uses, string? State, AmountDto? Rest, AmountDto? Pack, bool? IsWantedBasic,
+    string Id, string Name, int Uses, string? State, AmountDto? Rest, AmountDto? Pack,
     string? PictureUrl = null);
 
 public sealed record SpiceRackDto(IReadOnlyList<SpiceMixDto> Mixes, IReadOnlyList<SpiceDto> Spices);

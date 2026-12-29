@@ -25,7 +25,7 @@ public class SpiceRackTests
         var load = new LoadPantry(
             new InMemoryPantryRepository(), new InMemoryWeekPlanRepository(), recipes, new Catalogue(), new InMemoryHouseholdRepository(), clock);
 
-        var rack = await new GetSpiceRack(load, new RecipeShelf(clock), recipes, households).ExecuteAsync(id, Ct);
+        var rack = await new GetSpiceRack(load, new RecipeShelf(clock), recipes).ExecuteAsync(id, Ct);
 
         var mix = Assert.Single(rack.Mixes);
         Assert.Equal((1, false), (mix.Uses, mix.IsSubstitute));

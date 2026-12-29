@@ -30,7 +30,7 @@ internal static class PantryEndpoints
                     [.. m.Parts.Select(p => new SpicePartDto(p.Id, p.Name, p.IsAtHome, picture(p.Id)))], picture(m.Id)))],
                 [.. rack.Spices.Select(s => new SpiceDto(s.Ingredient.Id, s.Ingredient.Name, s.Uses,
                     s.State?.ToString() ?? (s.IsUsedUp ? nameof(PantryState.Empty) : null), ToDto(s.Rest),
-                    ToDto(s.Ingredient.Pack), s.IsWantedBasic, picture(s.Ingredient.Id)))]);
+                    ToDto(s.Ingredient.Pack), picture(s.Ingredient.Id)))]);
         });
 
         pantry.MapPut("/basics/{ingredientId}", async (string ingredientId, KeepBasicDto body,

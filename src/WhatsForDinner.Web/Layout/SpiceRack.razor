@@ -87,14 +87,7 @@ else
                     Busy="_busy" Error="@_error"
                     OnSet="@(amount => SaveAsync(() => Api.CountInPantryAsync(open, amount)))"
                     OnEmpty="@(() => SaveAsync(() => Api.MarkEmptyInPantryAsync(open), close: true))"
-                    OnClose="@(() => _open = null)">
-            @if (shown.IsWantedBasic is { } isWanted)
-            {
-                <button type="button" class="quiet" disabled="@_busy" @onclick="@(() => KeepAsync(open, !isWanted))">
-                    <Icon Name="@(isWanted ? "block" : "plus")" />@(isWanted ? "Brauchen wir nicht" : "Doch vorrätig halten")
-                </button>
-            }
-        </StockSheet>
+                    OnClose="@(() => _open = null)" />
     }
 }
 
@@ -129,12 +122,6 @@ else
         await ChangeAsync(async () => (await save()).Error);
         if (close && !_failed && _error is null) _open = null;
     }
-
-    private Task KeepAsync(string id, bool isWanted) => ChangeAsync(async () =>
-    {
-        await Api.KeepBasicAsync(id, isWanted);
-        return null;
-    });
 
     private Task QuickAsync(SpiceDto spice) => spice.State == "Low"
         ? SaveAsync(() => Api.ConfirmInPantryAsync(spice.Id))

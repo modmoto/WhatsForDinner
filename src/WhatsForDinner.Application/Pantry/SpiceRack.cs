@@ -13,19 +13,17 @@ public sealed record SpiceMix(string Id, string Name, int Uses, bool IsSubstitut
 
 /// <summary>State null: not at home. Uses: recipes that take it, also as part of a mix.</summary>
 public sealed record Spice(
-    Ingredient Ingredient, int Uses, PantryState? State, Amount? Rest, bool IsUsedUp, bool? IsWantedBasic);
+    Ingredient Ingredient, int Uses, PantryState? State, Amount? Rest, bool IsUsedUp);
 
 /// <summary>The most used first. Mixes that no recipe takes are left out.</summary>
 public sealed record SpiceRack(IReadOnlyList<SpiceMix> Mixes, IReadOnlyList<Spice> Spices);
 
-public sealed class GetSpiceRack(
-    LoadPantry load, RecipeShelf shelf, IRecipeRepository recipes, IHouseholdRepository households)
+public sealed class GetSpiceRack(LoadPantry load, RecipeShelf shelf, IRecipeRepository recipes)
 {
     public async Task<SpiceRack> ExecuteAsync(Guid householdId, CancellationToken ct = default)
     {
         var pantry = await load.ExecuteAsync(householdId, ct);
         var catalogue = pantry.Catalogue;
-        var unwanted = (await households.FindAsync(householdId, ct))!.UnwantedBasics;
         var named = (await shelf.SourceRecipesAsync(recipes, ct))
             .Select(r => r.Content.Ingredients.SelectMany(i => catalogue.Match(i.Name).Ingredients).Distinct().ToList())
             .ToList();
@@ -53,8 +51,7 @@ public sealed class GetSpiceRack(
             var isEstimate = stock?.IsEstimateIn(pantry.OpenWeeks[0]) ?? false;
             return new Spice(ingredient, asBought.GetValueOrDefault(ingredient.Id),
                 rest > 0 ? stock!.StateIn(pantry.OpenWeeks) : null,
-                rest > 0 ? stock!.Readable(rest, isEstimate) : null, stock?.Item.IsEmpty ?? false,
-                ingredient.IsBasic ? !unwanted.Contains(ingredient.Id) : null);
+                rest > 0 ? stock!.Readable(rest, isEstimate) : null, stock?.Item.IsEmpty ?? false);
         }
 
         var spices = catalogue.All.Where(i => i.Aisle == Aisle.Spices).ToList();
